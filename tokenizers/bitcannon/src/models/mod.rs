@@ -16,4 +16,11 @@ pub mod kimi;
 pub mod o200k;
 #[cfg(target_arch = "x86_64")]
 mod qwen_avx512;
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+mod qwen_fused;
+#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
+mod qwen_sve2;
 pub mod tekken;

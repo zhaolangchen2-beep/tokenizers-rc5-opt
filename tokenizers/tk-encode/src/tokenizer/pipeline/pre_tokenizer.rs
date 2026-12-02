@@ -141,11 +141,14 @@ impl PreTokenizerScratch {
         self.split_on_bits_impl(bytes, split, out, true);
     }
 
-    #[cfg(target_arch = "x86_64")]
-    pub(crate) fn split_qwen_avx512(&mut self, text: &str, out: &mut Vec<Span>) {
+    #[cfg(any(
+        target_arch = "x86_64",
+        all(target_arch = "aarch64", target_endian = "little")
+    ))]
+    pub(crate) fn split_qwen_fused(&mut self, text: &str, out: &mut Vec<Span>) {
         self.split_on_bits_impl(
             text.as_bytes(),
-            |_, _, starts, _, _, spans| bitcannon::bitcannon_qwen_avx512(text, starts, spans),
+            |_, _, starts, _, _, spans| bitcannon::bitcannon_qwen_fused(text, starts, spans),
             out,
             false,
         );

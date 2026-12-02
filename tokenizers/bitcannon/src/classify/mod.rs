@@ -119,7 +119,10 @@ pub const CONT: u8 = Atom::Cont as u8;
 ))]
 pub(crate) const MB: u8 = Atom::MultiByte as u8;
 
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
 #[inline]
 pub(crate) fn tag_at(text: &[u8], offset: usize) -> u8 {
     ATOM_TABLES.classify_char(text, offset)

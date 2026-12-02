@@ -206,7 +206,15 @@ mod simd;
 pub use models::cl100k::{bitcannon_cl100k, bitcannon_qwen};
 #[cfg(target_arch = "x86_64")]
 #[doc(hidden)]
-pub use models::cl100k::{bitcannon_qwen_avx512, qwen_avx512_enabled};
+pub use models::cl100k::{
+    bitcannon_qwen_fused as bitcannon_qwen_avx512, qwen_fused_enabled as qwen_avx512_enabled,
+};
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+#[doc(hidden)]
+pub use models::cl100k::{bitcannon_qwen_fused, qwen_fused_enabled};
 pub use models::deepseek::bitcannon_deepseek;
 pub use models::gpt2::bitcannon_byte_level;
 pub use models::kimi::bitcannon_kimi;

@@ -50,20 +50,21 @@ fn cl100k(
     })
 }
 
-#[cfg(target_arch = "x86_64")]
-pub fn qwen_avx512_enabled() -> bool {
-    use std::sync::OnceLock;
-
-    static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| {
-        std::env::var("HF_FUSED_AVX512").as_deref() == Ok("1") && super::qwen_avx512::supported()
-    })
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+pub fn qwen_fused_enabled() -> bool {
+    super::qwen_fused::enabled()
 }
 
-#[cfg(target_arch = "x86_64")]
-pub fn bitcannon_qwen_avx512(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+pub fn bitcannon_qwen_fused(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
     use super::family_gpt::decode_block;
-    use super::qwen_avx512::Provider;
+    use super::qwen_fused::Provider;
     use std::sync::OnceLock;
 
     // Public for tk-encode; retain a hardware guard even for callers bypassing its check.

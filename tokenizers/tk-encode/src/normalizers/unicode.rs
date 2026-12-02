@@ -7,9 +7,12 @@ use unicode_normalization::{
     IsNormalized, UnicodeNormalization, is_nfc_quick, is_nfd_quick, is_nfkc_quick, is_nfkd_quick,
 };
 
-#[cfg(target_arch = "x86_64")]
-#[path = "nfc_avx512.rs"]
-mod nfc_avx512;
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+#[path = "nfc_simd.rs"]
+mod nfc_simd;
 
 #[derive(Default, Copy, Clone, Debug)]
 pub struct NFD;
@@ -39,8 +42,11 @@ impl pipeline::Normalize for NFKD {
 pub struct NFC;
 impl pipeline::Normalize for NFC {
     fn normalize<'a>(&self, input: &'a str, _offset: usize) -> Result<Cow<'a, str>> {
-        #[cfg(target_arch = "x86_64")]
-        if nfc_avx512::quick_yes(input) {
+        #[cfg(any(
+            target_arch = "x86_64",
+            all(target_arch = "aarch64", target_endian = "little")
+        ))]
+        if nfc_simd::quick_yes(input) {
             return Ok(input.into());
         }
         if let IsNormalized::Yes = is_nfc_quick(input.chars()) {
