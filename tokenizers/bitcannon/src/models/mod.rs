@@ -14,4 +14,6 @@ mod family_o200k;
 pub mod gpt2;
 pub mod kimi;
 pub mod o200k;
+#[cfg(target_arch = "x86_64")]
+mod qwen_avx512;
 pub mod tekken;

@@ -1,13 +1,15 @@
 use std::cell::UnsafeCell;
 use std::ops::Range;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
+
+use rayon::prelude::*;
 
 use crate::parallelism::pool;
 use crate::pipeline::scratch_pool::{EncodeScratch, ScratchGuard};
 use crate::pipeline::{
-    EncodeHandle, EncodeOptions, Encoding, Input, Inputs, Segment, SpecialSegmentIterator, Token,
-    Tokenizer,
+    EncodeHandle, EncodeOptions, Encoding, Input, Inputs, Model, PreTokens, Segment,
+    SpecialSegmentIterator, Token, Tokenize, Tokenizer,
 };
 
 /// Which half of an [`Input::Pair`] a chunk was cut from. [`Input::Single`] is all `A`.
@@ -27,6 +29,75 @@ use super::Result;
 // `tk-convert` now — they need a `Tokenizer` to build from — and have to size an input past
 // this threshold to reach the parallel path at all.
 pub const PARALLEL_MIN_BYTES: usize = 8 * 1024;
+
+const BPE_SHARD_MIN_BYTES: usize = 256 * 1024;
+const BPE_SHARD_MIN_SPANS: usize = 8_192;
+const BPE_SHARD_TARGET_BYTES: usize = 128 * 1024;
+
+pub(super) fn tokenize_bpe_shards(
+    tokenizer: &Tokenizer,
+    pre_tokens: PreTokens<'_>,
+    pool: &rayon::ThreadPool,
+    output: &mut Vec<Token>,
+) -> Result<bool> {
+    let bytes = pre_tokens.chunk().len();
+    let spans = pre_tokens.spans();
+    if bytes < BPE_SHARD_MIN_BYTES || spans.len() < BPE_SHARD_MIN_SPANS {
+        return Ok(false);
+    }
+    let parts = (pool.current_num_threads() * 2).min(bytes.div_ceil(BPE_SHARD_TARGET_BYTES));
+    let mut ranges = Vec::with_capacity(parts);
+    let mut start = 0;
+    for part in 1..parts {
+        let target = (bytes as u64 * part as u64 / parts as u64) as usize;
+        // Cut only the existing span list and leave each span entirely intact.
+        let end = spans.partition_point(|span| (span.start as usize) < target);
+        if start < end && end < spans.len() {
+            ranges.push(start..end);
+            start = end;
+        }
+    }
+    if ranges.is_empty() {
+        return Ok(false);
+    }
+    ranges.push(start..spans.len());
+
+    static TRACE: OnceLock<bool> = OnceLock::new();
+    if *TRACE.get_or_init(|| std::env::var("HF_PAR_BPE_TRACE").as_deref() == Ok("1")) {
+        eprintln!(
+            "PAR_BPE {bytes} {} {} {}",
+            spans.len(),
+            pool.current_num_threads(),
+            ranges.len()
+        );
+    }
+
+    // Indexed Rayon collection preserves the logical order. Each shard has its
+    // own model scratch and the original text and byte offsets.
+    let shards: Result<Vec<Vec<Token>>> = pool.install(|| {
+        ranges
+            .into_par_iter()
+            .map(|range| {
+                let mut scratch = tokenizer.get_scratch();
+                let shard = pre_tokens.subrange(range);
+                let mut tokens = Vec::with_capacity(shard.spans().len());
+                tokenizer
+                    .inner
+                    .model
+                    .tokenize_spans(shard, &mut scratch.model, &mut tokens)?;
+                Ok(tokens)
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .collect()
+    });
+    let shards = shards?;
+    output.reserve(shards.iter().map(Vec::len).sum());
+    for shard in shards {
+        output.extend(shard);
+    }
+    Ok(true)
+}
 
 impl Input {
     fn len(&self) -> usize {
@@ -118,6 +189,7 @@ struct EncodeBatch {
     /// Cursor for threads to pick up the next task (group of sequence chunks) to work on
     next_task: CachePadded<AtomicUsize>,
     tokenizer: Tokenizer,
+    span_pool: Option<Arc<rayon::ThreadPool>>,
     options: EncodeOptions,
     /// Completion queue containing the list of chunks (inserted as their sequence idx) that have finished, in completion order
     /// This enables us to track the number of remaining chunks, to know when we can return a result
@@ -173,6 +245,7 @@ impl EncodeBatch {
                     chunk.range.start,
                     &self.options,
                     scratch,
+                    self.span_pool.as_deref(),
                 )
             }))
             .unwrap_or_else(|_| Err("encode worker panicked".into()));
@@ -461,6 +534,12 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
             tok.resolve_padding(&options.padding).cloned(),
         );
     };
+    static SHARD_BPE: OnceLock<bool> = OnceLock::new();
+    let span_pool =
+        (matches!(&inputs, Inputs::Single(Input::Single(seq)) if seq.len() >= BPE_SHARD_MIN_BYTES)
+            && matches!(&tok.inner.model, Model::BPE(_))
+            && *SHARD_BPE.get_or_init(|| std::env::var("HF_PAR_BPE").as_deref() == Ok("1")))
+        .then(|| pool.clone());
     let Plan {
         chunks,
         tasks,
@@ -469,6 +548,16 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
         chunk_count,
     } = tok.plan_work(&inputs, options);
     if tasks.len() < 2 {
+        if let (Some(span_pool), Inputs::Single(Input::Single(seq))) = (&span_pool, &inputs) {
+            let mut scratch = tok.get_scratch();
+            let result = tok
+                .encode_sequence_with(seq, 0, options, &mut scratch, Some(span_pool))
+                .and_then(|tokens| tok.post_process(tokens, None, options));
+            return EncodeHandle::blocking(
+                vec![result],
+                tok.resolve_padding(&options.padding).cloned(),
+            );
+        }
         return EncodeHandle::blocking(
             tok.encode_serial(inputs, options),
             tok.resolve_padding(&options.padding).cloned(),
@@ -482,6 +571,7 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
         next_task: CachePadded(AtomicUsize::new(0)),
         options: options.clone(),
         tokenizer: tok.clone(),
+        span_pool,
         completion_queue: (0..n_seq)
             .map(|_| AtomicUsize::new(EncodeBatch::NOT_DONE))
             .collect(),

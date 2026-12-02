@@ -6,7 +6,7 @@
 //!
 //! The atom table and the class decode are shared with GPT-2 in [`super::family_gpt`].
 
-use super::family_gpt::{cls, contractions};
+use super::family_gpt::{Cls, cls, contractions};
 use crate::{
     Anl, CODE_CONT, Digits, Out, Span, blocks, emit, fill_to_last, later_in_run, scanthru, to_lead,
     trail_run, was, will,
@@ -44,12 +44,63 @@ fn cl100k(
     out: &mut [Span],
     digit_cap: usize,
 ) -> usize {
+    assert!(tags.len() >= text.len());
+    cl100k_blocks(text, starts, out, digit_cap, |base, len, seed| {
+        cls(text, tags, base, len, seed)
+    })
+}
+
+#[cfg(target_arch = "x86_64")]
+pub fn qwen_avx512_enabled() -> bool {
+    use std::sync::OnceLock;
+
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        std::env::var("HF_FUSED_AVX512").as_deref() == Ok("1") && super::qwen_avx512::supported()
+    })
+}
+
+#[cfg(target_arch = "x86_64")]
+pub fn bitcannon_qwen_avx512(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
+    use super::family_gpt::decode_block;
+    use super::qwen_avx512::Provider;
+    use std::sync::OnceLock;
+
+    // Public for tk-encode; retain a hardware guard even for callers bypassing its check.
+    let Some(mut provider) = Provider::new(text) else {
+        let mut tags = vec![0; text.len()];
+        crate::classify::classify(text.as_bytes(), &mut tags);
+        return cl100k(text.as_bytes(), &tags, starts, &mut [], out, 1);
+    };
+    let count = cl100k_blocks(text.as_bytes(), starts, out, 1, |base, len, seed| {
+        let (block, next) = provider.block(base, len, seed);
+        (decode_block(block, u64::MAX >> (64 - len)), next)
+    });
+    static TRACE: OnceLock<bool> = OnceLock::new();
+    if *TRACE.get_or_init(|| std::env::var("HF_FUSED_TRACE").as_deref() == Ok("1")) {
+        let fused = provider.fused_blocks();
+        eprintln!(
+            "FUSED_QWEN {} {fused} {}",
+            text.len(),
+            text.len().div_ceil(64) - fused
+        );
+    }
+    count
+}
+
+fn cl100k_blocks(
+    text: &[u8],
+    starts: &mut [u64],
+    out: &mut [Span],
+    digit_cap: usize,
+    classify_block: impl FnMut(usize, usize, u8) -> (Cls, u8),
+) -> usize {
     let ntext = text.len();
     if ntext == 0 {
         return 0;
     }
     let nblk = ntext.div_ceil(64);
-    assert!(tags.len() >= ntext && starts.len() >= nblk && out.len() >= ntext);
+    assert!(starts.len() >= nblk && out.len() >= ntext);
     let mut nl_run = false;
     let mut dig = Digits::default();
     let mut prev_osf = false; // previous block's last byte belonged to a token-opening "other" char
@@ -61,7 +112,7 @@ fn cl100k(
         &mut *starts,
         None,
         CODE_CONT,
-        |base, len, seed| cls(text, tags, base, len, seed),
+        classify_block,
         |x, starts| {
             let (pv, cur, bk, fw) = (&x.pv, &x.cur, &x.bk, &x.fw);
             let (valid, len, lead) = (x.valid, x.len, x.cur.lead);

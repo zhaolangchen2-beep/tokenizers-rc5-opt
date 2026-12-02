@@ -695,13 +695,34 @@ impl Tokenizer {
     ) -> Result<Encoding> {
         match input {
             Input::Single(seq) => {
-                let toks = self.encode_sequence_with(&seq, 0, options, scratch)?;
+                let toks = self.encode_sequence_with(
+                    &seq,
+                    0,
+                    options,
+                    scratch,
+                    #[cfg(feature = "parallelism")]
+                    None,
+                )?;
                 Ok(self.post_process(toks, None, options)?)
             }
             // Each side of a pair is a sequence of its own, so both start at offset 0.
             Input::Pair(s1, s2) => {
-                let a = self.encode_sequence_with(&s1, 0, options, scratch)?;
-                let b = self.encode_sequence_with(&s2, 0, options, scratch)?;
+                let a = self.encode_sequence_with(
+                    &s1,
+                    0,
+                    options,
+                    scratch,
+                    #[cfg(feature = "parallelism")]
+                    None,
+                )?;
+                let b = self.encode_sequence_with(
+                    &s2,
+                    0,
+                    options,
+                    scratch,
+                    #[cfg(feature = "parallelism")]
+                    None,
+                )?;
                 Ok(self.post_process(a, Some(b), options)?)
             }
         }
@@ -761,6 +782,7 @@ impl Tokenizer {
         options: &EncodeOptions,
         scratch: &mut EncodeScratch,
         output: &mut Vec<Token>,
+        #[cfg(feature = "parallelism")] span_pool: Option<&rayon::ThreadPool>,
     ) -> Result<()> {
         // First, we extract all special tokens from the non-normalized input
         for segment in SpecialSegmentIterator::new(
@@ -807,6 +829,14 @@ impl Tokenizer {
                                     pre_tokenizer_scratch,
                                     pre_tokens,
                                 )?;
+                                #[cfg(feature = "parallelism")]
+                                if let Some(pool) = span_pool
+                                    && parallel::tokenize_bpe_shards(
+                                        self, pre_tokens, pool, output,
+                                    )?
+                                {
+                                    continue;
+                                }
                                 output.reserve(pre_tokens.spans().len());
                                 self.inner.model.tokenize_spans(
                                     pre_tokens,
@@ -829,9 +859,18 @@ impl Tokenizer {
         offset: usize,
         options: &EncodeOptions,
         scratch: &mut EncodeScratch,
+        #[cfg(feature = "parallelism")] span_pool: Option<&rayon::ThreadPool>,
     ) -> Result<Vec<Token>> {
         let mut output = Vec::with_capacity(input.len() / 4);
-        self.encode_sequence_into(input, offset, options, scratch, &mut output)?;
+        self.encode_sequence_into(
+            input,
+            offset,
+            options,
+            scratch,
+            &mut output,
+            #[cfg(feature = "parallelism")]
+            span_pool,
+        )?;
         Ok(output)
     }
 
@@ -855,7 +894,15 @@ impl Tokenizer {
             && !template.has_type_ids()
             && (!options.add_special_tokens || template.n_special() == 0);
         if reproduces_sequence {
-            return self.encode_sequence_into(input, 0, options, &mut scratch, out);
+            return self.encode_sequence_into(
+                input,
+                0,
+                options,
+                &mut scratch,
+                out,
+                #[cfg(feature = "parallelism")]
+                None,
+            );
         }
         let encoding = self.encode_one(Input::Single(input.to_owned()), options, &mut scratch)?;
         out.extend_from_slice(encoding.ids());
@@ -1960,6 +2007,58 @@ mod tests {
             ..BpeConfig::default()
         })
         .unwrap()
+    }
+
+    #[cfg(feature = "parallelism")]
+    #[test]
+    fn bpe_shards_keep_token_order_and_skip_an_unsplittable_span() {
+        use crate::pre_tokenizers::whitespace::WhitespaceSplit;
+
+        let pipeline = Tokenizer::from_parts(
+            BucketAddedVocabulary::new(),
+            Vec::new(),
+            PreTokenizer::WhitespaceSplit(WhitespaceSplit),
+            Model::BPE(hello_bpe()),
+            PostProcessor::default(),
+            None,
+            Default::default(),
+            None,
+            None,
+        );
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(2)
+            .build()
+            .unwrap();
+        let text = "hello he l ".repeat(25_000);
+        let mut scratch = pipeline.inner.scratch_pool.get(&pipeline.inner.model);
+        let options = EncodeOptions::default();
+        let serial = pipeline
+            .encode_sequence_with(&text, 0, &options, &mut scratch, None)
+            .unwrap();
+        let mut split = PreTokenizerScratch::default();
+        let mut spans = Vec::new();
+        let pre_tokens = pipeline
+            .inner
+            .pre_tokenizer
+            .pre_tokens(&text, &mut split, &mut spans)
+            .unwrap();
+        let mut parallel = Vec::new();
+        assert!(
+            parallel::tokenize_bpe_shards(&pipeline, pre_tokens, &pool, &mut parallel).unwrap()
+        );
+        let token_ids = |tokens: &[Token]| tokens.iter().map(|t| t.id()).collect::<Vec<_>>();
+        assert_eq!(token_ids(&parallel), token_ids(&serial));
+        assert_eq!(token_ids(&parallel[..3]), [7, 4, 2]);
+
+        let text = "h".repeat(300_000);
+        let pre_tokens = pipeline
+            .inner
+            .pre_tokenizer
+            .pre_tokens(&text, &mut split, &mut spans)
+            .unwrap();
+        let mut output = Vec::new();
+        assert!(!parallel::tokenize_bpe_shards(&pipeline, pre_tokens, &pool, &mut output).unwrap());
+        assert!(output.is_empty());
     }
 
     fn hello_pipeline() -> Tokenizer {

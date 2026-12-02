@@ -73,6 +73,14 @@ impl<'a> PreTokens<'a> {
         self.spans
     }
 
+    #[cfg(feature = "parallelism")]
+    pub(super) fn subrange(&self, range: std::ops::Range<usize>) -> Self {
+        Self {
+            chunk: self.chunk,
+            spans: &self.spans[range],
+        }
+    }
+
     /// Every span with the text it covers.
     pub fn iter(&self) -> impl Iterator<Item = (Span, &'a str)> + use<'a> {
         let chunk = self.chunk;
@@ -130,6 +138,27 @@ impl PreTokenizerScratch {
         split: impl FnOnce(&[u8], &[u8], &mut [u64], &mut [u64], &mut [u64], &mut [Span]) -> usize,
         out: &mut Vec<Span>,
     ) {
+        self.split_on_bits_impl(bytes, split, out, true);
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) fn split_qwen_avx512(&mut self, text: &str, out: &mut Vec<Span>) {
+        self.split_on_bits_impl(
+            text.as_bytes(),
+            |_, _, starts, _, _, spans| bitcannon::bitcannon_qwen_avx512(text, starts, spans),
+            out,
+            false,
+        );
+    }
+
+    #[inline]
+    fn split_on_bits_impl(
+        &mut self,
+        bytes: &[u8],
+        split: impl FnOnce(&[u8], &[u8], &mut [u64], &mut [u64], &mut [u64], &mut [Span]) -> usize,
+        out: &mut Vec<Span>,
+        needs_tags: bool,
+    ) {
         let n = bytes.len();
         if n == 0 {
             return;
@@ -141,16 +170,21 @@ impl PreTokenizerScratch {
             later,
             ..
         } = self;
-        if tags.len() < n {
-            tags.resize(n, 0);
-        }
         let words = n.div_ceil(64) + 1;
         if starts.len() < words {
             starts.resize(words, 0);
             flags.resize(words, 0);
             later.resize(2 * words, 0);
         }
-        classify(bytes, &mut tags[..n]);
+        let live_tags = if needs_tags {
+            if tags.len() < n {
+                tags.resize(n, 0);
+            }
+            classify(bytes, &mut tags[..n]);
+            &tags[..n]
+        } else {
+            &[]
+        };
         let base = out.len();
         out.reserve(n + 1);
         // SAFETY: `reserve` covers the splitter's worst case of one
@@ -158,7 +192,7 @@ impl PreTokenizerScratch {
         let k = unsafe {
             split(
                 bytes,
-                &tags[..n],
+                live_tags,
                 &mut starts[..words],
                 &mut flags[..words],
                 &mut later[..2 * words],
