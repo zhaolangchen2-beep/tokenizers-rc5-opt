@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyBytes, PyDict};
@@ -94,19 +95,40 @@ impl CompiledTokenizer {
     ///     truncation: `Truncation` or `None`
     ///         Truncation options. Pass `None` to disable truncation.
     ///         When omitted, uses the truncation the tokenizer had when compiled.
+    ///     output: str
+    ///         `"encoding"` returns an Encoding with its metadata. `"list"` returns the token
+    ///         IDs as a list of ints. `"numpy"` returns a one-dimensional NumPy int64 array
+    ///         via DLPack and requires NumPy with `from_dlpack`.
     ///
     /// Returns:
-    ///     Encoding
-    #[pyo3(signature = (input, *, add_special_tokens=true, encode_special_tokens=false, padding=OverrideSentinel::<PaddingParams>::InheritConfig, truncation=OverrideSentinel::<TruncationParams>::InheritConfig))]
-    fn encode(
+    ///     Encoding, list[int], or numpy.ndarray, according to `output`.
+    #[allow(clippy::too_many_arguments)]
+    #[pyo3(signature = (input, *, add_special_tokens=true, encode_special_tokens=false, padding=OverrideSentinel::<PaddingParams>::InheritConfig, truncation=OverrideSentinel::<TruncationParams>::InheritConfig, output="encoding"))]
+    fn encode<'py>(
         &self,
-        py: Python<'_>,
+        py: Python<'py>,
         input: PyInput,
         add_special_tokens: bool,
         encode_special_tokens: bool,
         padding: OverrideSentinel<PaddingParams>,
         truncation: OverrideSentinel<TruncationParams>,
-    ) -> PyResult<Encoding> {
+        output: &str,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        enum Output<'py> {
+            Encoding,
+            List,
+            Numpy(Bound<'py, PyAny>),
+        }
+        let output = match output {
+            "encoding" => Output::Encoding,
+            "list" => Output::List,
+            "numpy" => Output::Numpy(PyModule::import(py, "numpy")?.getattr("from_dlpack")?),
+            _ => {
+                return Err(PyValueError::new_err(format!(
+                    "output must be 'encoding', 'list', or 'numpy', got {output:?}"
+                )));
+            }
+        };
         let options = encode_options(
             add_special_tokens,
             encode_special_tokens,
@@ -116,8 +138,16 @@ impl CompiledTokenizer {
         // py.detach releases the GIL while the Rust code runs.
         let encoding = py
             .detach(|| self.encode_one(input, &options))
+            .map(Encoding::from)
             .map_err(err)?;
-        Ok(Encoding::from(encoding))
+        match output {
+            Output::Encoding => Ok(Bound::new(py, encoding)?.into_any()),
+            Output::List => Ok(encoding.get_ids().into_pyobject(py)?.into_any()),
+            Output::Numpy(from_dlpack) => {
+                let exporter = Encoding::ids_dlpack(Bound::new(py, encoding)?);
+                from_dlpack.call1((exporter,))
+            }
+        }
     }
 
     /// Encodes the given text, or pair of texts, and returns the string representation of each token.

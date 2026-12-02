@@ -77,7 +77,7 @@ impl Encoding {
 
     /// The id of each token, for `torch.tensor` and `numpy.from_dlpack` to read as `int64`.
     #[getter]
-    fn ids_dlpack(slf: Bound<'_, Self>) -> DLPackExporter {
+    pub(crate) fn ids_dlpack(slf: Bound<'_, Self>) -> DLPackExporter {
         DLPackExporter::new(slf, Field::Ids)
     }
 

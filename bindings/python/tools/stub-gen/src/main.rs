@@ -14,6 +14,8 @@ use std::error::Error;
 use std::path::Path;
 use std::process::Command;
 
+use pyo3_introspection::model::{Constant, Expr, Module};
+
 fn main() -> Result<(), Box<dyn Error>> {
     // tools/stub-gen/ sits two levels below the extension crate. `cargo run` sets the variable
     // at run time; a compile-time `env!` would keep pointing at wherever the checkout used to be.
@@ -33,7 +35,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         std::env::consts::DLL_PREFIX,
         std::env::consts::DLL_EXTENSION
     ));
-    let module = pyo3_introspection::introspect_cdylib(&cdylib, "tokenizers")?;
+    let mut module = pyo3_introspection::introspect_cdylib(&cdylib, "tokenizers")?;
     if module.classes.iter().all(|c| c.docstring.is_none()) {
         return Err(format!(
             "no class in {} carries a docstring: was it built with pyo3's `experimental-inspect` feature?",
@@ -41,6 +43,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         )
         .into());
     }
+    add_encode_overloads(&mut module)?;
 
     // The root module's stub is `tokenizers.pyi`. Each submodule's (`models.pyi`, ...) sits next to
     // it, where `import tokenizers.models` finds it.
@@ -64,6 +67,75 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("wrote {}", out.display());
     }
     Ok(())
+}
+
+/// PyO3 describes the callable, but cannot associate a return type with each output literal.
+fn add_encode_overloads(module: &mut Module) -> Result<(), Box<dyn Error>> {
+    let methods = &mut module
+        .classes
+        .iter_mut()
+        .find(|class| class.name == "CompiledTokenizer")
+        .ok_or("missing CompiledTokenizer in extension introspection")?
+        .methods;
+    let index = methods
+        .iter()
+        .position(|method| method.name == "encode")
+        .ok_or("missing CompiledTokenizer.encode in extension introspection")?;
+    let encode = methods[index].clone();
+    let output_index = encode
+        .arguments
+        .keyword_only_arguments
+        .iter()
+        .position(|argument| argument.name == "output")
+        .ok_or("missing encode output keyword in extension introspection")?;
+
+    let formats = [
+        ("encoding", qualified(&module.name, "Encoding")),
+        (
+            "list",
+            subscript(qualified("builtins", "list"), qualified("builtins", "int")),
+        ),
+        (
+            "numpy",
+            subscript(
+                qualified("numpy.typing", "NDArray"),
+                qualified("numpy", "int64"),
+            ),
+        ),
+    ];
+    let overloads = formats.into_iter().map(|(format, returns)| {
+        let mut method = encode.clone();
+        method.decorators.push(qualified("typing", "overload"));
+        method.returns = Some(returns);
+        let output = &mut method.arguments.keyword_only_arguments[output_index];
+        output.annotation = Some(subscript(
+            qualified("typing", "Literal"),
+            Expr::Constant {
+                value: Constant::Str(format.into()),
+            },
+        ));
+        if format != "encoding" {
+            output.default_value = None;
+            method.docstring = None;
+        }
+        method
+    });
+    methods.splice(index..=index, overloads);
+    Ok(())
+}
+
+fn qualified(module: &str, name: &str) -> Expr {
+    Expr::Attribute {
+        value: Box::new(Expr::Name { id: module.into() }),
+        attr: name.into(),
+    }
+}
+
+fn subscript(value: Expr, slice: Expr) -> Expr {
+    Expr::Subscript {
+        value: Box::new(value),
+        slice: Box::new(slice),
+    }
 }
 
 /// The `models.py` next to `models.pyi`: Pylance warns about a stub with no source file.
