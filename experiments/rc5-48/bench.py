@@ -75,7 +75,7 @@ def worker(pkg, data, block):
 def run(pkg, data, rounds, first):
     order = cpu_order()
     env = dict(os.environ, PYTHONNOUSERSITE="1", MALLOC_ARENA_MAX="48",
-               OMP_NUM_THREADS="1", HF_PAR_BPE="1", HF_PAR_QWEN="1",
+               OMP_NUM_THREADS="1", HF_PAR_BPE="1", HF_PAR_EARLY_SPLIT="1",
                HF_FUSED_SIMD="1", HF_NFC_SIMD="1", HF_PAR_BPE_TRACE="0",
                HF_BENCH_BPE_CACHE_CAPACITY="1024", HF_BENCH_WORKERS="47",
                HF_BENCH_QWEN_KIB="32", HF_BENCH_QWEN_COUNT="336",

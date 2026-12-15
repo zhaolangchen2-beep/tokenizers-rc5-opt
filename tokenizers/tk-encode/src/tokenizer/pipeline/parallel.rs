@@ -65,7 +65,7 @@ pub(super) fn tokenize_qwen_chunks(
     static ENABLED: OnceLock<bool> = OnceLock::new();
     if text.len() < BPE_SHARD_MIN_BYTES
         || text.len() > u32::MAX as usize
-        || !*ENABLED.get_or_init(|| std::env::var("HF_PAR_QWEN").as_deref() == Ok("1"))
+        || !*ENABLED.get_or_init(|| std::env::var("HF_PAR_EARLY_SPLIT").as_deref() == Ok("1"))
     {
         return Ok(false);
     }
@@ -83,7 +83,7 @@ pub(super) fn tokenize_qwen_chunks(
         }
         other => other,
     };
-    if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
+    if !matches!(only, PreTokenizer::Split(split) if split.is_cl100k_isolated()) {
         return Ok(false);
     }
     static SHARD_BYTES: OnceLock<usize> = OnceLock::new();
@@ -202,23 +202,29 @@ pub(super) fn tokenize_qwen_chunks(
 
 #[test]
 fn qwen_cut_preserves_pretokenization() {
-    fn spans(text: &str, offset: u32) -> Vec<(u32, u32)> {
+    fn spans(text: &str, offset: u32, cl100k: bool) -> Vec<(u32, u32)> {
         let mut tags = vec![0; text.len()];
         bitcannon::classify::classify(text.as_bytes(), &mut tags);
         let mut starts = vec![0; text.len().div_ceil(64)];
         let mut output = vec![bitcannon::Span::default(); text.len()];
-        let count = bitcannon::bitcannon_qwen(text.as_bytes(), &tags, &mut starts, &mut [], &mut output);
+        let count = if cl100k {
+            bitcannon::bitcannon_cl100k(text.as_bytes(), &tags, &mut starts, &mut [], &mut output)
+        } else {
+            bitcannon::bitcannon_qwen(text.as_bytes(), &tags, &mut starts, &mut [], &mut output)
+        };
         output[..count].iter().map(|span| (offset + span.start, offset + span.end)).collect()
     }
 
     for padding in 0..64 {
-        for middle in ["甲。乙", "甲、！\r\n", "甲，3", "甲。e\u{301}", "甲。\r\n 乙"] {
+        for middle in ["甲。乙", "甲、！\r\n", "甲，345", "甲。e\u{301}", "甲。\r\n 乙"] {
             let text = format!("{}’s{middle}，春。秋\n\t", "a".repeat(padding));
             let cut = qwen_cut(&text, padding).unwrap();
             let (left, right) = text.split_at(cut);
-            let mut joined = spans(left, 0);
-            joined.extend(spans(right, cut as u32));
-            assert_eq!(joined, spans(&text, 0), "{text:?}");
+            for cl100k in [false, true] {
+                let mut joined = spans(left, 0, cl100k);
+                joined.extend(spans(right, cut as u32, cl100k));
+                assert_eq!(joined, spans(&text, 0, cl100k), "cl100k={cl100k} {text:?}");
+            }
         }
     }
     assert_eq!(qwen_cut("a。乙", 0), None);
@@ -836,7 +842,7 @@ impl Tokenizer {
                 .values()
                 .any(|t| !t.content.is_ascii() || t.single_word || t.lstrip || t.rstrip)
             || !*PAR_BPE.get_or_init(|| std::env::var("HF_PAR_BPE").as_deref() == Ok("1"))
-            || !*PAR_QWEN.get_or_init(|| std::env::var("HF_PAR_QWEN").as_deref() == Ok("1"))
+            || !*PAR_QWEN.get_or_init(|| std::env::var("HF_PAR_EARLY_SPLIT").as_deref() == Ok("1"))
         {
             return None;
         }
@@ -854,7 +860,7 @@ impl Tokenizer {
             }
             other => other,
         };
-        if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
+        if !matches!(only, PreTokenizer::Split(split) if split.is_cl100k_isolated()) {
             return None;
         }
 
