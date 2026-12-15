@@ -119,6 +119,15 @@ pub const CONT: u8 = Atom::Cont as u8;
 ))]
 pub(crate) const MB: u8 = Atom::MultiByte as u8;
 
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+#[inline]
+pub(crate) fn tag_at(text: &[u8], offset: usize) -> u8 {
+    ATOM_TABLES.classify_char(text, offset)
+}
+
 /// Classify `text` under scheme `S` into `tags` (`tags.len() == text.len()`) — the single arch
 /// dispatcher. aarch64: NEON at compile time (baseline). x86_64: AVX-512 VBMI → SSE4.1 → scalar,
 /// runtime-detected. wasm32 with `simd128`: SIMD128. Everything else: the portable scalar walk. All

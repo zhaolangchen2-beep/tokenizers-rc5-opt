@@ -52,10 +52,14 @@ pub(crate) fn cls(text: &[u8], tags: &[u8], base: usize, len: usize, code: u8) -
     let valid = if len == 64 { !0u64 } else { (1u64 << len) - 1 };
     let (b, last_code) =
         build_block::<{ AUX_NONE }, false>(text, tags, base, len, &LUT, code, false);
+    (decode_block(b, valid), last_code)
+}
+
+pub(super) fn decode_block(b: crate::Blk, valid: u64) -> Cls {
     let (p0, p1, p2) = (b.p0, b.p1, b.p2);
     let a = !p2 & !p1;
     let nl = !p2 & p1 & p0;
-    let c = Cls {
+    Cls {
         lead: valid & !b.cont,
         cont: b.cont,
         l: a & !p0 & valid,
@@ -65,8 +69,7 @@ pub(crate) fn cls(text: &[u8], tags: &[u8], base: usize, len: usize, code: u8) -
         sp: p2 & !p1 & !p0,
         ws: (p2 & !p1) | nl, // Space ∪ WsOther ∪ Newline
         apo: p2 & p1 & !p0,
-    };
-    (c, last_code)
+    }
 }
 
 /// The contraction **alternative** `(?i:)?'s|'t|'re|'ve|'m|'ll|'d` — its own token here, unlike

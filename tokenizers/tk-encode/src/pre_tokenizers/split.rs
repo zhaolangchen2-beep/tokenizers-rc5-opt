@@ -171,6 +171,17 @@ unsafe impl pipeline::PreTokenize for Split {
             .fsm
             .filter(|_| !self.invert && self.behavior == SplitDelimiterBehavior::Isolated)
         {
+            #[cfg(any(
+                target_arch = "x86_64",
+                all(target_arch = "aarch64", target_endian = "little")
+            ))]
+            if text.len() >= 256
+                && matches!(grammar, Grammar::Cl100k { digit_cap: 1 })
+                && bitcannon::qwen_fused_enabled()
+            {
+                scratch.split_qwen_fused(text, out);
+                return Ok(());
+            }
             scratch.split_on_bits(
                 text.as_bytes(),
                 |t, tags, starts, flag, later, out| {
