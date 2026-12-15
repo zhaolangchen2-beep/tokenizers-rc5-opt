@@ -21,7 +21,9 @@ const GATE_ASCII: u16 = 24;
 /// The gate, indexed by a word's first content byte: words no longer than their gate go to
 /// multipass, longer ones to the hot/cold queue.
 pub(super) fn build_byte_to_gate() -> [u16; 256] {
-    let mut b2g = [GATE_MULTI; 256];
+    let gate=std::env::var("HAN_GATE").ok().and_then(|x|x.parse::<u16>().ok())
+        .filter(|&g|g<=128).unwrap_or(GATE_MULTI);
+    let mut b2g = [gate; 256];
     b2g[..0x80].fill(GATE_ASCII);
     // Kept for a word that is *only* a delimiter (a run of spaces), where there is no content to
     // classify. Words with content are indexed past their delimiter -- see [`content_start`].
@@ -311,6 +313,8 @@ impl pipeline::Tokenize for BPE {
         // `Option<&mut WordCache>` in a local keeps that test in a register, which is the cheap half
         // of what gigatoken's `ProbeView` does by carrying the table base and mask across a chunk.
         let mut cache_slot = word_cache.as_mut();
+        static MAX_WORD:std::sync::OnceLock<usize>=std::sync::OnceLock::new();
+        let limit=*MAX_WORD.get_or_init(||std::env::var("WORD_LIMIT").ok().and_then(|s|s.parse().ok()).unwrap_or(usize::MAX));
 
         for (span, sequence) in pre_tokens.iter() {
             if sequence.is_empty() {
@@ -336,10 +340,12 @@ impl pipeline::Tokenize for BPE {
             // its own text reproduces, so a folded word and a merged word give the same answer.
             // What changes is that a foldable word now gets *inserted*, so its second and later
             // occurrences come off the cache instead of re-probing the vocabulary.
+            let mut placement = None;
+            if sequence.len()<=limit {
             let (key, hash) =
                 key_and_hash_readable(sequence.as_bytes(), chunk.len() - span.start as usize);
 
-            let mut placement = None;
+
             if let Some(cache) = cache_slot.as_deref_mut() {
                 // SAFETY: the capacity check above leaves `MAX_INLINE_IDS` slots past `cursor`, and
                 // `Token` is a transparent `u32`.
@@ -382,6 +388,7 @@ impl pipeline::Tokenize for BPE {
                 continue;
             }
 
+            }
             // SAFETY: `cursor` counts what the fast paths wrote.
             unsafe { output.set_len(cursor) };
             let start = output.len();
@@ -408,10 +415,16 @@ impl pipeline::Tokenize for BPE {
     }
 
     fn init_scratch(&self) -> Self::Scratch {
+        static CAPACITY: std::sync::OnceLock<Option<usize>> = std::sync::OnceLock::new();
+        let capacity = CAPACITY.get_or_init(|| {
+            std::env::var("HF_BENCH_BPE_CACHE_CAPACITY").ok()
+                .and_then(|value| value.parse::<usize>().ok())
+                .filter(|size| (1024..=65536).contains(size) && size.is_power_of_two())
+        });
         Self::Scratch {
             symbols: Vec::with_capacity(64),
             queue: QueueScratch::default(),
-            word_cache: self.cache_capacity.map(WordCache::new),
+            word_cache: self.cache_capacity.map(|configured| WordCache::new(capacity.unwrap_or(configured))),
         }
     }
 }
