@@ -85,7 +85,7 @@ fn try_lock_briefly() -> Option<MutexGuard<'static, Option<CachedPool>>> {
     None
 }
 
-pub(crate) fn pool() -> Option<Arc<rayon::ThreadPool>> {
+pub fn pool() -> Option<Arc<rayon::ThreadPool>> {
     register_fork_handler();
 
     let generation = POOL_GEN.load(Ordering::Acquire);
@@ -96,17 +96,46 @@ pub(crate) fn pool() -> Option<Arc<rayon::ThreadPool>> {
     {
         return Some(cached.pool.clone());
     }
-    let num_threads = num_threads();
+    let num_threads = std::env::var("HF_BENCH_WORKERS")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|&count| count >= 2)
+        .unwrap_or_else(num_threads);
     // no pool for a single thread
     if num_threads == 1 {
         *cache = None;
         return None;
     }
-    let pool = rayon::ThreadPoolBuilder::new()
+    let mut builder = rayon::ThreadPoolBuilder::new()
         .num_threads(num_threads)
-        .thread_name(|i| format!("tk-encode-{i}"))
-        .build()
-        .ok()?;
+        .thread_name(|i| format!("tk-encode-{i}"));
+    #[cfg(target_os = "linux")]
+    if let Ok(order) = std::env::var("HF_BENCH_WORKER_CPUS") {
+        let parsed: Option<Vec<usize>> = order
+            .split(',')
+            .map(|cpu| cpu.trim().parse::<usize>().ok())
+            .collect();
+        if let Some(cpus) = parsed
+            && num_threads <= cpus.len()
+        {
+            // SAFETY: the destination is a properly sized cpu_set_t.
+            let mut allowed: libc::cpu_set_t = unsafe { std::mem::zeroed() };
+            let size = std::mem::size_of::<libc::cpu_set_t>();
+            let ok = unsafe { libc::sched_getaffinity(0, size, &mut allowed) } == 0
+                && cpus[..num_threads].iter().all(|&cpu| {
+                    cpu < libc::CPU_SETSIZE as usize
+                        && unsafe { libc::CPU_ISSET(cpu, &allowed) }
+                });
+            if ok {
+                builder = builder.start_handler(move |worker| {
+                    let mut mask: libc::cpu_set_t = unsafe { std::mem::zeroed() };
+                    unsafe { libc::CPU_SET(cpus[worker], &mut mask) };
+                    let _ = unsafe { libc::sched_setaffinity(0, size, &mask) };
+                });
+            }
+        }
+    }
+    let pool = builder.build().ok()?;
     let pool = Arc::new(pool);
     *cache = Some(CachedPool {
         pool: pool.clone(),

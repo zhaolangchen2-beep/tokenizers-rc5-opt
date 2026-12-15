@@ -75,6 +75,13 @@ impl PartialEq for Split {
 }
 
 impl Split {
+    #[cfg(feature = "parallelism")]
+    pub(crate) fn is_qwen_isolated(&self) -> bool {
+        matches!(self.fsm, Some(Grammar::Cl100k { digit_cap: 1 }))
+            && !self.invert
+            && self.behavior == SplitDelimiterBehavior::Isolated
+    }
+
     pub fn new<I: Into<SplitPattern>>(
         pattern: I,
         behavior: SplitDelimiterBehavior,

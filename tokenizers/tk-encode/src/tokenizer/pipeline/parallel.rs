@@ -1,13 +1,15 @@
 use std::cell::UnsafeCell;
 use std::ops::Range;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
+
+use rayon::prelude::*;
 
 use crate::parallelism::pool;
 use crate::pipeline::scratch_pool::{EncodeScratch, ScratchGuard};
 use crate::pipeline::{
-    EncodeHandle, EncodeOptions, Encoding, Input, Inputs, Segment, SpecialSegmentIterator, Token,
-    Tokenizer,
+    EncodeHandle, EncodeOptions, Encoding, Input, Inputs, Model, PreTokens, Segment,
+    SpecialSegmentIterator, Token, Tokenize, Tokenizer,
 };
 
 /// Which half of an [`Input::Pair`] a chunk was cut from. [`Input::Single`] is all `A`.
@@ -27,6 +29,278 @@ use super::Result;
 // `tk-convert` now — they need a `Tokenizer` to build from — and have to size an input past
 // this threshold to reach the parallel path at all.
 pub const PARALLEL_MIN_BYTES: usize = 8 * 1024;
+
+const BPE_SHARD_MIN_BYTES: usize = 256 * 1024;
+const BPE_SHARD_MIN_SPANS: usize = 8_192;
+const BPE_SHARD_TARGET_BYTES: usize = 48 * 1024;
+
+/// Cut just before an unambiguous punctuation boundary in the Qwen grammar.
+/// A preceding Han letter cannot consume the punctuation, and the punctuation
+/// stays with its entire following context, including any letter it prefixes.
+fn qwen_cut(text: &str, target: usize) -> Option<usize> {
+    let bytes = text.as_bytes();
+    for split in target.max(3)..target.saturating_add(1024).min(bytes.len().saturating_sub(2)) {
+        if matches!(&bytes[split..split + 3], b"\xe3\x80\x82" | b"\xe3\x80\x81" | b"\xef\xbc\x8c")
+            && text.is_char_boundary(split - 3)
+            && text[split - 3..split]
+                .chars()
+                .next()
+                .is_some_and(|ch| ('\u{4e00}'..='\u{9fff}').contains(&ch))
+        {
+            return Some(split);
+        }
+    }
+    None
+}
+
+pub(super) fn tokenize_qwen_chunks(
+    tokenizer: &Tokenizer,
+    text: &str,
+    pool: &rayon::ThreadPool,
+    output: &mut Vec<Token>,
+    normalize: bool,
+) -> Result<bool> {
+    use crate::pipeline::PreTokenizer;
+
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    if text.len() < BPE_SHARD_MIN_BYTES
+        || text.len() > u32::MAX as usize
+        || !*ENABLED.get_or_init(|| std::env::var("HF_PAR_QWEN").as_deref() == Ok("1"))
+    {
+        return Ok(false);
+    }
+    let pre_tokenizer = &tokenizer.inner.pre_tokenizer;
+    let only = match pre_tokenizer {
+        PreTokenizer::Sequence(seq) => {
+            let mut children = seq
+                .pre_tokenizers()
+                .iter()
+                .filter(|p| !matches!(p, PreTokenizer::None));
+            match (children.next(), children.next()) {
+                (Some(child), None) => child,
+                _ => return Ok(false),
+            }
+        }
+        other => other,
+    };
+    if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
+        return Ok(false);
+    }
+    static SHARD_BYTES: OnceLock<usize> = OnceLock::new();
+    let shard_bytes = *SHARD_BYTES.get_or_init(|| {
+        std::env::var("HF_BENCH_QWEN_KIB")
+            .ok()
+            .and_then(|value| value.parse::<usize>().ok())
+            .filter(|&kib| (16..=192).contains(&kib))
+            .unwrap_or(48) * 1024
+    });
+    static SHARD_COUNT: OnceLock<Option<usize>> = OnceLock::new();
+    let parts = SHARD_COUNT
+        .get_or_init(|| {
+            std::env::var("HF_BENCH_QWEN_COUNT").ok()
+                .and_then(|value| value.parse::<usize>().ok())
+                .filter(|&count| (16..=384).contains(&count))
+        })
+        .unwrap_or_else(|| (pool.current_num_threads() * 3).min(text.len().div_ceil(shard_bytes)));
+    let mut chunks = Vec::with_capacity(parts);
+    let mut start = 0;
+    for part in 1..parts {
+        let target = ((text.len() as u64 * part as u64 / parts as u64) as usize).max(start + 1);
+        if let Some(end) = qwen_cut(text, target)
+            && end > start
+        {
+            chunks.push(&text[start..end]);
+            start = end;
+        }
+    }
+    if chunks.len() + 1 < parts.div_ceil(2) || chunks.is_empty() {
+        return Ok(false);
+    }
+    chunks.push(&text[start..]);
+    let process = |chunk: &str| -> Result<Vec<Token>> {
+                let mut scratch = tokenizer.get_scratch();
+                let EncodeScratch {
+                    model,
+                    pre_tokens,
+                    split,
+                } = &mut *scratch;
+                // Each right chunk begins with NFC-stable punctuation that cannot
+                // compose with the preceding Han letter.
+                let chunk: std::borrow::Cow<'_, str> = if normalize {
+                    super::normalize_all(&tokenizer.inner.normalizers, chunk, 0)?
+                } else {
+                    std::borrow::Cow::Borrowed(chunk)
+                };
+                let pre_tokens = pre_tokenizer.pre_tokens(&chunk, split, pre_tokens)?;
+                let mut tokens = Vec::with_capacity(chunk.len() / 3);
+                tokenizer
+                    .inner
+                    .model
+                    .tokenize_spans(pre_tokens, model, &mut tokens)?;
+                Ok(tokens)
+    };
+    // Only a caller outside this pool may block on its workers.
+    if pool.current_thread_index().is_none() && std::env::var_os("NO_OVERLAP").is_none() {
+        use std::sync::atomic::{AtomicUsize,Ordering};
+        let next=AtomicUsize::new(0);
+        let n=chunks.len();
+        let workers=pool.current_num_threads().min(n);
+        let mut pending: Vec<Option<Result<Vec<Token>>>>=(0..n).map(|_|None).collect();
+        let (tx,rx)=std::sync::mpsc::channel();
+        return pool.in_place_scope(|scope| {
+            for _ in 0..workers {
+                let (tx,work,inputs,index)=(tx.clone(),&process,&chunks,&next);
+                scope.spawn(move |_| loop {
+                    let idx=index.fetch_add(1,Ordering::Relaxed);
+                    let Some(&part)=inputs.get(idx) else {break;};
+                    if tx.send((idx,work(part))).is_err(){break;}
+                });
+            }
+            drop(tx);
+            output.reserve(text.len()/2);
+            let mut ready=0;
+            while let Ok((idx,result))=rx.recv() {
+                pending[idx]=Some(result);
+                while ready<n {
+                    let Some(shard)=pending[ready].take() else {break;};
+                    output.extend(shard?);
+                    ready+=1;
+                }
+            }
+            if ready!=n {return Err("incomplete parallel encoding".into());}
+            Ok(true)
+        });
+    }
+    let shards = pool.install(|| chunks.into_par_iter().map(process).collect::<Vec<_>>());
+    let shards = shards.into_iter().collect::<Result<Vec<_>>>()?;
+    let len = shards.iter().map(Vec::len).sum();
+    output.reserve(len);
+    static PAR_COPY: OnceLock<bool> = OnceLock::new();
+    if *PAR_COPY.get_or_init(|| std::env::var("HF_BENCH_QWEN_COPY").as_deref() == Ok("1")) {
+        let mut tail = &mut output.spare_capacity_mut()[..len];
+        let partitions: Vec<_> = shards.iter().map(|shard| {
+            let (part, remaining) = std::mem::take(&mut tail).split_at_mut(shard.len());
+            tail = remaining;
+            (shard, part)
+        }).collect();
+        pool.install(|| {
+            partitions.into_par_iter().for_each(|(shard, part)| {
+                // SAFETY: part is disjoint, the same length as shard, and in the
+                // reserved uninitialized tail. The token values are Copy.
+                unsafe { std::ptr::copy_nonoverlapping(shard.as_ptr(), part.as_mut_ptr().cast(), part.len()) }
+            });
+        });
+        // SAFETY: the parallel loop has initialized all len tokens.
+        unsafe { output.set_len(output.len() + len) };
+    } else {
+        for shard in shards {
+            output.extend(shard);
+        }
+    }
+    Ok(true)
+}
+
+#[test]
+fn qwen_cut_preserves_pretokenization() {
+    fn spans(text: &str, offset: u32) -> Vec<(u32, u32)> {
+        let mut tags = vec![0; text.len()];
+        bitcannon::classify::classify(text.as_bytes(), &mut tags);
+        let mut starts = vec![0; text.len().div_ceil(64)];
+        let mut output = vec![bitcannon::Span::default(); text.len()];
+        let count = bitcannon::bitcannon_qwen(text.as_bytes(), &tags, &mut starts, &mut [], &mut output);
+        output[..count].iter().map(|span| (offset + span.start, offset + span.end)).collect()
+    }
+
+    for padding in 0..64 {
+        for middle in ["甲。乙", "甲、！\r\n", "甲，3", "甲。e\u{301}", "甲。\r\n 乙"] {
+            let text = format!("{}’s{middle}，春。秋\n\t", "a".repeat(padding));
+            let cut = qwen_cut(&text, padding).unwrap();
+            let (left, right) = text.split_at(cut);
+            let mut joined = spans(left, 0);
+            joined.extend(spans(right, cut as u32));
+            assert_eq!(joined, spans(&text, 0), "{text:?}");
+        }
+    }
+    assert_eq!(qwen_cut("a。乙", 0), None);
+}
+
+#[cfg(all(test, feature = "normalizers"))]
+#[test]
+fn qwen_cut_preserves_nfc_across_chunks() {
+    use unicode_normalization::UnicodeNormalization;
+
+    for punctuation in ['。', '、', '，'] {
+        let text = format!("e\u{301}가甲{punctuation}\u{301}가e\u{301}");
+        let split = qwen_cut(&text, 0).unwrap();
+        let (left, right) = text.split_at(split);
+        assert_eq!(left.nfc().chain(right.nfc()).collect::<String>(), text.nfc().collect::<String>());
+    }
+}
+
+pub(super) fn tokenize_bpe_shards(
+    tokenizer: &Tokenizer,
+    pre_tokens: PreTokens<'_>,
+    pool: &rayon::ThreadPool,
+    output: &mut Vec<Token>,
+) -> Result<bool> {
+    let bytes = pre_tokens.chunk().len();
+    let spans = pre_tokens.spans();
+    if bytes < BPE_SHARD_MIN_BYTES || spans.len() < BPE_SHARD_MIN_SPANS {
+        return Ok(false);
+    }
+    let parts = (pool.current_num_threads() * 4).min(bytes.div_ceil(BPE_SHARD_TARGET_BYTES));
+    let mut ranges = Vec::with_capacity(parts);
+    let mut start = 0;
+    for part in 1..parts {
+        let target = (bytes as u64 * part as u64 / parts as u64) as usize;
+        // Cut only the existing span list and leave each span entirely intact.
+        let end = spans.partition_point(|span| (span.start as usize) < target);
+        if start < end && end < spans.len() {
+            ranges.push(start..end);
+            start = end;
+        }
+    }
+    if ranges.is_empty() {
+        return Ok(false);
+    }
+    ranges.push(start..spans.len());
+
+    static TRACE: OnceLock<bool> = OnceLock::new();
+    if *TRACE.get_or_init(|| std::env::var("HF_PAR_BPE_TRACE").as_deref() == Ok("1")) {
+        eprintln!(
+            "PAR_BPE {bytes} {} {} {}",
+            spans.len(),
+            pool.current_num_threads(),
+            ranges.len()
+        );
+    }
+
+    // Indexed Rayon collection preserves the logical order. Each shard has its
+    // own model scratch and the original text and byte offsets.
+    let shards: Result<Vec<Vec<Token>>> = pool.install(|| {
+        ranges
+            .into_par_iter()
+            .map(|range| {
+                let mut scratch = tokenizer.get_scratch();
+                let shard = pre_tokens.subrange(range);
+                let mut tokens = Vec::with_capacity(shard.spans().len());
+                tokenizer
+                    .inner
+                    .model
+                    .tokenize_spans(shard, &mut scratch.model, &mut tokens)?;
+                Ok(tokens)
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .collect()
+    });
+    let shards = shards?;
+    output.reserve(shards.iter().map(Vec::len).sum());
+    for shard in shards {
+        output.extend(shard);
+    }
+    Ok(true)
+}
 
 impl Input {
     fn len(&self) -> usize {
@@ -118,6 +392,7 @@ struct EncodeBatch {
     /// Cursor for threads to pick up the next task (group of sequence chunks) to work on
     next_task: CachePadded<AtomicUsize>,
     tokenizer: Tokenizer,
+    span_pool: Option<Arc<rayon::ThreadPool>>,
     options: EncodeOptions,
     /// Completion queue containing the list of chunks (inserted as their sequence idx) that have finished, in completion order
     /// This enables us to track the number of remaining chunks, to know when we can return a result
@@ -173,6 +448,7 @@ impl EncodeBatch {
                     chunk.range.start,
                     &self.options,
                     scratch,
+                    self.span_pool.as_deref(),
                 )
             }))
             .unwrap_or_else(|_| Err("encode worker panicked".into()));
@@ -461,6 +737,21 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
             tok.resolve_padding(&options.padding).cloned(),
         );
     };
+    static SHARD_BPE: OnceLock<bool> = OnceLock::new();
+    let span_pool =
+        (matches!(&inputs, Inputs::Single(Input::Single(seq)) if seq.len() >= BPE_SHARD_MIN_BYTES)
+            && matches!(&tok.inner.model, Model::BPE(_))
+            && *SHARD_BPE.get_or_init(|| std::env::var("HF_PAR_BPE").as_deref() == Ok("1")))
+        .then(|| pool.clone());
+    // A single long request can already exploit inner Qwen parallelism.
+    // Let the normal segment iterator append directly in order, including special IDs.
+    if let (Some(pool),Inputs::Single(Input::Single(seq)))=(&span_pool,&inputs)
+        && std::env::var_os("OUTER_PLAN").is_none() {
+        let mut scratch=tok.get_scratch();
+        let result=tok.encode_sequence_with(seq,0,options,&mut scratch,Some(pool))
+            .and_then(|tokens|tok.post_process(tokens,None,options));
+        return EncodeHandle::blocking(vec![result],tok.resolve_padding(&options.padding).cloned());
+    }
     let Plan {
         chunks,
         tasks,
@@ -469,6 +760,16 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
         chunk_count,
     } = tok.plan_work(&inputs, options);
     if tasks.len() < 2 {
+        if let (Some(span_pool), Inputs::Single(Input::Single(seq))) = (&span_pool, &inputs) {
+            let mut scratch = tok.get_scratch();
+            let result = tok
+                .encode_sequence_with(seq, 0, options, &mut scratch, Some(span_pool))
+                .and_then(|tokens| tok.post_process(tokens, None, options));
+            return EncodeHandle::blocking(
+                vec![result],
+                tok.resolve_padding(&options.padding).cloned(),
+            );
+        }
         return EncodeHandle::blocking(
             tok.encode_serial(inputs, options),
             tok.resolve_padding(&options.padding).cloned(),
@@ -482,6 +783,7 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
         next_task: CachePadded(AtomicUsize::new(0)),
         options: options.clone(),
         tokenizer: tok.clone(),
+        span_pool,
         completion_queue: (0..n_seq)
             .map(|_| AtomicUsize::new(EncodeBatch::NOT_DONE))
             .collect(),
@@ -504,4 +806,135 @@ pub(crate) fn encode(tok: &Tokenizer, inputs: Inputs, options: &EncodeOptions) -
         StreamingIter::new(batch),
         tok.resolve_padding(&options.padding).cloned(),
     )
+}
+
+#[cfg(feature = "normalizers")]
+impl Tokenizer {
+    pub fn try_local16(
+        &self,
+        src: &[u16],
+        options: &EncodeOptions,
+        convert: fn(&[u16]) -> Option<String>,
+    ) -> Option<Result<Encoding>> {
+        use crate::pipeline::PreTokenizer;
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        static PAR_BPE: OnceLock<bool> = OnceLock::new();
+        static PAR_QWEN: OnceLock<bool> = OnceLock::new();
+        static QWEN_COUNT: OnceLock<Option<usize>> = OnceLock::new();
+
+        if src.len() < 131072
+            || src.len() > u32::MAX as usize / 3
+            || self.resolve_padding(&options.padding).is_some()
+            || !matches!(self.inner.model, Model::BPE(_))
+            || !matches!(self.inner.normalizers.as_slice(), [super::Normalizer::NFC(_)])
+            || self.inner.added_vocabulary.has_normalized_tokens()
+            || self
+                .inner
+                .added_vocabulary
+                .get_added_tokens_decoder()
+                .values()
+                .any(|t| !t.content.is_ascii() || t.single_word || t.lstrip || t.rstrip)
+            || !*PAR_BPE.get_or_init(|| std::env::var("HF_PAR_BPE").as_deref() == Ok("1"))
+            || !*PAR_QWEN.get_or_init(|| std::env::var("HF_PAR_QWEN").as_deref() == Ok("1"))
+        {
+            return None;
+        }
+        let pre_tokenizer = &self.inner.pre_tokenizer;
+        let only = match pre_tokenizer {
+            PreTokenizer::Sequence(seq) => {
+                let mut children = seq
+                    .pre_tokenizers()
+                    .iter()
+                    .filter(|p| !matches!(p, PreTokenizer::None));
+                match (children.next(), children.next()) {
+                    (Some(child), None) => child,
+                    _ => return None,
+                }
+            }
+            other => other,
+        };
+        if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
+            return None;
+        }
+
+        let pool = pool()?;
+        if pool.current_thread_index().is_some() {
+            return None;
+        }
+        let parts = (*QWEN_COUNT.get_or_init(|| {
+            std::env::var("HF_BENCH_QWEN_COUNT")
+                .ok()
+                .and_then(|v| v.parse::<usize>().ok())
+                .map(|c| c.clamp(16, 384))
+        }))?;
+        let mut chunks = Vec::with_capacity(parts);
+        let mut start = 0;
+        for k in 1..parts {
+            let target = (src.len() * k / parts).max(start + 1);
+            if let Some(end) = (target..(target + 340).min(src.len())).find(|&i| {
+                matches!(src[i], 0x3002 | 0x3001 | 0xff0c)
+                    && (0x4e00..=0x9fff).contains(&src[i - 1])
+            }) && end > start
+            {
+                chunks.push(&src[start..end]);
+                start = end;
+            }
+        }
+        chunks.push(&src[start..]);
+        let n = chunks.len();
+        if n < parts.div_ceil(2) {
+            return None;
+        }
+        let next = AtomicUsize::new(0);
+        let failed = AtomicBool::new(false);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut output = Vec::with_capacity(src.len() * 3 / 2);
+        let mut pending: Vec<Option<Vec<Token>>> = (0..n).map(|_| None).collect();
+        pool.in_place_scope(|scope| {
+            for _ in 0..pool.current_num_threads().min(n) {
+                let (tx, index, inputs, failed) = (tx.clone(), &next, &chunks, &failed);
+                scope.spawn(move |_| {
+                    let mut scratch = self.get_scratch();
+                    while !failed.load(Ordering::Relaxed) {
+                        let idx = index.fetch_add(1, Ordering::Relaxed);
+                        let Some(&part) = inputs.get(idx) else {
+                            break;
+                        };
+                        let Some(text) = convert(part) else {
+                            failed.store(true, Ordering::Relaxed);
+                            break;
+                        };
+                        let mut tokens = Vec::with_capacity(part.len() * 3 / 2);
+                        if self
+                            .encode_sequence_into(&text, 0, options, &mut scratch, &mut tokens, None)
+                            .is_err()
+                        {
+                            failed.store(true, Ordering::Relaxed);
+                            break;
+                        }
+                        if tx.send((idx, tokens)).is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+            drop(tx);
+            let mut ready = 0;
+            for (idx, shard) in rx {
+                pending[idx] = Some(shard);
+                while ready < n {
+                    let Some(tokens) = pending[ready].take() else {
+                        break;
+                    };
+                    output.extend(tokens);
+                    ready += 1;
+                }
+            }
+            if failed.load(Ordering::Relaxed) || ready != n {
+                return None;
+            }
+            Some(self.post_process(output, None, options))
+        })
+    }
 }

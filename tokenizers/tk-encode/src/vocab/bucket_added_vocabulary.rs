@@ -237,6 +237,11 @@ impl fmt::Debug for AddedVocabulary {
     }
 }
 impl AddedVocabulary {
+    #[cfg(all(feature = "parallelism", feature = "normalizers"))]
+    pub(crate) fn has_normalized_tokens(&self) -> bool {
+        !self.normalized_vocab.is_empty()
+    }
+
     pub fn new() -> Self {
         Self {
             ids: InternalIds::new(Box::new([])),
