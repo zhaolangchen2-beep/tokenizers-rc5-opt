@@ -145,10 +145,17 @@ impl PreTokenizerScratch {
         target_arch = "x86_64",
         all(target_arch = "aarch64", target_endian = "little")
     ))]
-    pub(crate) fn split_qwen_fused(&mut self, text: &str, out: &mut Vec<Span>) {
+    pub(crate) fn split_cl100k_fused(
+        &mut self,
+        text: &str,
+        digit_cap: usize,
+        out: &mut Vec<Span>,
+    ) {
         self.split_on_bits_impl(
             text.as_bytes(),
-            |_, _, starts, _, _, spans| bitcannon::bitcannon_qwen_fused(text, starts, spans),
+            |_, _, starts, _, _, spans| {
+                bitcannon::bitcannon_cl100k_fused_with_cap(text, starts, spans, digit_cap)
+            },
             out,
             false,
         );

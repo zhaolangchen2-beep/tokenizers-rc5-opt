@@ -183,10 +183,10 @@ unsafe impl pipeline::PreTokenize for Split {
                 all(target_arch = "aarch64", target_endian = "little")
             ))]
             if text.len() >= 256
-                && matches!(grammar, Grammar::Cl100k { digit_cap: 1 })
-                && bitcannon::qwen_fused_enabled()
+                && let Grammar::Cl100k { digit_cap } = grammar
+                && bitcannon::cl100k_fused_enabled()
             {
-                scratch.split_qwen_fused(text, out);
+                scratch.split_cl100k_fused(text, digit_cap, out);
                 return Ok(());
             }
             scratch.split_on_bits(

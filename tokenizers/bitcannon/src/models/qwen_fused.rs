@@ -163,7 +163,7 @@ mod tests {
             .collect::<String>();
         let mixed = format!(
             "{}{}",
-            "中文１２３， A's!\r\n ".repeat(12),
+            "中文１２３， 123456 A's!\r\n ".repeat(12),
             "e\u{301}é 𝄞🙂䷀ Ⅻ 🪿。"
         )
         .repeat(8);
@@ -188,6 +188,23 @@ mod tests {
                 expected[..n]
                     .iter()
                     .zip(&fused[..m])
+                    .all(|(a, b)| a.range() == b.range())
+            );
+
+            // Verify cl100k_base / Llama-3 / GLM-4.6 (digit_cap = 3) parity as well.
+            let n3 = super::super::cl100k::bitcannon_cl100k(
+                text.as_bytes(),
+                &tags,
+                &mut starts,
+                &mut [],
+                &mut expected,
+            );
+            let m3 = super::super::cl100k::bitcannon_cl100k_fused(&text, &mut starts, &mut fused);
+            assert_eq!(n3, m3);
+            assert!(
+                expected[..n3]
+                    .iter()
+                    .zip(&fused[..m3])
                     .all(|(a, b)| a.range() == b.range())
             );
 

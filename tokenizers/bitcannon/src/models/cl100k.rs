@@ -54,7 +54,7 @@ fn cl100k(
     target_arch = "x86_64",
     all(target_arch = "aarch64", target_endian = "little")
 ))]
-pub fn qwen_fused_enabled() -> bool {
+pub fn cl100k_fused_enabled() -> bool {
     super::qwen_fused::enabled()
 }
 
@@ -62,7 +62,22 @@ pub fn qwen_fused_enabled() -> bool {
     target_arch = "x86_64",
     all(target_arch = "aarch64", target_endian = "little")
 ))]
-pub fn bitcannon_qwen_fused(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
+pub fn qwen_fused_enabled() -> bool {
+    cl100k_fused_enabled()
+}
+
+/// Fused SIMD pre-tokenization for any cl100k-family grammar (`digit_cap = 3` for
+/// cl100k_base / Llama-3 / GLM-4.6, `1` for Qwen2 / Qwen3, `0` or `>= 64` for `\p{N}+`).
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+pub fn bitcannon_cl100k_fused_with_cap(
+    text: &str,
+    starts: &mut [u64],
+    out: &mut [Span],
+    digit_cap: usize,
+) -> usize {
     use super::family_gpt::decode_block;
     use super::qwen_fused::Provider;
     use std::sync::OnceLock;
@@ -71,9 +86,9 @@ pub fn bitcannon_qwen_fused(text: &str, starts: &mut [u64], out: &mut [Span]) ->
     let Some(mut provider) = Provider::new(text) else {
         let mut tags = vec![0; text.len()];
         crate::classify::classify(text.as_bytes(), &mut tags);
-        return cl100k(text.as_bytes(), &tags, starts, &mut [], out, 1);
+        return cl100k(text.as_bytes(), &tags, starts, &mut [], out, digit_cap);
     };
-    let count = cl100k_blocks(text.as_bytes(), starts, out, 1, |base, len, seed| {
+    let count = cl100k_blocks(text.as_bytes(), starts, out, digit_cap, |base, len, seed| {
         let (block, next) = provider.block(base, len, seed);
         (decode_block(block, u64::MAX >> (64 - len)), next)
     });
@@ -81,12 +96,30 @@ pub fn bitcannon_qwen_fused(text: &str, starts: &mut [u64], out: &mut [Span]) ->
     if *TRACE.get_or_init(|| std::env::var("HF_FUSED_TRACE").as_deref() == Ok("1")) {
         let fused = provider.fused_blocks();
         eprintln!(
-            "FUSED_QWEN {} {fused} {}",
+            "FUSED_CL100K {} cap={digit_cap} {fused} {}",
             text.len(),
             text.len().div_ceil(64) - fused
         );
     }
     count
+}
+
+/// Fused SIMD cl100k_base / Llama-3 / GLM-4.6 — rule 3 is `\p{N}{1,3}`.
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+pub fn bitcannon_cl100k_fused(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
+    bitcannon_cl100k_fused_with_cap(text, starts, out, 3)
+}
+
+/// Fused SIMD Qwen2 / Qwen3 — cl100k family with rule 3 = `\p{N}`.
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+pub fn bitcannon_qwen_fused(text: &str, starts: &mut [u64], out: &mut [Span]) -> usize {
+    bitcannon_cl100k_fused_with_cap(text, starts, out, 1)
 }
 
 fn cl100k_blocks(
