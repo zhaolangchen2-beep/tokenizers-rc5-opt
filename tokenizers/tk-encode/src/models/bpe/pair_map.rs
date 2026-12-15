@@ -1,19 +1,22 @@
 //! Merge lookup for pairs outside the dense grid: a perfect-hash map from a packed
 //! `(left, right)` pair of internal ids to the pair's packed merge value. The `tables` module
 //! documents the value layout.
-use crate::utils::perfect_hash::Mphf;
-use ahash::RandomState;
+use crate::utils::perfect_hash::{Mphf, splitmix64};
 use ptr_hash::PtrHashParams;
 use std::cmp;
 
-// Fixed seeds so a given vocab always hashes identically (the hasher is also stored on the struct,
-// so build and query are guaranteed consistent regardless).
-const SEEDS: [u64; 4] = [
-    0x243F_6A88_85A3_08D3,
-    0x1319_8A2E_0370_7344,
-    0xA409_3822_299F_31D0,
-    0x082E_FA98_EC4E_6C89,
-];
+#[inline]
+fn filter_hash(key: u64) -> u64 {
+    #[cfg(all(target_arch = "aarch64", target_feature = "crc"))]
+    {
+        // The filter can collide. Exact membership still uses splitmix64 and compares the key.
+        unsafe { std::arch::aarch64::__crc32cd(0, key) as u64 }
+    }
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "crc")))]
+    {
+        splitmix64(key)
+    }
+}
 
 #[derive(Clone)]
 #[repr(C, align(16))]
@@ -23,8 +26,8 @@ struct Slot {
 }
 
 pub struct MphfMap {
+    reject: Box<[u64]>,
     mphf: Mphf,
-    hasher: RandomState,
     entries: Box<[Slot]>,
 }
 
@@ -34,27 +37,21 @@ impl MphfMap {
             keys.len() == values.len(),
             "Keys and values must be of same lengths"
         );
-        let hasher = RandomState::with_seeds(SEEDS[0], SEEDS[1], SEEDS[2], SEEDS[3]);
 
-        // 1. Pre-hash token bytes -> u64 keys using near perfect hash func
+        // The packed pair key is unique and splitmix64 is bijective.
         let h_keys: Vec<u64> = keys
             .iter()
-            .map(|(a, b)| hasher.hash_one((*a as u64) << 32 | *b as u64))
+            .map(|(a, b)| splitmix64((*a as u64) << 32 | *b as u64))
             .collect();
 
-        // 2. A perfect hash needs distinct keys. Collisions are astronomically unlikely
-        //    (~n^2/2^65); if one ever fires, switch the key type to u128. The byte check below makes
-        //    a collision a correct miss at query time, but it would drop a token at build, so guard.
-        // TODO: check for collisions.
-
-        // 3. Build the (non-minimal) `FastPtrHash` via `PtrHashParams::default_fast()`; query with `.index()`.
+        // Build the non-minimal perfect hash and query it with `.index()`.
         let params = PtrHashParams::default_fast();
         let mphf = Mphf::new(&h_keys, params);
         // At least one slot: a small vocab can have every merge inside the dense grid, and an
         // empty slab would make `get` index out of bounds. u64::MAX is never a real key (that
         // needs both operands to be u32::MAX), so the lone slot always misses.
         let n_slots = cmp::max(mphf.max_index(), 1);
-        // 4. Place each token at its MPHF slot; build the slab and the id->slot reverse table.
+        // Place each pair and its merge value at its MPHF slot.
         let mut entries = vec![
             Slot {
                 key: u64::MAX,
@@ -72,9 +69,18 @@ impl MphfMap {
             };
         }
 
+        // Store both filter bits in the same word so a rejection needs one load.
+        let words = keys.len().div_ceil(8).max(1).next_power_of_two();
+        let mut reject = vec![0u64; words];
+        for &(left, right) in &keys {
+            let hash = filter_hash((u64::from(left) << 32) | u64::from(right));
+            let slot = (hash >> 12) as usize & (words - 1);
+            let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
+            reject[slot] |= bits;
+        }
         let new = Self {
+            reject: reject.into_boxed_slice(),
             mphf,
-            hasher,
             entries: entries.into_boxed_slice(),
         };
 
@@ -105,7 +111,13 @@ impl MphfMap {
     #[inline]
     // from the key pair, returns the rank, the flags and the new id.
     pub fn get(&self, key: u64) -> u64 {
-        let slot = self.mphf.index(&self.hasher.hash_one(key));
+        let hash = filter_hash(key);
+        let filter_slot = (hash >> 12) as usize & (self.reject.len() - 1);
+        let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
+        if self.reject[filter_slot] & bits != bits {
+            return u64::MAX;
+        }
+        let slot = self.mphf.index(&splitmix64(key));
         let e = &self.entries[slot];
         if e.key == key { e.val } else { u64::MAX }
     }
@@ -114,6 +126,22 @@ impl MphfMap {
 #[cfg(test)]
 mod test {
     use crate::models::bpe::{MergeMap, pair_map::MphfMap};
+
+    #[test]
+    fn splitmix_filter_preserves_dense_and_sparse_pair_sets() {
+        let keys: Vec<(u32, u32)> = (0..2048)
+            .map(|i| (512, i))
+            .chain((0..1024).map(|i| (1024 + i, i * 65537)))
+            .collect();
+        let values: Vec<u64> = (0..keys.len() as u64).map(|i| (i << 32) | i).collect();
+        let table = MphfMap::build(keys.clone(), values.clone());
+        for ((left, right), value) in keys.into_iter().zip(values) {
+            let key = (u64::from(left) << 32) | u64::from(right);
+            assert_eq!(table.get(key), value);
+            assert_eq!(table.get(key ^ (1 << 63)), u64::MAX);
+        }
+        assert_eq!(table.iter().count(), 3072);
+    }
 
     #[test]
     fn test_mphf() {
