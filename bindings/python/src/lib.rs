@@ -56,3 +56,5 @@ mod tokenizers {
 
     // TODO: bind trainers
 }
+
+mod utf8;

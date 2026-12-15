@@ -12,11 +12,14 @@ authors = [
 name = "tokenizers"
 crate-type = ["cdylib"]
 
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+
 [dependencies]
 pyo3 = { version = "=0.29", default-features = false, features = [
   "macros",
   "extension-module",
-  "abi3-py311",
   "experimental-inspect",
 ] }
 # Needed for the `Precompiled` normalizer

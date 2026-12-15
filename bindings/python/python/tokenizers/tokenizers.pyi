@@ -3,7 +3,10 @@
 
 from collections.abc import Sequence
 from os import PathLike
-from typing import Any, Final, Literal, final
+from typing import Any, Final, Literal, final, overload
+
+from numpy import int64
+from numpy.typing import NDArray
 
 from . import decoders as decoders
 from . import models as models
@@ -157,6 +160,7 @@ class CompiledTokenizer:
         Returns:
             list[str]
         """
+    @overload
     def encode(
         self,
         /,
@@ -166,6 +170,7 @@ class CompiledTokenizer:
         encode_special_tokens: bool = False,
         padding: Padding | None = ...,
         truncation: Truncation | None = ...,
+        output: Literal["encoding"] = "encoding",
     ) -> Encoding:
         """
         Encodes the given text, or pair of texts, to token ids.
@@ -185,10 +190,38 @@ class CompiledTokenizer:
             truncation: `Truncation` or `None`
                 Truncation options. Pass `None` to disable truncation.
                 When omitted, uses the truncation the tokenizer had when compiled.
+            output: str
+                `"encoding"` returns an Encoding with its metadata. `"list"` returns the token
+                IDs as a list of ints. `"numpy"` returns a one-dimensional NumPy int64 array
+                via DLPack and requires NumPy with `from_dlpack`.
 
         Returns:
-            Encoding
+            Encoding, list[int], or numpy.ndarray, according to `output`.
         """
+    @overload
+    def encode(
+        self,
+        /,
+        input: str | Sequence[str],
+        *,
+        add_special_tokens: bool = True,
+        encode_special_tokens: bool = False,
+        padding: Padding | None = ...,
+        truncation: Truncation | None = ...,
+        output: Literal["list"],
+    ) -> list[int]: ...
+    @overload
+    def encode(
+        self,
+        /,
+        input: str | Sequence[str],
+        *,
+        add_special_tokens: bool = True,
+        encode_special_tokens: bool = False,
+        padding: Padding | None = ...,
+        truncation: Truncation | None = ...,
+        output: Literal["numpy"],
+    ) -> NDArray[int64]: ...
     def encode_batch(
         self,
         /,
