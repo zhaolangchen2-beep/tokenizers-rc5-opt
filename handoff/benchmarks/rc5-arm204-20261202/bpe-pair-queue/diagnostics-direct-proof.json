@@ -1,0 +1,39 @@
+{
+  "case": "diagnostics-direct",
+  "cores": 1,
+  "elf_sha256": "dd41797e67224f6100707386bb6b3cf018b06e1d76f876f4f59d0d199df1c1e3",
+  "measurements": [
+    {
+      "block": 0,
+      "request": "jin-0",
+      "wall_ns": 139196990,
+      "cpu_ns": 138909320
+    },
+    {
+      "block": 0,
+      "request": "four-3",
+      "wall_ns": 153929980,
+      "cpu_ns": 153580830
+    },
+    {
+      "block": 0,
+      "request": "four-2",
+      "wall_ns": 153873810,
+      "cpu_ns": 153548250
+    },
+    {
+      "block": 0,
+      "request": "four-0",
+      "wall_ns": 140673690,
+      "cpu_ns": 140386400
+    },
+    {
+      "block": 0,
+      "request": "four-1",
+      "wall_ns": 148660340,
+      "cpu_ns": 148356290
+    }
+  ],
+  "compile_ns": 401555460,
+  "peak_rss_kib": 162892
+}

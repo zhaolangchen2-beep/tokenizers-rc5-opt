@@ -1,0 +1,121 @@
+{
+  "rounds": 4,
+  "arms": {
+    "arm-interleave": {
+      "affinity": [
+        256,
+        258,
+        260,
+        262,
+        264,
+        266,
+        268,
+        270
+      ],
+      "elf_sha256": "405e68af5d3c527c42a5211fbd99f930a6323b0d58f8ce24dab6e3a698f7b964",
+      "numpy": "2.4.6",
+      "modes": {
+        "encode": {
+          "requests": 20,
+          "p50_ms": 10.360295,
+          "p95_ms": 13.99318,
+          "paired_change_pct": 0.2351864490112765,
+          "paired_change_ci_pct": [
+            -13.352217677031536,
+            4.398284666016639
+          ],
+          "p95_change_ci_pct": [
+            -11.9861532702624,
+            45.90405624486369
+          ]
+        },
+        "list": {
+          "requests": 20,
+          "p50_ms": 16.529415,
+          "p95_ms": 21.15331,
+          "paired_change_pct": 0.6155562084405541,
+          "paired_change_ci_pct": [
+            -2.233088109958059,
+            6.232321026522714
+          ],
+          "p95_change_ci_pct": [
+            -10.77873129071797,
+            15.961372762595305
+          ]
+        },
+        "numpy": {
+          "requests": 20,
+          "p50_ms": 10.318725,
+          "p95_ms": 12.75433,
+          "paired_change_pct": 0.5873779128837353,
+          "paired_change_ci_pct": [
+            -8.718755402155287,
+            2.2965361657982797
+          ],
+          "p95_change_ci_pct": [
+            -20.67007807101222,
+            3.445626302430549
+          ]
+        }
+      }
+    },
+    "combined-bpe": {
+      "affinity": [
+        256,
+        258,
+        260,
+        262,
+        264,
+        266,
+        268,
+        270
+      ],
+      "elf_sha256": "18462634255b168018d36fe1c16a2b1632aeb267fc68b97144f1092f1c5a36c6",
+      "numpy": "2.4.6",
+      "modes": {
+        "encode": {
+          "requests": 20,
+          "p50_ms": 10.01382,
+          "p95_ms": 12.93487,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        },
+        "list": {
+          "requests": 20,
+          "p50_ms": 16.76341,
+          "p95_ms": 19.75191,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        },
+        "numpy": {
+          "requests": 20,
+          "p50_ms": 10.42945,
+          "p95_ms": 15.18795,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

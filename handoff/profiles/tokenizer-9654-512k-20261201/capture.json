@@ -1,0 +1,13 @@
+{
+  "blocks": 24,
+  "validated_requests": 120,
+  "cpu": 80,
+  "python": "3.11.6",
+  "prompt_sha": "093e667ac1c62ae4a2074b77338f80154aafdd89bebb276690fd6b515ce8f940",
+  "refs_sha": "46813975dcbe2cc361f902e9da927e30952cfc20892a6faa57053d128b3a25ca",
+  "binary_sha": "7f73fd34e7aae67f5647bf5aa046a036222baa7115c8712c0f45334b23af537a",
+  "fused_pretoken": "1",
+  "nfc_fast_path": "1",
+  "clock": "CLOCK_MONOTONIC",
+  "phase_windows_file": "windows.jsonl"
+}

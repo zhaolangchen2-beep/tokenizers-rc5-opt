@@ -1,0 +1,18 @@
+{
+  "phase": "encode",
+  "repeats": 5,
+  "cases": 5,
+  "tokens": 13107200,
+  "full_ids_checked_before_roi": 5,
+  "affinity": [
+    256
+  ],
+  "library": "/tmp/tok-rc5-sve2.Uci20nvR/bpe-pair-queue-20261202/overlay/filter-bit/tokenizers/tokenizers.abi3.so",
+  "block_durations_ns": [
+    236480460,
+    241112850,
+    242729170,
+    243672150,
+    245461970
+  ]
+}

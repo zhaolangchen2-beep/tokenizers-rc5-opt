@@ -1,0 +1,15 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+0.15.2
+maturin 1.14.0
+13ac27f0cd156dc6c1804d07ed02a0e74946ec5ee3942b98cdf2213ae1836594  candidate-base.tar
+c6bd29e21c8c92db08c73dec0d52df65794a2725333e133b88f5c5697fe2ef71  arm.patch
+7e8a33c355c16ab660fe2f1913e40847301dc8408a18e63d926e54d3cdeec435  new-sources.tar
+584f6c571296a57fb6b1c234c2b4725261618c3815a7d21e514db971133d845c  stock/tokenizers/Cargo.lock
+0572b69b3698f8880885da4bcfb6b3ef763899b0bbcf54476f56fac2bc2ac824  stock/bindings/python/Cargo.lock

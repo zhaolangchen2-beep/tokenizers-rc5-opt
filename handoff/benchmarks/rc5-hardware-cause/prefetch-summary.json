@@ -1,0 +1,152 @@
+{
+  "prefetch-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-prefetch12-qwen": {
+            "n": 40,
+            "p50_ms": 5.49618,
+            "p95_ms": 5.939071
+          },
+          "wave-048-prefetch4-qwen": {
+            "n": 40,
+            "p50_ms": 5.492695,
+            "p95_ms": 5.904301
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.45179,
+            "p95_ms": 6.015477
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-prefetch12-qwen": {
+            "paired_pct": 0.5402241842657807,
+            "ci_pct": [
+              -0.9979640237958054,
+              2.127516248472716
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-prefetch4-qwen": {
+            "paired_pct": 0.20868712583207438,
+            "ci_pct": [
+              -0.8865597198983166,
+              1.3926157692799146
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-prefetch12-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019715,
+            "p95_ms": 0.04128
+          },
+          "wave-048-prefetch4-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019815,
+            "p95_ms": 0.040357
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019835,
+            "p95_ms": 0.0405555
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-prefetch12-qwen": {
+            "paired_pct": 1.4260301337511994,
+            "ci_pct": [
+              0.9283197364893359,
+              1.955104996379431
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-prefetch4-qwen": {
+            "paired_pct": -0.3024346607591377,
+            "ci_pct": [
+              -0.9222569354045529,
+              0.15738917151532084
+            ]
+          }
+        }
+      }
+    }
+  },
+  "prefetch-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-prefetch12-qwen": {
+            "n": 40,
+            "p50_ms": 4.582597,
+            "p95_ms": 4.9516645
+          },
+          "wave-048-prefetch4-qwen": {
+            "n": 40,
+            "p50_ms": 4.5776625,
+            "p95_ms": 5.112458950000001
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.622977,
+            "p95_ms": 5.0963635499999995
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-prefetch12-qwen": {
+            "paired_pct": 0.21945510153610348,
+            "ci_pct": [
+              -0.7517360196166889,
+              0.7359265688122285
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-prefetch4-qwen": {
+            "paired_pct": -0.23745091383124417,
+            "ci_pct": [
+              -1.3528287616597856,
+              0.28005497035266114
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-prefetch12-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02083,
+            "p95_ms": 0.0389055
+          },
+          "wave-048-prefetch4-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020015,
+            "p95_ms": 0.0390245
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020565,
+            "p95_ms": 0.0387085
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-prefetch12-qwen": {
+            "paired_pct": 0.6777861707122912,
+            "ci_pct": [
+              -0.5573532022926098,
+              1.7297677917006649
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-prefetch4-qwen": {
+            "paired_pct": 0.058201230076226906,
+            "ci_pct": [
+              -0.9233908236402022,
+              0.9223490027427728
+            ]
+          }
+        }
+      }
+    }
+  }
+}

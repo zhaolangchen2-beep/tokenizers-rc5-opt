@@ -1,0 +1,856 @@
+{
+  "cycle_profiles": {
+    "record-candidate-1c-encode-cycles": {
+      "samples": 2651,
+      "merge_word_pct": 79.86,
+      "top_symbols": [
+        [
+          "_RNvMNtNtNtCs9jxUHh2LOkC_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word",
+          79.86
+        ],
+        [
+          "_RNvMsp_NtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipelineNtB5_9Tokenizer20encode_sequence_with",
+          13.47
+        ],
+        [
+          "_RNCNvNtNtCsagxQc0zLAqh_9bitcannon6models6cl100k20bitcannon_qwen_fused0B7_",
+          2.34
+        ],
+        [
+          "_RNvXs_NtNtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipeline10normalizerNtB4_10NormalizerNtB4_9Normalize9normalize",
+          0.87
+        ],
+        [
+          "_RNvCsagxQc0zLAqh_9bitcannon4emit",
+          0.79
+        ],
+        [
+          "_RNvXs3_NtNtCs9jxUHh2LOkC_9tk_encode14pre_tokenizers5splitNtB5_5SplitNtNtNtNtB9_9tokenizer8pipeline13pre_tokenizer11PreTokenize12pre_tokenize",
+          0.79
+        ],
+        [
+          "_RINvMNtNtCs9jxUHh2LOkC_9tk_encode5utils10word_cacheNtB3_9WordCache6insertINtNtNtNtCs25zxrg8kZAJ_4core4iter8adapters3map3MapINtNtNtB1i_5slice4iter4IterNtNtNtB7_9tokenizer8pipeline5TokenENCNvXs_NtNtNtB7_6models3bpe5modelNtB34_3BPENtB2q_8Tokenize14tokenize_spanss0_0EEB7_",
+          0.64
+        ],
+        [
+          "[unknown]",
+          0.49
+        ],
+        [
+          "_RNvNtNtCs9jxUHh2LOkC_9tk_encode5vocab18bucket_vocab_store17key_and_hash_long",
+          0.38
+        ],
+        [
+          "_RNvNtNtCsagxQc0zLAqh_9bitcannon6models10family_gpt12contractions",
+          0.19
+        ],
+        [
+          "_RNvNtNtCs4QlpagYSfEF_6memchr6memmem8searcher22searcher_kind_one_byte",
+          0.11
+        ],
+        [
+          "_RNvXs4_NtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipelineINtB5_22SpecialSegmentIteratorNtNtNtB9_5vocab23bucket_added_vocabulary15AddedVocabularyENtNtNtNtCs25zxrg8kZAJ_4core4iter6traits8iterator8Iterator4nextB9_",
+          0.04
+        ],
+        [
+          "_RNvYNvNtCs62qC0BxZ4YK_21unicode_normalization6tables6qc_nfcINtNtNtCs25zxrg8kZAJ_4core3ops8function2FnTcEE4callCs9jxUHh2LOkC_9tk_encode",
+          0.04
+        ]
+      ],
+      "merge_file_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs",
+          41.8
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs",
+          25.05
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs",
+          6.11
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs",
+          3.24
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs",
+          2.04
+        ],
+        [
+          "tk-encode/src/models/bpe/fold/mod.rs",
+          1.28
+        ],
+        [
+          "tk-encode/src/models/bpe/tables.rs",
+          0.34
+        ]
+      ],
+      "merge_line_and_offset_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2624",
+          20.82
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x25e0",
+          5.92
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:?",
+          "+0x27cc",
+          5.81
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2608",
+          3.39
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x183c",
+          2.53
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs:?",
+          "+0x2588",
+          1.81
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x27ac",
+          1.81
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:119",
+          "+0x1704",
+          1.62
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:53",
+          "+0x2498",
+          1.43
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2798",
+          1.21
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x433c",
+          1.06
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x261c",
+          0.91
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:109",
+          "+0x1824",
+          0.91
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4338",
+          0.91
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x1814",
+          0.91
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:134",
+          "+0x2428",
+          0.87
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4324",
+          0.83
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:85",
+          "+0x173c",
+          0.75
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:117",
+          "+0x1440",
+          0.75
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:189",
+          "+0x23d0",
+          0.72
+        ]
+      ],
+      "encode_sequence_with_source_share_pct": [
+        [
+          "tk-encode/src/utils/word_cache.rs:167",
+          4.6
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:386",
+          2.87
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:390",
+          1.77
+        ],
+        [
+          "tk-encode/src/utils/word_cache.rs:?",
+          1.17
+        ],
+        [
+          "tk-encode/src/utils/word_cache.rs:482",
+          0.53
+        ],
+        [
+          "tk-encode/src/utils/word_cache.rs:189",
+          0.38
+        ],
+        [
+          "tk-encode/src/utils/word_cache.rs:508",
+          0.26
+        ],
+        [
+          "tk-encode/src/utils/word_cache.rs:511",
+          0.23
+        ],
+        [
+          "tk-encode/src/vocab/bucket_vocab_store.rs:322",
+          0.23
+        ],
+        [
+          "tk-encode/src/vocab/bucket_vocab_store.rs:55",
+          0.19
+        ],
+        [
+          "tk-encode/src/vocab/bucket_vocab_store.rs:321",
+          0.19
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:320",
+          0.15
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:358",
+          0.15
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:398",
+          0.11
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:391",
+          0.08
+        ]
+      ]
+    },
+    "record-candidate-8c-encode-cycles": {
+      "samples": 2423,
+      "merge_word_pct": 73.13,
+      "top_symbols": [
+        [
+          "_RNvMNtNtNtCs9jxUHh2LOkC_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word",
+          73.13
+        ],
+        [
+          "_RNvXs_NtNtNtCs25zxrg8kZAJ_4core3ops8function5implsRNCNCNvNtNtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipeline8parallel19tokenize_bpe_shardss0_00INtB6_5FnMutTINtNtB8_5range5RangejEEE8call_mutBZ_",
+          17.75
+        ],
+        [
+          "_RNCNvNtNtCsagxQc0zLAqh_9bitcannon6models6cl100k20bitcannon_qwen_fused0B7_",
+          2.72
+        ],
+        [
+          "_RINvMNtNtCs9jxUHh2LOkC_9tk_encode5utils10word_cacheNtB3_9WordCache6insertINtNtNtNtCs25zxrg8kZAJ_4core4iter8adapters3map3MapINtNtNtB1i_5slice4iter4IterNtNtNtB7_9tokenizer8pipeline5TokenENCNvXs_NtNtNtB7_6models3bpe5modelNtB34_3BPENtB2q_8Tokenize14tokenize_spanss0_0EEB7_",
+          1.36
+        ],
+        [
+          "[unknown]",
+          0.99
+        ],
+        [
+          "_RNvXs_NtNtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipeline10normalizerNtB4_10NormalizerNtB4_9Normalize9normalize",
+          0.87
+        ],
+        [
+          "_RNvNtNtCs9jxUHh2LOkC_9tk_encode5vocab18bucket_vocab_store17key_and_hash_long",
+          0.74
+        ],
+        [
+          "_RNvCsagxQc0zLAqh_9bitcannon4emit",
+          0.74
+        ],
+        [
+          "_RNvXs3_NtNtCs9jxUHh2LOkC_9tk_encode14pre_tokenizers5splitNtB5_5SplitNtNtNtNtB9_9tokenizer8pipeline13pre_tokenizer11PreTokenize12pre_tokenize",
+          0.58
+        ],
+        [
+          "_RNvNtNtCs4QlpagYSfEF_6memchr6memmem8searcher22searcher_kind_one_byte",
+          0.37
+        ],
+        [
+          "_RNvNtNtCsagxQc0zLAqh_9bitcannon6models10family_gpt12contractions",
+          0.33
+        ],
+        [
+          "_RNvMs8_NtCs4ga36GueOGZ_10rayon_core8registryNtB5_12WorkerThread15wait_until_cold",
+          0.21
+        ],
+        [
+          "_RINvNtCs3B4Us5aVq9G_15crossbeam_epoch7default11with_handleNCNvB2_3pin0NtNtB4_5guard5GuardECs4ga36GueOGZ_10rayon_core",
+          0.08
+        ],
+        [
+          "_RNvMsp_NtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipelineNtB5_9Tokenizer20encode_sequence_with",
+          0.04
+        ],
+        [
+          "_RINvNtNtNtNtCs25zxrg8kZAJ_4core5slice4sort8unstable9quicksort9quicksortjNvYjNtNtBa_3cmp10PartialOrd2ltECs9jxUHh2LOkC_9tk_encode",
+          0.04
+        ],
+        [
+          "_RNvXs4_NtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipelineINtB5_22SpecialSegmentIteratorNtNtNtB9_5vocab23bucket_added_vocabulary15AddedVocabularyENtNtNtNtCs25zxrg8kZAJ_4core4iter6traits8iterator8Iterator4nextB9_",
+          0.04
+        ]
+      ],
+      "merge_file_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs",
+          40.28
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs",
+          21.67
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs",
+          5.65
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs",
+          2.68
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs",
+          1.61
+        ],
+        [
+          "tk-encode/src/models/bpe/fold/mod.rs",
+          0.83
+        ],
+        [
+          "tk-encode/src/models/bpe/tables.rs",
+          0.29
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_multipass.rs",
+          0.12
+        ]
+      ],
+      "merge_line_and_offset_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2624",
+          20.39
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x25e0",
+          5.9
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:?",
+          "+0x27cc",
+          4.46
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2608",
+          2.97
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x183c",
+          2.48
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:53",
+          "+0x2498",
+          2.15
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:119",
+          "+0x1704",
+          1.57
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x27ac",
+          1.57
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs:?",
+          "+0x2588",
+          1.49
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x1814",
+          1.4
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x433c",
+          0.91
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x2770",
+          0.87
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4324",
+          0.87
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4338",
+          0.87
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:117",
+          "+0x1440",
+          0.74
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x16e4",
+          0.7
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs:189",
+          "+0x2418",
+          0.7
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:84",
+          "+0x1628",
+          0.62
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:109",
+          "+0x1824",
+          0.62
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x261c",
+          0.62
+        ]
+      ],
+      "encode_sequence_with_source_share_pct": [
+        [
+          "tk-encode/src/tokenizer/pipeline/parallel.rs:54",
+          0.04
+        ]
+      ]
+    },
+    "record-candidate-8c-full-cycles": {
+      "samples": 2932,
+      "merge_word_pct": 59.14,
+      "top_symbols": [
+        [
+          "_RNvMNtNtNtCs9jxUHh2LOkC_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word",
+          59.14
+        ],
+        [
+          "_RNvXs_NtNtNtCs25zxrg8kZAJ_4core3ops8function5implsRNCNCNvNtNtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipeline8parallel19tokenize_bpe_shardss0_00INtB6_5FnMutTINtNtB8_5range5RangejEEE8call_mutBZ_",
+          17.53
+        ],
+        [
+          "[unknown]",
+          7.06
+        ],
+        [
+          "PyObject_Malloc",
+          3.65
+        ],
+        [
+          "_RINvMNtNtCs9jxUHh2LOkC_9tk_encode5utils10word_cacheNtB3_9WordCache6insertINtNtNtNtCs25zxrg8kZAJ_4core4iter8adapters3map3MapINtNtNtB1i_5slice4iter4IterNtNtNtB7_9tokenizer8pipeline5TokenENCNvXs_NtNtNtB7_6models3bpe5modelNtB34_3BPENtB2q_8Tokenize14tokenize_spanss0_0EEB7_",
+          2.49
+        ],
+        [
+          "_RNCNvNtNtCsagxQc0zLAqh_9bitcannon6models6cl100k20bitcannon_qwen_fused0B7_",
+          2.35
+        ],
+        [
+          "PyLong_FromLong",
+          2.18
+        ],
+        [
+          "PyList_SetItem",
+          1.71
+        ],
+        [
+          "_RNvXs_NtNtNtCs9jxUHh2LOkC_9tk_encode9tokenizer8pipeline10normalizerNtB4_10NormalizerNtB4_9Normalize9normalize",
+          0.65
+        ],
+        [
+          "_RNvCsagxQc0zLAqh_9bitcannon4emit",
+          0.55
+        ],
+        [
+          "_RNvXs3_NtNtCs9jxUHh2LOkC_9tk_encode14pre_tokenizers5splitNtB5_5SplitNtNtNtNtB9_9tokenizer8pipeline13pre_tokenizer11PreTokenize12pre_tokenize",
+          0.51
+        ],
+        [
+          "_RINvYRmNtNtCs7eJ06lhfh9e_4pyo310conversion12IntoPyObject31borrowed_sequence_into_pyobjectRSmECs3dVT3kztp3G_10tokenizers",
+          0.48
+        ],
+        [
+          "_RNvNtNtCs9jxUHh2LOkC_9tk_encode5vocab18bucket_vocab_store17key_and_hash_long",
+          0.41
+        ],
+        [
+          "_RNvNtNtCs4QlpagYSfEF_6memchr6memmem8searcher22searcher_kind_one_byte",
+          0.34
+        ],
+        [
+          "_RNvMs8_NtCs4ga36GueOGZ_10rayon_core8registryNtB5_12WorkerThread15wait_until_cold",
+          0.24
+        ],
+        [
+          "_RNvNtNtCsagxQc0zLAqh_9bitcannon6models10family_gpt12contractions",
+          0.2
+        ],
+        [
+          "PyLong_FromLong@plt",
+          0.14
+        ],
+        [
+          "PyList_SetItem@plt",
+          0.14
+        ]
+      ],
+      "merge_file_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs",
+          32.23
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs",
+          17.56
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs",
+          4.43
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs",
+          2.18
+        ],
+        [
+          "tk-encode/src/models/bpe/model.rs",
+          1.19
+        ],
+        [
+          "tk-encode/src/models/bpe/fold/mod.rs",
+          1.09
+        ],
+        [
+          "tk-encode/src/models/bpe/tables.rs",
+          0.34
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_multipass.rs",
+          0.1
+        ]
+      ],
+      "merge_line_and_offset_share_of_encoding_pct": [
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2624",
+          16.41
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:?",
+          "+0x27cc",
+          4.95
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x25e0",
+          4.3
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2608",
+          2.86
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x183c",
+          1.91
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:53",
+          "+0x2498",
+          1.19
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x27ac",
+          1.16
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x1814",
+          1.09
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:?",
+          "+0x2798",
+          1.02
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:119",
+          "+0x1704",
+          0.92
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs:?",
+          "+0x2588",
+          0.85
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4318",
+          0.65
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:117",
+          "+0x1440",
+          0.65
+        ],
+        [
+          "tk-encode/src/models/bpe/convert.rs:84",
+          "+0x1628",
+          0.65
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:108",
+          "+0x2770",
+          0.58
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x433c",
+          0.58
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4338",
+          0.58
+        ],
+        [
+          "tk-encode/src/models/bpe/merge_hot_cold_queue.rs:125",
+          "+0x4324",
+          0.58
+        ],
+        [
+          "tk-encode/src/models/bpe/pair_map.rs:110",
+          "+0x261c",
+          0.58
+        ],
+        [
+          "tk-encode/src/models/bpe/mod.rs:74",
+          "+0x130c",
+          0.55
+        ]
+      ],
+      "encode_sequence_with_source_share_pct": []
+    },
+    "record-candidate-8c-ids-cycles": {
+      "samples": 1495,
+      "merge_word_pct": 0.0,
+      "top_symbols": [
+        [
+          "[unknown]",
+          43.08
+        ],
+        [
+          "PyObject_Malloc",
+          30.03
+        ],
+        [
+          "PyLong_FromLong",
+          14.25
+        ],
+        [
+          "PyList_SetItem",
+          9.1
+        ],
+        [
+          "_RINvYRmNtNtCs7eJ06lhfh9e_4pyo310conversion12IntoPyObject31borrowed_sequence_into_pyobjectRSmECs3dVT3kztp3G_10tokenizers",
+          1.94
+        ],
+        [
+          "PyList_SetItem@plt",
+          1.0
+        ],
+        [
+          "PyLong_FromLong@plt",
+          0.54
+        ],
+        [
+          "__mmap",
+          0.07
+        ]
+      ],
+      "merge_file_share_of_encoding_pct": [],
+      "merge_line_and_offset_share_of_encoding_pct": [],
+      "encode_sequence_with_source_share_pct": []
+    }
+  },
+  "counters": {
+    "stat-candidate-1c-encode-cache": {
+      "tokens": 20971520,
+      "ipc": 2.1409,
+      "cycles_per_token": 222.1314,
+      "instructions_per_token": 475.5574,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_cache_refill/u": 14.74128,
+        "armv8_pmuv3_0/l2d_cache_refill/u": 33.66475,
+        "armv8_pmuv3_0/stall_backend_mem/u": 2.81752,
+        "branch-misses:u": 7.95927
+      }
+    },
+    "stat-candidate-1c-encode-tlb": {
+      "tokens": 20971520,
+      "ipc": 2.122,
+      "cycles_per_token": 224.3424,
+      "instructions_per_token": 476.0583,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_tlb/u": 400.51252,
+        "armv8_pmuv3_0/l1d_tlb_refill/u": 9.15913,
+        "armv8_pmuv3_0/l2d_tlb_refill/u": 0.01828,
+        "armv8_pmuv3_0/dtlb_walk/u": 0.03678
+      }
+    },
+    "stat-candidate-8c-encode-cache": {
+      "tokens": 20971520,
+      "ipc": 1.9853,
+      "cycles_per_token": 203.0369,
+      "instructions_per_token": 403.0964,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_cache_refill/u": 14.98689,
+        "armv8_pmuv3_0/l2d_cache_refill/u": 5.71677,
+        "armv8_pmuv3_0/stall_backend_mem/u": 7.43301,
+        "branch-misses:u": 8.20892
+      }
+    },
+    "stat-candidate-8c-encode-tlb": {
+      "tokens": 20971520,
+      "ipc": 1.9724,
+      "cycles_per_token": 201.4427,
+      "instructions_per_token": 397.3337,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_tlb/u": 407.97443,
+        "armv8_pmuv3_0/l1d_tlb_refill/u": 8.86873,
+        "armv8_pmuv3_0/l2d_tlb_refill/u": 0.02936,
+        "armv8_pmuv3_0/dtlb_walk/u": 0.04329
+      }
+    },
+    "stat-candidate-8c-ids-cache": {
+      "tokens": 83886080,
+      "ipc": 5.8077,
+      "cycles_per_token": 34.4717,
+      "instructions_per_token": 200.2027,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_cache_refill/u": 6.59166,
+        "armv8_pmuv3_0/l2d_cache_refill/u": 4.07756,
+        "armv8_pmuv3_0/stall_backend_mem/u": 0.10616,
+        "branch-misses:u": 0.40161
+      }
+    },
+    "stat-candidate-8c-ids-tlb": {
+      "tokens": 83886080,
+      "ipc": 5.7837,
+      "cycles_per_token": 34.3719,
+      "instructions_per_token": 198.7967,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_tlb/u": 361.76014,
+        "armv8_pmuv3_0/l1d_tlb_refill/u": 0.057,
+        "armv8_pmuv3_0/l2d_tlb_refill/u": 0.04109,
+        "armv8_pmuv3_0/dtlb_walk/u": 0.31805
+      }
+    },
+    "stat-stock-1c-encode-cache": {
+      "tokens": 20971520,
+      "ipc": 2.5575,
+      "cycles_per_token": 252.1889,
+      "instructions_per_token": 644.9654,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_cache_refill/u": 10.62367,
+        "armv8_pmuv3_0/l2d_cache_refill/u": 24.98599,
+        "armv8_pmuv3_0/stall_backend_mem/u": 2.56329,
+        "branch-misses:u": 5.46357
+      }
+    },
+    "stat-stock-1c-encode-tlb": {
+      "tokens": 20971520,
+      "ipc": 2.554,
+      "cycles_per_token": 252.5349,
+      "instructions_per_token": 644.9654,
+      "events_per_1000_instructions": {
+        "armv8_pmuv3_0/l1d_tlb/u": 300.77577,
+        "armv8_pmuv3_0/l1d_tlb_refill/u": 6.9933,
+        "armv8_pmuv3_0/l2d_tlb_refill/u": 0.0143,
+        "armv8_pmuv3_0/dtlb_walk/u": 0.04025
+      }
+    }
+  },
+  "output_ab": {
+    "numpy": "2.4.6",
+    "affinity": [
+      256,
+      258,
+      260,
+      262,
+      264,
+      266,
+      268,
+      270
+    ],
+    "references_validated": 5,
+    "measurements": {
+      "dlpack_numpy": {
+        "requests": 30,
+        "encode_ms": 9.9313,
+        "output_ms": 0.1736,
+        "total_ms": 10.1033
+      },
+      "ids": {
+        "requests": 30,
+        "encode_ms": 9.8835,
+        "output_ms": 4.7079,
+        "total_ms": 14.7667
+      },
+      "ids_numpy": {
+        "requests": 30,
+        "encode_ms": 9.9381,
+        "output_ms": 16.4029,
+        "total_ms": 26.6259
+      }
+    }
+  }
+}

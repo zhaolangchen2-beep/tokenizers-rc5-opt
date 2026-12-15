@@ -1,0 +1,39 @@
+{
+  "case": "diagnostics-neighbours",
+  "cores": 1,
+  "elf_sha256": "f1583eeb1b6c9cd018a8c5c46cbba5f39deaaf3dcd722086ff0eb8eda06e3a09",
+  "measurements": [
+    {
+      "block": 0,
+      "request": "jin-0",
+      "wall_ns": 157031190,
+      "cpu_ns": 156713720
+    },
+    {
+      "block": 0,
+      "request": "four-3",
+      "wall_ns": 172978930,
+      "cpu_ns": 172620210
+    },
+    {
+      "block": 0,
+      "request": "four-2",
+      "wall_ns": 171874770,
+      "cpu_ns": 171474160
+    },
+    {
+      "block": 0,
+      "request": "four-0",
+      "wall_ns": 158864290,
+      "cpu_ns": 158532460
+    },
+    {
+      "block": 0,
+      "request": "four-1",
+      "wall_ns": 167765540,
+      "cpu_ns": 167416300
+    }
+  ],
+  "compile_ns": 400028470,
+  "peak_rss_kib": 162976
+}

@@ -1,0 +1,35 @@
+{
+  "rounds": 4,
+  "cases": {
+    "baseline": {
+      "control": "baseline",
+      "requests": 512,
+      "paired_ms_change_pct": 0.0,
+      "p50_ms": 0.019535,
+      "p95_ms": 0.04752,
+      "control_p95_ms": 0.04752,
+      "cpu_p50_ms": 0.02007,
+      "compile_p50_ms": 376.289395,
+      "peak_rss_p50_mib": 150.794921875,
+      "p95_change_pct_bootstrap95": [
+        0.0,
+        0.0
+      ]
+    },
+    "carry": {
+      "control": "baseline",
+      "requests": 512,
+      "paired_ms_change_pct": -13.562,
+      "p50_ms": 0.01867,
+      "p95_ms": 0.03805,
+      "control_p95_ms": 0.04752,
+      "cpu_p50_ms": 0.018785,
+      "compile_p50_ms": 376.77004,
+      "peak_rss_p50_mib": 150.8046875,
+      "p95_change_pct_bootstrap95": [
+        -28.384,
+        -12.723
+      ]
+    }
+  }
+}

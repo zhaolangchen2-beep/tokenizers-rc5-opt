@@ -1,0 +1,41 @@
+{
+  "requests": 5,
+  "axis": [
+    "missing",
+    "dense",
+    "filter_reject",
+    "PtrHash"
+  ],
+  "rows_left_columns_right": [
+    [
+      0,
+      219,
+      62479,
+      58985
+    ],
+    [
+      25,
+      946,
+      22,
+      0
+    ],
+    [
+      272712,
+      108,
+      1359760,
+      1637275
+    ],
+    [
+      34631,
+      0,
+      149159,
+      38160
+    ]
+  ],
+  "merges": 3614481,
+  "both_present": 3185430,
+  "both_cold": 3184354,
+  "both_ptrhash": 38160,
+  "any_ptrhash": 1918210,
+  "both_ptrhash_pct_of_merges": 1.055753232621779
+}

@@ -1,0 +1,35 @@
+{
+  "cold_keys": 136821,
+  "products": 151387,
+  "alphabet": 256,
+  "rank_to_product_bias": 256,
+  "buckets": 32768,
+  "bucket_bytes": 2097152,
+  "symbol_bits": 18,
+  "rank_bits": 18,
+  "tag_bits": 21,
+  "layouts": {
+    "original": {
+      "overflow_entries": 24242,
+      "max_bucket": 327,
+      "overflow_buckets": 3682
+    },
+    "extra_xor": {
+      "overflow_entries": 1445,
+      "max_bucket": 15,
+      "overflow_buckets": 895
+    },
+    "crc32c": {
+      "overflow_entries": 1333,
+      "max_bucket": 14,
+      "overflow_buckets": 854
+    },
+    "crc32c_four": {
+      "overflow_entries": 5788,
+      "max_bucket": 11,
+      "overflow_buckets": 3996,
+      "buckets": 65536,
+      "bucket_bytes": 2097152
+    }
+  }
+}

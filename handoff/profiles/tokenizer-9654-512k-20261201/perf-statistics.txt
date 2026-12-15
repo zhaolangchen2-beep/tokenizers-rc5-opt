@@ -1,0 +1,17 @@
+Aggregated stats:
+           TOTAL events:       8323
+            MMAP events:        127  ( 1.5%)
+            COMM events:          4  ( 0.0%)
+            FORK events:          1  ( 0.0%)
+          SAMPLE events:       5559  (66.8%)
+           MMAP2 events:       2265  (27.2%)
+         KSYMBOL events:         33  ( 0.4%)
+       BPF_EVENT events:         24  ( 0.3%)
+  FINISHED_ROUND events:        304  ( 3.7%)
+        ID_INDEX events:          1  ( 0.0%)
+      THREAD_MAP events:          1  ( 0.0%)
+         CPU_MAP events:          1  ( 0.0%)
+    EVENT_UPDATE events:          2  ( 0.0%)
+   FINISHED_INIT events:          1  ( 0.0%)
+task-clock stats:
+          SAMPLE events:       5559

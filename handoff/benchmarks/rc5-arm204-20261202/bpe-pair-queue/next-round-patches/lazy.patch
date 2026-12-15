@@ -1,0 +1,127 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..e17672c 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -26,8 +26,7 @@ use crate::models::bpe::tables::{BpeTables, ID_MASK, RANK_MASK};
+ const DEAD_RANK: u32 = u32::MAX;
+ /// No entry, which is what the links of the pairs at both ends of the word hold.
+ const NONE: u32 = u32::MAX;
+-/// What [`BpeTables::get_value`] returns for a pair that does not merge.
+-const NO_MERGE: u64 = u64::MAX;
++const PENDING: u32 = u32::MAX;
+ /// Stands in for the next key of a drained tier: above every real key, so the other tier wins.
+ const EMPTY_KEY: u64 = u64::MAX;
+ 
+@@ -48,11 +47,26 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+ 
+     while let Some(key) = queue.pop() {
+         let index = key as u32 as usize;
+-        let entry = entries[index];
++        let mut entry = entries[index];
+         // The entry was rewritten after this key was queued, so the key is stale.
+-        if entry.rank as u64 != key >> 32 {
++        if entry.rank == DEAD_RANK || entry.rank as u64 != key >> 32 {
+             continue;
+         }
++        if entry.merged_symbol == PENDING {
++            let value = tables.get_value(&entry.left_symbol, &entry.right_symbol);
++            let rank = (value >> 32) as u32;
++            debug_assert!(rank >= entry.rank);
++            entries[index].rank = rank;
++            entry.merged_symbol = (value & ID_MASK) as u32;
++            entries[index].merged_symbol = entry.merged_symbol;
++            if rank == DEAD_RANK {
++                continue;
++            }
++            if rank != entry.rank {
++                queue.push((value & RANK_MASK) | index as u64);
++                continue;
++            }
++        }
+         entries[index].rank = DEAD_RANK;
+         if entry.left_pair_index == NONE {
+             leftmost = entry.right_pair_index;
+@@ -217,6 +231,21 @@ pub(crate) struct Entry {
+ }
+ 
+ impl Entry {
++    #[inline(always)]
++    fn schedule(&mut self, tables: &BpeTables, queue: &mut MergeQueue, index: u32, left: u32, right: u32) {
++        if (left | right) < 512 {
++            let merge = tables.get_value(&left, &right);
++            self.rank = (merge >> 32) as u32;
++            self.merged_symbol = (merge & ID_MASK) as u32;
++        } else {
++            self.rank = tables.rank_bound(left, right);
++            self.merged_symbol = PENDING;
++        }
++        if self.rank != DEAD_RANK {
++            queue.push((self.rank as u64) << 32 | index as u64);
++        }
++    }
++
+     /// Applies this entry's merge to the pairs on either side of it: each takes `merged_symbol` for
+     /// the symbol it shared with this pair, links past this entry, and queues the key of the pair
+     /// it has become.
+@@ -224,27 +253,17 @@ impl Entry {
+         if self.left_pair_index != NONE {
+             // the pair to the left becomes (its own left symbol, merged_symbol)
+             let left_pair = &mut entries[self.left_pair_index as usize];
+-            let merge = tables.get_value(&left_pair.left_symbol, &self.merged_symbol);
+             left_pair.right_symbol = self.merged_symbol;
+-            left_pair.rank = (merge >> 32) as u32;
+-            left_pair.merged_symbol = (merge & ID_MASK) as u32;
+             left_pair.right_pair_index = self.right_pair_index;
+-            if merge != NO_MERGE {
+-                queue.push((merge & RANK_MASK) | self.left_pair_index as u64)
+-            }
++            left_pair.schedule(tables, queue, self.left_pair_index, left_pair.left_symbol, self.merged_symbol);
+         }
+ 
+         if self.right_pair_index != NONE {
+             // the pair to the right becomes (merged_symbol, its own right symbol)
+             let right_pair = &mut entries[self.right_pair_index as usize];
+-            let merge = tables.get_value(&self.merged_symbol, &right_pair.right_symbol);
+             right_pair.left_symbol = self.merged_symbol;
+-            right_pair.rank = (merge >> 32) as u32;
+-            right_pair.merged_symbol = (merge & ID_MASK) as u32;
+             right_pair.left_pair_index = self.left_pair_index;
+-            if merge != NO_MERGE {
+-                queue.push((merge & RANK_MASK) | self.right_pair_index as u64)
+-            }
++            right_pair.schedule(tables, queue, self.right_pair_index, self.merged_symbol, right_pair.right_symbol);
+         }
+     }
+ }
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..d1d8ee7 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    role_ranks: Box<[[u32; 2]]>,
+ }
+ 
+ impl BpeTables {
+@@ -220,6 +221,7 @@ impl BpeTables {
+                 fold,
+                 byte_internal,
+                 any_unsafe: unsafe_merges > 0,
++                role_ranks: min_rank_left.into_iter().zip(min_rank_right).map(|(left, right)| [left, right]).collect(),
+             },
+             internal_id_map,
+         )
+@@ -259,6 +261,11 @@ impl BpeTables {
+         self.unmap.get(internal as usize).copied()
+     }
+ 
++    #[inline(always)]
++    pub(super) fn rank_bound(&self, left: u32, right: u32) -> u32 {
++        self.role_ranks[left as usize][0].max(self.role_ranks[right as usize][1])
++    }
++
+     #[inline(always)]
+     pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+         if (a | b) < 512 {

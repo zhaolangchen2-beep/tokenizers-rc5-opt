@@ -1,0 +1,39 @@
+{
+  "case": "diagnostics-splitmix",
+  "cores": 1,
+  "elf_sha256": "a4032dd09f5ff955e49eea0cb86faae411ced316660b43e6eacd405b4189a262",
+  "measurements": [
+    {
+      "block": 0,
+      "request": "jin-0",
+      "wall_ns": 123712010,
+      "cpu_ns": 123459130
+    },
+    {
+      "block": 0,
+      "request": "four-3",
+      "wall_ns": 138295700,
+      "cpu_ns": 138019430
+    },
+    {
+      "block": 0,
+      "request": "four-2",
+      "wall_ns": 142571940,
+      "cpu_ns": 142281400
+    },
+    {
+      "block": 0,
+      "request": "four-0",
+      "wall_ns": 129968210,
+      "cpu_ns": 129705310
+    },
+    {
+      "block": 0,
+      "request": "four-1",
+      "wall_ns": 135925100,
+      "cpu_ns": 135609800
+    }
+  ],
+  "compile_ns": 391268890,
+  "peak_rss_kib": 162900
+}

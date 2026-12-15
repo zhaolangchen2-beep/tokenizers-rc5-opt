@@ -1,0 +1,104 @@
+{
+  "neonmask-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-neonmask-qwen": {
+            "n": 40,
+            "p50_ms": 5.385115,
+            "p95_ms": 5.8713785
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.45808,
+            "p95_ms": 5.9195785
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-neonmask-qwen": {
+            "paired_pct": -0.9200985172854448,
+            "ci_pct": [
+              -1.8985172067231604,
+              -0.33739352123505206
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-neonmask-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019045,
+            "p95_ms": 0.04011
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01893,
+            "p95_ms": 0.0406085
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-neonmask-qwen": {
+            "paired_pct": -0.3287637608355043,
+            "ci_pct": [
+              -0.7342336806455574,
+              0.07808499743983122
+            ]
+          }
+        }
+      }
+    }
+  },
+  "neonmask-control-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-compact-qwen": {
+            "n": 40,
+            "p50_ms": 4.576997,
+            "p95_ms": 5.1542405
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.569892,
+            "p95_ms": 5.61514005
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": -0.4212937979813425,
+            "ci_pct": [
+              -2.326595550246874,
+              -0.04049700836352699
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-compact-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02064,
+            "p95_ms": 0.039482
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.0209,
+            "p95_ms": 0.0389155
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": 0.7154203648259916,
+            "ci_pct": [
+              0.04273667792706881,
+              1.5226337448559724
+            ]
+          }
+        }
+      }
+    }
+  }
+}

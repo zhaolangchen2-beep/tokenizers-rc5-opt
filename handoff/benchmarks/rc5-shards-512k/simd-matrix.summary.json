@@ -1,0 +1,133 @@
+{
+  "blocks": 8,
+  "full_id_checks": 480,
+  "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+  "measurements": {
+    "1": {
+      "off": {
+        "p50_ms": {
+          "encode": 46.345277,
+          "ids": 8.022879,
+          "total": 54.583061,
+          "cpu": 54.417253
+        },
+        "total_p95_ms": 58.965259450000005,
+        "paired_total_reduction_pct": 0.0
+      },
+      "pretoken": {
+        "p50_ms": {
+          "encode": 43.943111,
+          "ids": 8.002534,
+          "total": 51.9519145,
+          "cpu": 51.790606
+        },
+        "total_p95_ms": 56.467765,
+        "paired_total_reduction_pct": 4.648432908853412
+      },
+      "nfc": {
+        "p50_ms": {
+          "encode": 41.71308,
+          "ids": 8.0189235,
+          "total": 50.148159,
+          "cpu": 49.987976
+        },
+        "total_p95_ms": 53.9937515,
+        "paired_total_reduction_pct": 8.95535388644476
+      },
+      "both": {
+        "p50_ms": {
+          "encode": 39.1493035,
+          "ids": 7.9779835,
+          "total": 47.2289025,
+          "cpu": 47.064084
+        },
+        "total_p95_ms": 51.1410745,
+        "paired_total_reduction_pct": 13.62493443806201
+      }
+    },
+    "4": {
+      "off": {
+        "p50_ms": {
+          "encode": 20.199804,
+          "ids": 8.0119385,
+          "total": 28.094578,
+          "cpu": 57.9164735
+        },
+        "total_p95_ms": 30.50712145,
+        "paired_total_reduction_pct": 0.0
+      },
+      "pretoken": {
+        "p50_ms": {
+          "encode": 17.8104685,
+          "ids": 7.874974,
+          "total": 25.448382,
+          "cpu": 55.527082
+        },
+        "total_p95_ms": 28.118614,
+        "paired_total_reduction_pct": 9.080272598865127
+      },
+      "nfc": {
+        "p50_ms": {
+          "encode": 15.2989125,
+          "ids": 8.103049,
+          "total": 23.308301,
+          "cpu": 53.057597
+        },
+        "total_p95_ms": 26.2161025,
+        "paired_total_reduction_pct": 17.170367890653154
+      },
+      "both": {
+        "p50_ms": {
+          "encode": 12.745061,
+          "ids": 8.020929,
+          "total": 20.63672,
+          "cpu": 50.329692
+        },
+        "total_p95_ms": 23.44158915,
+        "paired_total_reduction_pct": 26.7348131068291
+      }
+    },
+    "8": {
+      "off": {
+        "p50_ms": {
+          "encode": 16.136438,
+          "ids": 8.153899,
+          "total": 24.1125865,
+          "cpu": 59.82797
+        },
+        "total_p95_ms": 26.38888305,
+        "paired_total_reduction_pct": 0.0
+      },
+      "pretoken": {
+        "p50_ms": {
+          "encode": 13.5726565,
+          "ids": 8.025639,
+          "total": 21.5596705,
+          "cpu": 56.830573
+        },
+        "total_p95_ms": 23.522252050000002,
+        "paired_total_reduction_pct": 10.542138578593145
+      },
+      "nfc": {
+        "p50_ms": {
+          "encode": 11.1155305,
+          "ids": 8.002679,
+          "total": 19.147969,
+          "cpu": 54.359873
+        },
+        "total_p95_ms": 21.2626685,
+        "paired_total_reduction_pct": 20.41660107220092
+      },
+      "both": {
+        "p50_ms": {
+          "encode": 8.649669,
+          "ids": 8.044454,
+          "total": 16.617748,
+          "cpu": 52.092497
+        },
+        "total_p95_ms": 19.873852,
+        "paired_total_reduction_pct": 30.479313159250374
+      }
+    }
+  }
+}

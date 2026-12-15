@@ -1,0 +1,137 @@
+    Updating `rsproxy-sparse` index
+ Downloading crates ...
+  Downloaded xxhash-rust v0.8.21 (registry `rsproxy-sparse`)
+  Downloaded rdst v0.20.14 (registry `rsproxy-sparse`)
+  Downloaded thiserror v2.0.21 (registry `rsproxy-sparse`)
+  Downloaded unicode_categories v0.1.1 (registry `rsproxy-sparse`)
+  Downloaded rand_chacha v0.10.0 (registry `rsproxy-sparse`)
+  Downloaded arbitrary-chunks v0.4.1 (registry `rsproxy-sparse`)
+  Downloaded thiserror-impl v2.0.21 (registry `rsproxy-sparse`)
+  Downloaded fxhash v0.2.1 (registry `rsproxy-sparse`)
+  Downloaded mem_dbg v0.4.4 (registry `rsproxy-sparse`)
+  Downloaded safe_arch v1.2.0 (registry `rsproxy-sparse`)
+  Downloaded partition v0.1.2 (registry `rsproxy-sparse`)
+  Downloaded wide v1.7.1 (registry `rsproxy-sparse`)
+  Downloaded daachorse v5.1.0 (registry `rsproxy-sparse`)
+  Downloaded prefetch-index v0.2.1 (registry `rsproxy-sparse`)
+  Downloaded mem_dbg-derive v0.3.4 (registry `rsproxy-sparse`)
+  Downloaded ahash v0.8.14 (registry `rsproxy-sparse`)
+  Downloaded ptr_hash v2.1.5 (registry `rsproxy-sparse`)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling crossbeam-utils v0.8.23
+   Compiling zerocopy v0.8.66
+   Compiling rand_core v0.10.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling getrandom v0.3.4
+   Compiling getrandom v0.4.4
+   Compiling radium v0.7.0
+   Compiling rustix v1.1.6
+   Compiling bitflags v2.13.2
+   Compiling crossbeam-deque v0.8.8
+   Compiling syn v2.0.119
+   Compiling version_check v0.9.5
+   Compiling rayon-core v1.13.0
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.3.1
+   Compiling tap v1.0.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling equivalent v1.0.3
+   Compiling serde_core v1.0.230
+   Compiling once_cell v1.21.4
+   Compiling either v1.19.0
+   Compiling hashbrown v0.16.1
+   Compiling mem_dbg-derive v0.3.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling wyz v0.5.1
+   Compiling chacha20 v0.10.2
+   Compiling ahash v0.8.14
+   Compiling syn v3.0.10
+   Compiling funty v2.0.0
+   Compiling arbitrary-chunks v0.4.1
+   Compiling serde_json v1.0.157
+   Compiling bytemuck v1.25.2
+   Compiling thiserror v2.0.21
+   Compiling fastrand v2.5.0
+   Compiling byteorder v1.5.0
+   Compiling partition v0.1.2
+   Compiling rdst v0.20.14
+   Compiling fxhash v0.2.1
+   Compiling tempfile v3.27.0
+   Compiling safe_arch v1.2.0
+   Compiling bitvec v1.1.1
+   Compiling thiserror-impl v2.0.21
+   Compiling rand v0.10.4
+   Compiling rand_chacha v0.10.0
+   Compiling mem_dbg v0.4.4
+   Compiling itertools v0.15.0
+   Compiling itoa v1.0.19
+   Compiling log v0.4.35
+   Compiling colored v3.1.1
+   Compiling memchr v2.8.3
+   Compiling prefetch-index v0.2.1
+   Compiling xxhash-rust v0.8.21
+   Compiling ptr_hash v2.1.5
+   Compiling rayon v1.12.0
+   Compiling wide v1.7.1
+   Compiling unicode_categories v0.1.1
+   Compiling bitcannon v0.1.0-rc.7.dev.0 (/tmp/tok-upstream-9654.AZK1mu36/candidate/tokenizers/bitcannon)
+   Compiling assert_approx_eq v1.1.0
+   Compiling daachorse v5.1.0
+   Compiling tk-encode v0.1.0-rc.7.dev.0 (/tmp/tok-upstream-9654.AZK1mu36/candidate/tokenizers/tk-encode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.51s
+     Running unittests src/lib.rs (/tmp/tok-upstream-9654.AZK1mu36/test-target/debug/build/tk-encode/88f97f23a8d58fc6/out/tk_encode-88f97f23a8d58fc6)
+
+running 44 tests
+test models::bpe::fold::byte_level::test::folds_when_nothing_can_steal_an_edge ... ok
+test models::bpe::fold::byte_level::test::folds_a_cjk_char_when_no_neighbour_can_steal ... ok
+test models::bpe::fold::byte_level::test::refuses_the_same_char_once_a_lead_byte_can_steal ... ok
+test models::bpe::fold::byte_level::test::a_continuation_byte_cannot_steal_so_it_still_folds ... ok
+test models::bpe::fold::byte_level::test::rejects_a_boundary_steal ... ok
+test models::bpe::fold::byte_level::test::rejects_a_merge_that_takes_the_finished_character_too_early ... ok
+test models::bpe::pair_map::test::test_mphf ... ok
+test models::bpe::fold::byte_level::test::skips_what_is_not_one_character ... ok
+test models::bpe::tests::rejects_merge_token_out_of_vocabulary ... ok
+test models::bpe::tests::rejects_merge_token_without_prefix ... ok
+test models::bpe::tests::byte_fallback_lists_every_missing_code ... ok
+test models::bpe::tests::applies_merges ... ok
+test models::bpe::tests::byte_fallback_missing_non_ascii_code_errors ... ok
+test models::bpe::tests::byte_fallback_missing_code_with_prefix_errors ... ok
+test models::bpe::tests::byte_fallback_missing_code_with_affixes_errors ... ok
+test models::bpe::tests::byte_fallback_without_any_byte_token_falls_back_to_unk ... ok
+test models::bpe::tests::byte_level_rejects_unk_token_missing_from_vocab ... ok
+test models::bpe::tests::byte_fallback_encodes_missing_chars_as_byte_tokens ... ok
+test models::bpe::tests::rejects_unk_token_missing_from_vocab ... ok
+test models::bpe::tests::byte_fallback_loads_vocab_missing_an_ascii_code_it_holds_literally ... ok
+test models::bpe::tests::byte_level_id_to_token_spells_the_projected_alphabet ... ok
+test models::bpe::tests::byte_fallback_wins_over_unk ... ok
+test models::bpe::tests::empty_input_yields_no_tokens ... ok
+test models::bpe::tests::merges_a_right_token_carrying_the_prefix ... ok
+test models::bpe::tests::end_of_word_suffix_applies_to_single_char_words ... ok
+test models::bpe::tables::test::test_build ... ok
+test models::bpe::tests::fused_unk_collapses_runs ... ok
+test models::bpe::tests::ignore_merges_prefers_whole_word ... ok
+test models::bpe::tests::unknown_char_without_unk_is_dropped ... ok
+test models::bpe::tests::byte_level_ignore_merges_whole_word ... ok
+test models::bpe::tests::byte_level_merges_raw_bytes ... ok
+test models::bpe::tests::unk_replaces_unknown_chars ... ok
+test models::bpe::tests::byte_level_end_of_word_suffix_decorates_the_last_byte ... ok
+test models::bpe::pair_map::test::builds_with_dense_runs_in_both_halves ... ok
+test models::bpe::tests::byte_level_ignores_out_of_vocab_unk_when_all_bytes_exist ... ok
+test models::bpe::tests::byte_level_token_to_id_reads_the_projected_alphabet ... ok
+test models::bpe::tests::byte_level_drops_bytes_real_text_can_contain ... ok
+test models::bpe::tests::byte_level_merges_across_a_dropped_byte ... ok
+test models::bpe::tests::cached_ids_match_uncached ... ok
+test models::bpe::tests::fuse_unk_applies_to_models_with_affixes ... ok
+test models::bpe::tests::reused_scratch_matches_fresh ... ok
+test models::bpe::tests::byte_level_does_not_fold_unreachable_single_multibyte_char ... ok
+test models::bpe::tests::rejects_unsupported_configs ... ok
+test models::bpe::tests::encodes_a_vocab_holding_every_utf8_byte ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 189 filtered out; finished in 0.17s
+

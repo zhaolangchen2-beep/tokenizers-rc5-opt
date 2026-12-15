@@ -1,0 +1,488 @@
+{
+  "schedule-arm": {
+    "rounds": 6,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "schedule-16-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 5.006775,
+            "p95_ms": 5.5486375
+          },
+          "schedule-16-contiguous-qwen": {
+            "n": 30,
+            "p50_ms": 5.0933,
+            "p95_ms": 5.5073085
+          },
+          "schedule-12-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 5.947005,
+            "p95_ms": 6.487282
+          },
+          "schedule-12-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 5.8985,
+            "p95_ms": 6.636508
+          },
+          "schedule-16-paired-qwen": {
+            "n": 30,
+            "p50_ms": 5.11126,
+            "p95_ms": 5.857943
+          },
+          "schedule-08-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 6.434995,
+            "p95_ms": 7.197252
+          },
+          "schedule-16-roundrobin-qwen": {
+            "n": 30,
+            "p50_ms": 5.07711,
+            "p95_ms": 5.828424
+          },
+          "schedule-08-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 6.455145,
+            "p95_ms": 7.107089
+          },
+          "schedule-16-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 5.055675,
+            "p95_ms": 5.4260535
+          },
+          "schedule-16-current-qwen": {
+            "n": 30,
+            "p50_ms": 5.041505,
+            "p95_ms": 5.498609
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-08-atomic-qwen": {
+            "paired_pct": 29.582145614351486,
+            "ci_pct": [
+              27.429821547468602,
+              31.604902646289524
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-08-rayon-qwen": {
+            "paired_pct": 30.09953900482777,
+            "ci_pct": [
+              28.722251496069603,
+              31.438707856770364
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-atomic-qwen": {
+            "paired_pct": 18.56087529582595,
+            "ci_pct": [
+              16.983457372430223,
+              21.244582416877286
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-rayon-qwen": {
+            "paired_pct": 20.28343675275579,
+            "ci_pct": [
+              19.26063893518064,
+              21.11695154098838
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -1.0710898585926831,
+            "ci_pct": [
+              -1.993552992887826,
+              -0.3268517232032808
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-contiguous-qwen": {
+            "paired_pct": -0.37206437382817925,
+            "ci_pct": [
+              -1.892383030586109,
+              0.17347955645761193
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": 0.4408373460047188,
+            "ci_pct": [
+              -0.5130215991896225,
+              1.6418765949964498
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -0.027750311270446915,
+            "ci_pct": [
+              -1.3402345457560139,
+              1.8717963695839446
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-roundrobin-qwen": {
+            "paired_pct": 0.41495324292373237,
+            "ci_pct": [
+              -1.3098031399515708,
+              2.4364974527254946
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "schedule-16-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.01924,
+            "p95_ms": 0.03967
+          },
+          "schedule-16-contiguous-qwen": {
+            "n": 768,
+            "p50_ms": 0.01819,
+            "p95_ms": 0.0401365
+          },
+          "schedule-12-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.018785,
+            "p95_ms": 0.0397565
+          },
+          "schedule-12-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.018985,
+            "p95_ms": 0.039655
+          },
+          "schedule-16-paired-qwen": {
+            "n": 768,
+            "p50_ms": 0.018255,
+            "p95_ms": 0.0398365
+          },
+          "schedule-08-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.017875,
+            "p95_ms": 0.039506
+          },
+          "schedule-16-roundrobin-qwen": {
+            "n": 768,
+            "p50_ms": 0.01904,
+            "p95_ms": 0.0397365
+          },
+          "schedule-08-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.01893,
+            "p95_ms": 0.0398625
+          },
+          "schedule-16-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.01841,
+            "p95_ms": 0.0394765
+          },
+          "schedule-16-current-qwen": {
+            "n": 768,
+            "p50_ms": 0.018035,
+            "p95_ms": 0.039776
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-08-atomic-qwen": {
+            "paired_pct": -1.5320601728368688,
+            "ci_pct": [
+              -1.9513203932682133,
+              -1.1026878015162
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-08-rayon-qwen": {
+            "paired_pct": -1.9560965931636531,
+            "ci_pct": [
+              -2.2841435508176633,
+              -1.5629261814588402
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-atomic-qwen": {
+            "paired_pct": -1.4077653582847738,
+            "ci_pct": [
+              -1.7068645640074265,
+              -1.075508410745668
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-rayon-qwen": {
+            "paired_pct": -1.2144884014540003,
+            "ci_pct": [
+              -1.3484358144552289,
+              -0.8987126548457569
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -1.404925919851291,
+            "ci_pct": [
+              -1.7526777020447915,
+              -0.9454774661203924
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-contiguous-qwen": {
+            "paired_pct": -1.384936370572326,
+            "ci_pct": [
+              -1.938144329896907,
+              -0.6949798091042625
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": -1.1154193070993468,
+            "ci_pct": [
+              -1.5924277493773453,
+              -0.3689814852115336
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -0.8850064989678108,
+            "ci_pct": [
+              -1.6329446812718196,
+              0.6607000268321062
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-roundrobin-qwen": {
+            "paired_pct": -1.3698222031555352,
+            "ci_pct": [
+              -1.7437259180659026,
+              -0.8317769938438135
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schedule-x86": {
+    "rounds": 6,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "schedule-16-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 4.167407,
+            "p95_ms": 4.569977
+          },
+          "schedule-16-contiguous-qwen": {
+            "n": 30,
+            "p50_ms": 4.103602,
+            "p95_ms": 4.462705
+          },
+          "schedule-12-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 4.924928,
+            "p95_ms": 5.3941215
+          },
+          "schedule-12-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 4.950848,
+            "p95_ms": 5.370153950000001
+          },
+          "schedule-16-paired-qwen": {
+            "n": 30,
+            "p50_ms": 4.0921615,
+            "p95_ms": 4.7456725
+          },
+          "schedule-08-rayon-qwen": {
+            "n": 30,
+            "p50_ms": 5.203132,
+            "p95_ms": 5.6990705
+          },
+          "schedule-16-roundrobin-qwen": {
+            "n": 30,
+            "p50_ms": 4.098312,
+            "p95_ms": 4.7537385
+          },
+          "schedule-08-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 5.1476475,
+            "p95_ms": 5.650463
+          },
+          "schedule-16-atomic-qwen": {
+            "n": 30,
+            "p50_ms": 4.091922,
+            "p95_ms": 4.4964045
+          },
+          "schedule-16-current-qwen": {
+            "n": 30,
+            "p50_ms": 4.101687,
+            "p95_ms": 4.4881515499999995
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-08-atomic-qwen": {
+            "paired_pct": 26.3723719731938,
+            "ci_pct": [
+              25.911696924856486,
+              27.436381302759017
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-08-rayon-qwen": {
+            "paired_pct": 27.38432271870451,
+            "ci_pct": [
+              26.254748772579926,
+              27.57614449143997
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-atomic-qwen": {
+            "paired_pct": 21.992591914011697,
+            "ci_pct": [
+              21.091953505874386,
+              22.452959837405928
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-rayon-qwen": {
+            "paired_pct": 21.25411892839176,
+            "ci_pct": [
+              20.681177630086456,
+              22.293272010865905
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -0.8674163228918064,
+            "ci_pct": [
+              -1.3251932910839703,
+              0.2217627819820045
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-contiguous-qwen": {
+            "paired_pct": -0.670407263723688,
+            "ci_pct": [
+              -1.1885876543973883,
+              1.1851220386766226
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": -0.2009284115403409,
+            "ci_pct": [
+              -0.8722493151367694,
+              -0.08086937652691528
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": 0.9626417559190137,
+            "ci_pct": [
+              0.5376234505896305,
+              1.7950257216793997
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-roundrobin-qwen": {
+            "paired_pct": 0.07803708511158192,
+            "ci_pct": [
+              -0.2364014876954812,
+              0.8147857319300567
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "schedule-16-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.020145,
+            "p95_ms": 0.0387655
+          },
+          "schedule-16-contiguous-qwen": {
+            "n": 768,
+            "p50_ms": 0.020075,
+            "p95_ms": 0.0382495
+          },
+          "schedule-12-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.01974,
+            "p95_ms": 0.03872
+          },
+          "schedule-12-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.02003,
+            "p95_ms": 0.0382495
+          },
+          "schedule-16-paired-qwen": {
+            "n": 768,
+            "p50_ms": 0.01961,
+            "p95_ms": 0.0377925
+          },
+          "schedule-08-rayon-qwen": {
+            "n": 768,
+            "p50_ms": 0.019095,
+            "p95_ms": 0.037979
+          },
+          "schedule-16-roundrobin-qwen": {
+            "n": 768,
+            "p50_ms": 0.01934,
+            "p95_ms": 0.0380595
+          },
+          "schedule-08-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.019855,
+            "p95_ms": 0.038063
+          },
+          "schedule-16-atomic-qwen": {
+            "n": 768,
+            "p50_ms": 0.020005,
+            "p95_ms": 0.038056
+          },
+          "schedule-16-current-qwen": {
+            "n": 768,
+            "p50_ms": 0.020015,
+            "p95_ms": 0.037929
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-08-atomic-qwen": {
+            "paired_pct": -0.5457622703541276,
+            "ci_pct": [
+              -1.4905509715198328,
+              0.7361963190184007
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-08-rayon-qwen": {
+            "paired_pct": -1.1992037550712265,
+            "ci_pct": [
+              -2.6724364017833735,
+              1.1873879462470982
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-atomic-qwen": {
+            "paired_pct": -0.32047635751146775,
+            "ci_pct": [
+              -1.7078692505949233,
+              1.0164332132628018
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-12-rayon-qwen": {
+            "paired_pct": -0.1667705088265803,
+            "ci_pct": [
+              -1.0949346808270255,
+              0.8744231236337052
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -0.3766491700950503,
+            "ci_pct": [
+              -1.0262551540140663,
+              0.22174528023888307
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-contiguous-qwen": {
+            "paired_pct": -0.6240353751907624,
+            "ci_pct": [
+              -1.7499248079184127,
+              0.2251765877179901
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": -0.8011542444477104,
+            "ci_pct": [
+              -1.9493037822566506,
+              0.30960049075990925
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -0.09643772524782768,
+            "ci_pct": [
+              -0.7393247419365867,
+              0.4618937644341736
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-roundrobin-qwen": {
+            "paired_pct": -0.7314696516703079,
+            "ci_pct": [
+              -1.9608144685039353,
+              0.1334843147023368
+            ]
+          }
+        }
+      }
+    }
+  }
+}

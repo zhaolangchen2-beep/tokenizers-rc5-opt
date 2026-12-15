@@ -1,0 +1,50 @@
+{
+  "combined-bpe": [
+    {
+      "cycles:u": 201.24260688781737,
+      "instructions:u": 464.80666687011717,
+      "branch-misses:u": 3.434413070678711,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.931985244750977,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.699981384277343
+    },
+    {
+      "cycles:u": 197.2183322906494,
+      "instructions:u": 464.8066850280762,
+      "branch-misses:u": 3.445279235839844,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.917461929321289,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 9.554559707641602
+    }
+  ],
+  "arm-tsv110": [
+    {
+      "cycles:u": 194.61373443603514,
+      "instructions:u": 465.9979573059082,
+      "branch-misses:u": 3.3732636260986326,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.90448860168457,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.174342727661132
+    },
+    {
+      "cycles:u": 196.94470268249512,
+      "instructions:u": 465.99802993774415,
+      "branch-misses:u": 3.408543701171875,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.891070709228516,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 9.223564605712891
+    }
+  ],
+  "arm-crc": [
+    {
+      "cycles:u": 191.32314476013184,
+      "instructions:u": 440.319055557251,
+      "branch-misses:u": 3.3804226684570313,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 6.270187759399414,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 9.221451492309571
+    },
+    {
+      "cycles:u": 190.51001945495605,
+      "instructions:u": 439.8183060455322,
+      "branch-misses:u": 3.396615295410156,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.969073181152344,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.467264099121094
+    }
+  ]
+}

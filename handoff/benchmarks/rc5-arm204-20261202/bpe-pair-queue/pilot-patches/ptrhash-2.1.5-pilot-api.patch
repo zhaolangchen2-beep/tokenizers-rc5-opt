@@ -1,0 +1,39 @@
+diff --git a/vendor/ptr_hash/src/lib.rs b/vendor/ptr_hash/src/lib.rs
+index 772352f..94401a9 100644
+--- a/vendor/ptr_hash/src/lib.rs
++++ b/vendor/ptr_hash/src/lib.rs
+@@ -824,6 +824,34 @@ impl<
+         self.slots
+     }
+ 
++    /// The original pilots in bucket order, for constructing side data.
++    pub fn bucket_pilots(&self) -> &[u8] {
++        self.pilots.as_ref()
++    }
++
++    /// The bucket used by the regular lookup.
++    #[inline(always)]
++    pub fn bucket_index(&self, key: &Key) -> usize {
++        let hx = self.hash_key(key);
++        if SINGLE_PART { self.bucket_in_part(hx.high()) } else { self.bucket(hx) }
++    }
++
++    /// Query with a caller-supplied pilot, or reject the key at its bucket.
++    #[inline(always)]
++    pub fn index_with_bucket_pilot(
++        &self, key: &Key, read: impl FnOnce(usize) -> Option<u8>,
++    ) -> Option<usize> {
++        let hx = self.hash_key(key);
++        let bucket = if SINGLE_PART { self.bucket_in_part(hx.high()) } else { self.bucket(hx) };
++        let pilot = u64::from(read(bucket)?);
++        let slot = if SINGLE_PART { self.slot_in_part(hx, pilot) } else { self.slot(hx, pilot) };
++        Some(if REMAP && slot >= self.n {
++            self.remap.index(slot - self.n) as usize
++        } else {
++            slot
++        })
++    }
++
+     /// Get the index for `key`.
+     ///
+     /// When `REMAP` is true, returns an index in `[0, n)`.

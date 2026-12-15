@@ -1,0 +1,53 @@
+{
+  "wave-align-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 40,
+            "p50_ms": 4.662692,
+            "p95_ms": 5.16976495
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.599413,
+            "p95_ms": 5.08165305
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": -0.11449283988153036,
+            "ci_pct": [
+              -1.0057373611103149,
+              1.9638712761796961
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01997,
+            "p95_ms": 0.0399195
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020605,
+            "p95_ms": 0.0395185
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": -0.6990075324340261,
+            "ci_pct": [
+              -1.4979773487998116,
+              0.027909572983531028
+            ]
+          }
+        }
+      }
+    }
+  }
+}

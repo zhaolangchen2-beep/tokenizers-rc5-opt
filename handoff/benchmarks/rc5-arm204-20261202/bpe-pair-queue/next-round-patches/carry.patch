@@ -1,0 +1,168 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/convert.rs b/tokenizers/tk-encode/src/models/bpe/convert.rs
+index a089855..c74dd67 100644
+--- a/tokenizers/tk-encode/src/models/bpe/convert.rs
++++ b/tokenizers/tk-encode/src/models/bpe/convert.rs
+@@ -58,11 +58,13 @@ trait SinkMode {
+ struct MultipassSink<'a> {
+     symbols: &'a mut Vec<u32>,
+     lowest_merge: u64,
++    pair_values: &'a mut Vec<u64>,
+ }
+ 
+ impl SinkMode for MultipassSink<'_> {
+     #[inline(always)]
+     fn record_pair(&mut self, merge: u64, _previous: u32, _symbol: u32) {
++        self.pair_values.push(merge);
+         self.lowest_merge = self.lowest_merge.min(merge);
+     }
+     #[inline(always)]
+@@ -134,12 +136,14 @@ impl<M: SinkMode> SymbolSink<M> {
+ impl BPE {
+     /// Converts one pretoken to internal IDs, returning the lowest-ranked adjacent pair,
+     /// `u64::MAX` when no pair merges.
+-    pub(super) fn convert_multipass(&self, sequence: &str, symbols: &mut Vec<u32>) -> u64 {
++    pub(super) fn convert_multipass(&self, sequence: &str, symbols: &mut Vec<u32>, pair_values: &mut Vec<u64>) -> u64 {
++        pair_values.clear();
+         symbols.clear();
+         // a word never has more symbols than bytes, so one reserve covers every push
+         symbols.reserve(sequence.len());
+         let mut sink = SymbolSink {
+             mode: MultipassSink {
++                pair_values,
+                 symbols,
+                 lowest_merge: u64::MAX,
+             },
+@@ -159,7 +163,7 @@ impl BPE {
+         symbols: &mut Vec<u32>,
+         scratch: &mut QueueScratch,
+     ) {
+-        let QueueScratch { entries, queue } = scratch;
++        let QueueScratch { entries, queue, .. } = scratch;
+         symbols.clear();
+         entries.clear();
+         // a word never has more symbols than bytes, so one reserve covers every push
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..d9cf98f 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -34,7 +34,7 @@ const EMPTY_KEY: u64 = u64::MAX;
+ /// Merges the word whose pair entries and queue keys `scratch` holds (filled by `convert_queue`),
+ /// writing the merged word into `symbols` as internal ids.
+ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mut QueueScratch) {
+-    let QueueScratch { entries, queue } = scratch;
++    let QueueScratch { entries, queue, .. } = scratch;
+     if entries.is_empty() {
+         return;
+     }
+@@ -80,6 +80,7 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+ /// The buffers one word's merge needs, reused from word to word so that merging allocates nothing.
+ #[derive(Default)]
+ pub struct QueueScratch {
++    pub(crate) pair_values: Vec<u64>,
+     /// One [`Entry`] per adjacent pair of the word, linked left/right.
+     pub(crate) entries: Vec<Entry>,
+     pub(crate) queue: MergeQueue,
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs b/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
+index b075d0e..0fe7368 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
+@@ -109,7 +109,7 @@ use std::cmp;
+ const NOT_LEGAL: u64 = u64::MAX;
+ 
+ /// Iteratively merges a word in place until it has no legal merge left
+-pub(super) fn merge_multipass(tables: &BpeTables, symbols: &mut Vec<u32>, mut target_merge: u64) {
++pub(super) fn merge_multipass(tables: &BpeTables, symbols: &mut Vec<u32>, values: &mut [u64], mut target_merge: u64) {
+     let mut len = symbols.len();
+     if len < 2 || target_merge == NOT_LEGAL {
+         return;
+@@ -121,6 +121,7 @@ pub(super) fn merge_multipass(tables: &BpeTables, symbols: &mut Vec<u32>, mut ta
+         } = merge_once(
+             tables,
+             symbols,
++            values,
+             len,
+             target_merge,
+             batch_merging_is_safe(tables, target_merge),
+@@ -183,21 +184,22 @@ impl MergeState {
+         &mut self,
+         tables: &BpeTables,
+         symbols: &mut [u32],
++        values: &mut [u64],
+         cached_pair_value: Option<u64>,
+     ) -> Option<u64> {
+-        let (left_symbol, right_symbol) =
+-            (symbols[self.read_cursor], symbols[self.read_cursor + 1]);
+-        let pair_value = tables.get_value(&left_symbol, &right_symbol);
++        let left_symbol = symbols[self.read_cursor];
++        let pair_value = values[self.read_cursor];
++        debug_assert_eq!(pair_value, tables.get_value(&left_symbol, &symbols[self.read_cursor + 1]));
+         let should_merge = pair_value == self.target_merge && (self.batched || !self.was_merged);
+         if should_merge {
+             self.was_merged = true;
+             self.read_cursor += 2;
+             let merged_symbol = (pair_value & ID_MASK) as u32;
+-            self.write(tables, symbols, merged_symbol, None);
++            self.write(tables, symbols, values, merged_symbol, None);
+             None
+         } else {
+             self.read_cursor += 1;
+-            self.write(tables, symbols, left_symbol, cached_pair_value);
++            self.write(tables, symbols, values, left_symbol, cached_pair_value);
+             Some(pair_value)
+         }
+     }
+@@ -211,6 +213,7 @@ impl MergeState {
+         &mut self,
+         tables: &BpeTables,
+         symbols: &mut [u32],
++        values: &mut [u64],
+         symbol: u32,
+         cached_pair_value: Option<u64>,
+     ) {
+@@ -218,6 +221,7 @@ impl MergeState {
+         if self.write_cursor > 0 {
+             let rank = cached_pair_value
+                 .unwrap_or_else(|| tables.get_value(&symbols[self.write_cursor - 1], &symbol));
++            values[self.write_cursor - 1] = rank;
+             self.next_merge = cmp::min(self.next_merge, rank);
+         }
+         self.write_cursor += 1;
+@@ -236,6 +240,7 @@ struct MergeOnceOutput {
+ fn merge_once(
+     tables: &BpeTables,
+     symbols: &mut [u32],
++    values: &mut [u64],
+     len: usize,
+     target_merge: u64,
+     batched: bool,
+@@ -247,12 +252,12 @@ fn merge_once(
+     let mut state = MergeState::new(target_merge, batched);
+     let mut cached_pair_value = None;
+     while state.read_cursor + 1 < len {
+-        cached_pair_value = state.step(tables, symbols, cached_pair_value);
++        cached_pair_value = state.step(tables, symbols, values, cached_pair_value);
+     }
+     if state.read_cursor < len {
+         // The sweep's final symbol has no right neighbour to pair with, so it is copied as is.
+         let last_symbol = symbols[state.read_cursor];
+-        state.write(tables, symbols, last_symbol, cached_pair_value);
++        state.write(tables, symbols, values, last_symbol, cached_pair_value);
+     }
+     MergeOnceOutput {
+         next_merge: state.next_merge,
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+index 582230b..a0229e8 100644
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -188,8 +188,9 @@ impl BPE {
+             self.convert_queue(sequence, symbols, queue_scratch);
+             merge_with_queue(&self.tables, symbols, queue_scratch);
+         } else {
+-            let first_merge = self.convert_multipass(sequence, symbols);
+-            merge_multipass(&self.tables, symbols, first_merge);
++            let values = &mut queue_scratch.pair_values;
++            let first_merge = self.convert_multipass(sequence, symbols, values);
++            merge_multipass(&self.tables, symbols, values, first_merge);
+         }
+     }
+ }

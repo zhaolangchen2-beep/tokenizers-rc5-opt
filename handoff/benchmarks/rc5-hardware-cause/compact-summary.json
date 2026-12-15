@@ -1,0 +1,152 @@
+{
+  "compact-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 40,
+            "p50_ms": 5.33642,
+            "p95_ms": 5.7275575
+          },
+          "wave-048-compact-qwen": {
+            "n": 40,
+            "p50_ms": 5.42107,
+            "p95_ms": 5.8677975
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.430415,
+            "p95_ms": 5.8789755
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": -0.9378435737329605,
+            "ci_pct": [
+              -2.7263505016325738,
+              0.38307225590878957
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": 0.6418492735038916,
+            "ci_pct": [
+              -0.546110767636182,
+              2.280387790524241
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01944,
+            "p95_ms": 0.040168
+          },
+          "wave-048-compact-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019675,
+            "p95_ms": 0.04046
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02036,
+            "p95_ms": 0.040384
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": -0.7662727878814057,
+            "ci_pct": [
+              -1.1606597434331123,
+              -0.26852846401718145
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": -0.539419923000517,
+            "ci_pct": [
+              -1.0629467533251113,
+              0.08035355564484092
+            ]
+          }
+        }
+      }
+    }
+  },
+  "compact-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 40,
+            "p50_ms": 4.6034375,
+            "p95_ms": 5.0754145
+          },
+          "wave-048-compact-qwen": {
+            "n": 40,
+            "p50_ms": 4.5700525,
+            "p95_ms": 5.09296205
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.627007,
+            "p95_ms": 5.0917844500000005
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": 0.09818122802983664,
+            "ci_pct": [
+              -2.5145556159079483,
+              1.8485754019110123
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": -1.5876484274943536,
+            "ci_pct": [
+              -2.6207326311150525,
+              -1.0490444237110153
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-align32-qwen": {
+            "n": 1024,
+            "p50_ms": 0.0205105,
+            "p95_ms": 0.039221
+          },
+          "wave-048-compact-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02017,
+            "p95_ms": 0.0391985
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02077,
+            "p95_ms": 0.038685
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-align32-qwen": {
+            "paired_pct": 0.8765975694800199,
+            "ci_pct": [
+              0.039882105999622386,
+              1.72711170458677
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-compact-qwen": {
+            "paired_pct": 1.0162463065013672,
+            "ci_pct": [
+              -0.4334993543626653,
+              1.9785655399835012
+            ]
+          }
+        }
+      }
+    }
+  }
+}

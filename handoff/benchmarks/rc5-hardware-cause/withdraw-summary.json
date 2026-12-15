@@ -1,0 +1,155 @@
+{
+  "blocks": 12,
+  "ids_match": true,
+  "physical_cores": 8,
+  "logical_threads": 16,
+  "x86_dispatch": "unchanged default CPU dispatch",
+  "arm_dispatch": "unchanged SVE2",
+  "workers": 16,
+  "target_shards": 48,
+  "cache_slots_before": 1024,
+  "cache_slots_after": 65536,
+  "arm_protected_object_count": 38,
+  "workloads": {
+    "512k": {
+      "hosts": {
+        "x86": {
+          "before": {
+            "samples": 60,
+            "p50_ms": 4.077887,
+            "p95_ms": 4.49547745,
+            "elf_sha256": "825543a53a0c2e326c96fcf65bc72d8b6eaa7085712a1538c15aa439108fe6bf"
+          },
+          "after": {
+            "samples": 60,
+            "p50_ms": 4.5536075,
+            "p95_ms": 5.034961,
+            "elf_sha256": "cd767ca7dd08def9a72081130662c9ec1caf61ccb7934b4743cd538624436d7e"
+          },
+          "p50_improvement_pct": -11.665857832745253,
+          "paired_improvement_pct": -12.667229262794955,
+          "paired_95_interval_pct": [
+            -14.170592305341412,
+            -11.812363126684222
+          ]
+        },
+        "arm": {
+          "before": {
+            "samples": 60,
+            "p50_ms": 4.966635,
+            "p95_ms": 5.44736,
+            "elf_sha256": "6959ac26cba4aa48c61de2fcdb48bb05ace81a95925d1742006d837ef1821d22"
+          },
+          "after": {
+            "samples": 60,
+            "p50_ms": 5.42299,
+            "p95_ms": 5.869166,
+            "elf_sha256": "98d939229817aff01a7fadcdb6b09e5b45c219102ff225d92229f007e15c1358"
+          },
+          "p50_improvement_pct": -9.188414288547486,
+          "paired_improvement_pct": -8.54886226183942,
+          "paired_95_interval_pct": [
+            -9.671015616439394,
+            -7.526593008236193
+          ]
+        }
+      },
+      "arm_minus_x86": {
+        "before": {
+          "arm_minus_x86_ms": 0.888748,
+          "arm_over_x86_pct": 21.794326326354806,
+          "bootstrap_95_pct": [
+            20.83740979928877,
+            23.83131857813021
+          ]
+        },
+        "after": {
+          "arm_minus_x86_ms": 0.8693825,
+          "arm_over_x86_pct": 19.09217032868995,
+          "bootstrap_95_pct": [
+            16.425909914316208,
+            21.352630260498717
+          ]
+        },
+        "after_minus_before_gap_95_ms": [
+          -0.142832625,
+          0.06866375
+        ]
+      }
+    },
+    "ascii": {
+      "hosts": {
+        "x86": {
+          "before": {
+            "samples": 1536,
+            "p50_ms": 0.02066,
+            "p95_ms": 0.03945275,
+            "elf_sha256": "825543a53a0c2e326c96fcf65bc72d8b6eaa7085712a1538c15aa439108fe6bf"
+          },
+          "after": {
+            "samples": 1536,
+            "p50_ms": 0.020835,
+            "p95_ms": 0.0402175,
+            "elf_sha256": "cd767ca7dd08def9a72081130662c9ec1caf61ccb7934b4743cd538624436d7e"
+          },
+          "p50_improvement_pct": -0.8470474346563339,
+          "paired_improvement_pct": -3.3440808552196444,
+          "paired_95_interval_pct": [
+            -5.347166799680769,
+            -1.8487858719646866
+          ]
+        },
+        "arm": {
+          "before": {
+            "samples": 1536,
+            "p50_ms": 0.01948,
+            "p95_ms": 0.0394475,
+            "elf_sha256": "6959ac26cba4aa48c61de2fcdb48bb05ace81a95925d1742006d837ef1821d22"
+          },
+          "after": {
+            "samples": 1536,
+            "p50_ms": 0.020145,
+            "p95_ms": 0.040355,
+            "elf_sha256": "98d939229817aff01a7fadcdb6b09e5b45c219102ff225d92229f007e15c1358"
+          },
+          "p50_improvement_pct": -3.413757700205333,
+          "paired_improvement_pct": -3.3071134020618564,
+          "paired_95_interval_pct": [
+            -4.448271558889639,
+            -2.1429902862392436
+          ]
+        }
+      },
+      "arm_minus_x86": {
+        "before": {
+          "arm_minus_x86_ms": -0.00118,
+          "arm_over_x86_pct": -5.711519845111324,
+          "bootstrap_95_pct": [
+            -14.948176538603159,
+            3.4562211981566726
+          ]
+        },
+        "after": {
+          "arm_minus_x86_ms": -0.00069,
+          "arm_over_x86_pct": -3.311735061195109,
+          "bootstrap_95_pct": [
+            -14.40908665194338,
+            6.058518686822289
+          ]
+        }
+      }
+    }
+  },
+  "timings_local": {
+    "x86": [
+      "2026-12-10T09:48:31+08:00",
+      "2026-12-10T09:48:46+08:00"
+    ],
+    "arm": [
+      "2026-12-10T09:48:18+08:00",
+      "2026-12-10T09:49:35+08:00"
+    ]
+  },
+  "arm_discarded_attempts": 2,
+  "arm_docker_die_restart_oom_events": 0
+}

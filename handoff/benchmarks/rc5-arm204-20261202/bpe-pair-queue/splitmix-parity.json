@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "full": 5,
+    "generated": 234
+  },
+  "filter-block": {
+    "full": 5,
+    "generated": 234
+  },
+  "splitmix-filter": {
+    "full": 5,
+    "generated": 234
+  }
+}

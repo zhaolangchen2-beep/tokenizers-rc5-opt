@@ -1,0 +1,104 @@
+{
+  "slotload-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-slotload-qwen": {
+            "n": 40,
+            "p50_ms": 5.476175,
+            "p95_ms": 5.9044925
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.44134,
+            "p95_ms": 5.8608675
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-slotload-qwen": {
+            "paired_pct": 1.4623200446528872,
+            "ci_pct": [
+              0.7570652164538116,
+              1.9845853027941174
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-slotload-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019675,
+            "p95_ms": 0.0414355
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020385,
+            "p95_ms": 0.0402425
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-slotload-qwen": {
+            "paired_pct": 2.3778492953251185,
+            "ci_pct": [
+              1.7635135297553672,
+              3.3325414371532025
+            ]
+          }
+        }
+      }
+    }
+  },
+  "slotload-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-slotload-qwen": {
+            "n": 40,
+            "p50_ms": 4.693752,
+            "p95_ms": 5.2391625
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.629912,
+            "p95_ms": 5.03166395
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-slotload-qwen": {
+            "paired_pct": 0.7086079938996792,
+            "ci_pct": [
+              -0.4813124449872863,
+              4.132175697941076
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-slotload-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02035,
+            "p95_ms": 0.040139
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020415,
+            "p95_ms": 0.039307
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-slotload-qwen": {
+            "paired_pct": 1.0981546835445277,
+            "ci_pct": [
+              -0.06680026720107257,
+              2.123142250530785
+            ]
+          }
+        }
+      }
+    }
+  }
+}

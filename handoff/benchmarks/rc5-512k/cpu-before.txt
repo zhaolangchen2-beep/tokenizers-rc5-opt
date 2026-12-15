@@ -1,0 +1,13 @@
+Linux 6.6.0-132.0.0.111.oe2403sp3.x86_64 (localhost.localdomain) 	12/01/26 	_x86_64_	(384 CPU)
+
+20:39:13     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+20:39:14      80    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+20:39:14     272    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+
+20:39:14     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+20:39:15      80    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+20:39:15     272    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:      80    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+Average:     272    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00

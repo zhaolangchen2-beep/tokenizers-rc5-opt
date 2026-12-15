@@ -1,0 +1,61 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..e104af1 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    warm_pairs: MphfMap,
+ }
+ 
+ impl BpeTables {
+@@ -205,7 +206,12 @@ impl BpeTables {
+         drop(top_merges);
+         let top_index = top_index.into_boxed_slice();
+         let top_values = top_values.into_boxed_slice();
+-        let pair_table = MphfMap::build(keys, values);
++        let (warm, cold): (Vec<_>, Vec<_>) =
++            keys.into_iter().zip(values).partition(|&((left, right), _)| (left | right) < 8192);
++        let (warm_keys, warm_values) = warm.into_iter().unzip();
++        let (cold_keys, cold_values) = cold.into_iter().unzip();
++        let warm_pairs = MphfMap::build(warm_keys, warm_values);
++        let pair_table = MphfMap::build(cold_keys, cold_values);
+         info!(
+             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+             products.len(),
+@@ -215,6 +221,7 @@ impl BpeTables {
+             Self {
+                 unmap,
+                 pair_table,
++                warm_pairs,
+                 top_index,
+                 top_values,
+                 fold,
+@@ -236,7 +243,7 @@ impl BpeTables {
+     /// and a pair repeated in the source collapsed to one entry on the way in. Neither can change
+     /// what the rebuilt tables do.
+     pub(crate) fn merge_list(&self) -> Vec<(u32, u32, u32)> {
+-        let mut out = Vec::with_capacity(self.top_values.len() + self.pair_table.iter().count());
++        let mut out = Vec::with_capacity(self.top_values.len() + self.pair_table.iter().count() + self.warm_pairs.iter().count());
+         for (slot, &index) in self.top_index.iter().enumerate() {
+             if index != u16::MAX {
+                 let value = self.top_values[index as usize];
+@@ -247,7 +254,7 @@ impl BpeTables {
+                 ));
+             }
+         }
+-        for (key, value) in self.pair_table.iter() {
++        for (key, value) in self.pair_table.iter().chain(self.warm_pairs.iter()) {
+             out.push(((value >> 32) as u32, (key >> 32) as u32, key as u32));
+         }
+         out.sort_unstable();
+@@ -268,6 +275,8 @@ impl BpeTables {
+             } else {
+                 self.top_values.at(slot as usize)
+             }
++        } else if (a | b) < 8192 {
++            self.warm_pairs.get(((*a as u64) << 32) | *b as u64)
+         } else {
+             self.pair_table.get(((*a as u64) << 32) | *b as u64)
+         }

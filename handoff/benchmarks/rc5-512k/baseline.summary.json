@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0rc5",
+  "release_commit": "1915b16c31697df364a757bfddb6841012e8f4eb",
+  "cpu": 80,
+  "python": "3.11.6",
+  "binary_sha256": "202857b646adb1298bcd8addac262bd0e84f4a1ec0bce50f92b62f77b55934f6",
+  "model_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "prompt_sha256": "093e667ac1c62ae4a2074b77338f80154aafdd89bebb276690fd6b515ce8f940",
+  "refs_sha256": "46813975dcbe2cc361f902e9da927e30952cfc20892a6faa57053d128b3a25ca",
+  "blocks": 10,
+  "full_id_checks": 50,
+  "output": "Encoding.ids",
+  "affinity": [
+    80
+  ],
+  "observed_tokenizer_worker_threads": 0,
+  "raw_sha256": "fa5fda9387f87a9cb55928cceac36cd23151d21828b9b9336713049b484f123b",
+  "p50_ms": {
+    "encode": 45.5514115,
+    "ids": 3.496832,
+    "total": 49.040448
+  },
+  "request_p95_ms": 54.893549
+}

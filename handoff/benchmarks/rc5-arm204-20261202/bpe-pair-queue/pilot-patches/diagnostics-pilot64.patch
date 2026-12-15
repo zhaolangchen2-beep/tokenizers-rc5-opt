@@ -1,0 +1,377 @@
+diff --git a/bindings/python/Cargo.lock b/bindings/python/Cargo.lock
+index b554d34..293889c 100644
+--- a/bindings/python/Cargo.lock
++++ b/bindings/python/Cargo.lock
+@@ -704,8 +704,6 @@ dependencies = [
+ [[package]]
+ name = "ptr_hash"
+ version = "2.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0d2381547e2e36c72a455c1cc418d5c60ecd6e94f4819d7560456108e99a4efa"
+ dependencies = [
+  "bitvec",
+  "colored",
+diff --git a/bindings/python/src/compiled.rs b/bindings/python/src/compiled.rs
+index 2aa8708..7993e0a 100644
+--- a/bindings/python/src/compiled.rs
++++ b/bindings/python/src/compiled.rs
+@@ -136,10 +136,12 @@ impl CompiledTokenizer {
+             truncation,
+         );
+         // py.detach releases the GIL while the Rust code runs.
++        tk::models::bpe::pair_queue_diag::start();
+         let encoding = py
+             .detach(|| self.encode_one(input, &options))
+             .map(Encoding::from)
+             .map_err(err)?;
++        tk::models::bpe::pair_queue_diag::report();
+         match output {
+             Output::Encoding => Ok(Bound::new(py, encoding)?.into_any()),
+             Output::List => Ok(encoding.get_ids().into_pyobject(py)?.into_any()),
+diff --git a/tokenizers/Cargo.lock b/tokenizers/Cargo.lock
+index 94735c4..3198c42 100644
+--- a/tokenizers/Cargo.lock
++++ b/tokenizers/Cargo.lock
+@@ -2221,8 +2221,6 @@ dependencies = [
+ [[package]]
+ name = "ptr_hash"
+ version = "2.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0d2381547e2e36c72a455c1cc418d5c60ecd6e94f4819d7560456108e99a4efa"
+ dependencies = [
+  "bitvec",
+  "colored",
+diff --git a/tokenizers/tk-encode/Cargo.toml b/tokenizers/tk-encode/Cargo.toml
+index b768909..c09e6f7 100644
+--- a/tokenizers/tk-encode/Cargo.toml
++++ b/tokenizers/tk-encode/Cargo.toml
+@@ -30,7 +30,7 @@ path = "src/lib.rs"
+ ############ Required dependencies ###############################
+ bitcannon = { path = "../bitcannon", version = "0.1.0-rc.5" }
+ rand = "0.10"
+-ptr_hash = { version = "2.1.5", default-features = false }
++ptr_hash = { version = "=2.1.5", path = "../../vendor/ptr_hash", default-features = false }
+ unicode_categories = "0.1"
+ log = "0.4"
+ thiserror = "2"
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..1c55740 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -51,8 +51,12 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+         let entry = entries[index];
+         // The entry was rewritten after this key was queued, so the key is stale.
+         if entry.rank as u64 != key >> 32 {
++            super::pair_queue_diag::queue(true, 0);
+             continue;
+         }
++        super::pair_queue_diag::queue(
++            false, u8::from(entry.left_pair_index != NONE) + u8::from(entry.right_pair_index != NONE),
++        );
+         entries[index].rank = DEAD_RANK;
+         if entry.left_pair_index == NONE {
+             leftmost = entry.right_pair_index;
+diff --git a/tokenizers/tk-encode/src/models/bpe/mod.rs b/tokenizers/tk-encode/src/models/bpe/mod.rs
+index aa25b2d..868e5a3 100644
+--- a/tokenizers/tk-encode/src/models/bpe/mod.rs
++++ b/tokenizers/tk-encode/src/models/bpe/mod.rs
+@@ -7,6 +7,8 @@ mod merge_hot_cold_queue;
+ mod merge_multipass;
+ mod model;
+ mod pair_map;
++#[doc(hidden)]
++pub mod pair_queue_diag;
+ mod serialization;
+ mod tables;
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+index 582230b..8d5f4c5 100644
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -183,7 +183,9 @@ impl BPE {
+         // Classify on the first content byte, not on the delimiter the pre-tokenizer prepended.
+         let gate: u16 = self.byte_to_gate[bytes[content_start(bytes)] as usize];
+ 
+-        if sequence.len() > gate as usize {
++        let use_queue = sequence.len() > gate as usize;
++        super::pair_queue_diag::begin(sequence.len(), bytes[content_start(bytes)], use_queue);
++        if use_queue {
+             // conversion writes the entries and cold keys directly: no intermediate symbol array
+             self.convert_queue(sequence, symbols, queue_scratch);
+             merge_with_queue(&self.tables, symbols, queue_scratch);
+@@ -191,6 +193,7 @@ impl BPE {
+             let first_merge = self.convert_multipass(sequence, symbols);
+             merge_multipass(&self.tables, symbols, first_merge);
+         }
++        super::pair_queue_diag::end();
+     }
+ }
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_map.rs b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+index 0d32242..aec764c 100644
+--- a/tokenizers/tk-encode/src/models/bpe/pair_map.rs
++++ b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+@@ -6,6 +6,16 @@ use ahash::RandomState;
+ use ptr_hash::PtrHashParams;
+ use std::cmp;
+ 
++type BucketWord = u64;
++const PILOT_SHIFT: u32 = 56;
++
++#[inline(always)]
++fn reject_bits(hash: u64) -> BucketWord {
++    let first = hash & 31;
++    let second = 24 + ((hash >> 5) & 31);
++    (1 << first) | (1 << second)
++}
++
+ // Fixed seeds so a given vocab always hashes identically (the hasher is also stored on the struct,
+ // so build and query are guaranteed consistent regardless).
+ const SEEDS: [u64; 4] = [
+@@ -23,6 +33,7 @@ struct Slot {
+ }
+ 
+ pub struct MphfMap {
++    buckets: Box<[BucketWord]>,
+     mphf: Mphf,
+     hasher: RandomState,
+     entries: Box<[Slot]>,
+@@ -72,7 +83,15 @@ impl MphfMap {
+             };
+         }
+ 
++        let mut buckets: Vec<BucketWord> = mphf.bucket_pilots().iter()
++            .map(|&pilot| BucketWord::from(pilot) << PILOT_SHIFT)
++            .collect();
++        for &hash in &h_keys {
++            buckets[mphf.bucket_index(&hash)] |= reject_bits(hash);
++        }
++        eprintln!("BPE_PILOT_BUCKETS {} {}", buckets.len(), std::mem::size_of::<BucketWord>());
+         let new = Self {
++            buckets: buckets.into_boxed_slice(),
+             mphf,
+             hasher,
+             entries: entries.into_boxed_slice(),
+@@ -105,7 +124,16 @@ impl MphfMap {
+     #[inline]
+     // from the key pair, returns the rank, the flags and the new id.
+     pub fn get(&self, key: u64) -> u64 {
+-        let slot = self.mphf.index(&self.hasher.hash_one(key));
++        let hash = self.hasher.hash_one(key);
++        let slot = self.mphf.index_with_bucket_pilot(&hash, |bucket| {
++            let word = self.buckets[bucket];
++            let bits = reject_bits(hash);
++            (word & bits == bits).then_some((word >> PILOT_SHIFT) as u8)
++        });
++        let Some(slot) = slot else {
++            super::pair_queue_diag::filtered();
++            return u64::MAX;
++        };
+         let e = &self.entries[slot];
+         if e.key == key { e.val } else { u64::MAX }
+     }
+@@ -115,6 +143,36 @@ impl MphfMap {
+ mod test {
+     use crate::models::bpe::{MergeMap, pair_map::MphfMap};
+ 
++    #[test]
++    fn bpe_packed_pilot_retains_members_and_rejects_non_members() {
++        use std::collections::BTreeMap;
++
++        let expected: BTreeMap<u64, u64> = (0..1024u64)
++            .map(|i| ((i << 32) | (i * 173 % 1109), ((i + 1) << 32) | (1 << 30) | i))
++            .collect();
++        let (keys, values) = expected.iter().map(|(&key, &value)| {
++            (((key >> 32) as u32, key as u32), value)
++        }).unzip();
++        let table = MphfMap::build(keys, values);
++        for (&key, &value) in &expected {
++            assert_eq!(table.get(key), value);
++            let hash = table.hasher.hash_one(key);
++            assert_eq!(
++                table.mphf.index_with_bucket_pilot(&hash, |b| Some((table.buckets[b] >> super::PILOT_SHIFT) as u8)),
++                Some(table.mphf.index(&hash)),
++            );
++            assert_eq!(table.mphf.index_with_bucket_pilot(&hash, |_| None), None);
++        }
++        for left in 0..1030u64 {
++            for right in 0..1120u64 {
++                let key = (left << 32) | right;
++                assert_eq!(table.get(key), expected.get(&key).copied().unwrap_or(u64::MAX));
++            }
++        }
++        assert_eq!(table.iter().collect::<BTreeMap<_, _>>(), expected);
++        assert_eq!(MphfMap::build(vec![], vec![]).get(0), u64::MAX);
++    }
++
+     #[test]
+     fn test_mphf() {
+         let mut merges = MergeMap::new();
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+new file mode 100644
+index 0000000..1f44ed4
+--- /dev/null
++++ b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+@@ -0,0 +1,134 @@
++//! Counters for the single-core diagnostic build.
++
++use std::cell::RefCell;
++use std::collections::HashSet;
++
++const LIMITS: [usize; 7] = [8, 16, 24, 48, 96, 192, usize::MAX];
++const SIZES: [usize; 3] = [256, 1024, 4096];
++const EMPTY: u64 = u64::MAX;
++
++#[derive(Default)]
++struct Row {
++    spans: u64,
++    bytes: u64,
++    dense_hits: u64,
++    dense_misses: u64,
++    cold_hits: u64,
++    cold_misses: u64,
++    repeated: u64,
++    simulated: [u64; 3],
++    popped: u64,
++    stale: u64,
++    rewrites: u64,
++}
++
++struct Stats {
++    current: Option<usize>,
++    rows: Vec<Row>,
++    seen: HashSet<u64>,
++    simulated_keys: [Vec<u64>; 3],
++    filter_rejects: u64,
++}
++
++thread_local! {
++    static STATS: RefCell<Option<Stats>> = const { RefCell::new(None) };
++}
++
++#[inline]
++fn cache_hash(key: u64) -> usize {
++    (((key ^ key.rotate_left(23)).wrapping_mul(0x9e3779b97f4a7c15)) >> 52) as usize
++}
++
++pub fn start() {
++    STATS.with_borrow_mut(|state| {
++        state.get_or_insert_with(|| Stats {
++            current: None,
++            rows: (0..3 * 2 * LIMITS.len()).map(|_| Row::default()).collect(),
++            seen: HashSet::new(),
++            simulated_keys: SIZES.map(|size| vec![EMPTY; size]),
++            filter_rejects: 0,
++        });
++    });
++}
++
++pub(super) fn begin(length: usize, lead: u8, queue: bool) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let kind = if lead.is_ascii() { 0 } else if (0xe4..=0xe9).contains(&lead) { 1 } else { 2 };
++        let bucket = LIMITS.iter().position(|&limit| length <= limit).unwrap();
++        let index = (kind * 2 + usize::from(queue)) * LIMITS.len() + bucket;
++        stats.current = Some(index);
++        stats.rows[index].spans += 1;
++        stats.rows[index].bytes += length as u64;
++    });
++}
++
++pub(super) fn end() {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state { stats.current = None; }
++    });
++}
++
++pub(super) fn pair(dense: bool, key: u64, value: u64) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        match (dense, value == EMPTY) {
++            (true, false) => row.dense_hits += 1,
++            (true, true) => row.dense_misses += 1,
++            (false, false) => row.cold_hits += 1,
++            (false, true) => {
++                row.cold_misses += 1;
++                row.repeated += u64::from(!stats.seen.insert(key));
++                let hash = cache_hash(key);
++                for (keys, hits) in stats.simulated_keys.iter_mut().zip(&mut row.simulated) {
++                    let slot = hash & (keys.len() - 1);
++                    let entry = &mut keys[slot];
++                    *hits += u64::from(*entry == key);
++                    *entry = key;
++                }
++            }
++        }
++    });
++}
++
++pub(super) fn queue(stale: bool, rewrites: u8) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        row.popped += 1;
++        row.stale += u64::from(stale);
++        row.rewrites += u64::from(rewrites);
++    });
++}
++
++pub(super) fn filtered() {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state.as_mut().filter(|stats| stats.current.is_some()) {
++            stats.filter_rejects += 1;
++        }
++    });
++}
++
++pub fn report() {
++    STATS.with_borrow(|state| {
++        let Some(stats) = state else { return };
++        eprintln!("BPE_DIAG_BEGIN {}", stats.seen.len());
++        eprintln!("BPE_DIAG_FILTER_REJECTS {}", stats.filter_rejects);
++        for (i, row) in stats.rows.iter().enumerate() {
++            if row.spans == 0 { continue; }
++            let kind = ["ascii", "e4-e9", "other"][i / (2 * LIMITS.len())];
++            let engine = ["multipass", "queue"][(i / LIMITS.len()) % 2];
++            let limit = LIMITS[i % LIMITS.len()];
++            eprintln!(
++                "BPE_DIAG_ROW {kind} {engine} {limit} {} {} {} {} {} {} {} {} {} {} {} {} {}",
++                row.spans, row.bytes, row.dense_hits, row.dense_misses, row.cold_hits, row.cold_misses,
++                row.repeated, row.simulated[0], row.simulated[1], row.simulated[2],
++                row.popped, row.stale, row.rewrites
++            );
++        }
++        eprintln!("BPE_DIAG_END");
++    });
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..ad0c740 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -261,7 +261,9 @@ impl BpeTables {
+ 
+     #[inline(always)]
+     pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+-        if (a | b) < 512 {
++        let dense = (a | b) < 512;
++        let key = ((*a as u64) << 32) | *b as u64;
++        let value = if dense {
+             let slot = self.top_index.at((a << 9 | b) as usize);
+             if slot == u16::MAX {
+                 u64::MAX
+@@ -269,8 +271,10 @@ impl BpeTables {
+                 self.top_values.at(slot as usize)
+             }
+         } else {
+-            self.pair_table.get(((*a as u64) << 32) | *b as u64)
+-        }
++            self.pair_table.get(key)
++        };
++        super::pair_queue_diag::pair(dense, key, value);
++        value
+     }
+ }
+ 

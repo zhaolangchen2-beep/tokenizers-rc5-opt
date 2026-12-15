@@ -1,0 +1,3015 @@
+
+overlay/tokenizers/tokenizers.abi3.so:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000318f20 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word>:
+  318f20:	d106c3ff 	sub	sp, sp, #0x1b0
+  318f24:	fd00a3e8 	str	d8, [sp, #320]
+  318f28:	a9157bfd 	stp	x29, x30, [sp, #336]
+  318f2c:	a9166ffc 	stp	x28, x27, [sp, #352]
+  318f30:	a91767fa 	stp	x26, x25, [sp, #368]
+  318f34:	a9185ff8 	stp	x24, x23, [sp, #384]
+  318f38:	a91957f6 	stp	x22, x21, [sp, #400]
+  318f3c:	a91a4ff4 	stp	x20, x19, [sp, #416]
+  318f40:	910543fd 	add	x29, sp, #0x150
+  318f44:	aa0403f7 	mov	x23, x4
+  318f48:	aa0303f3 	mov	x19, x3
+  318f4c:	aa0203fc 	mov	x28, x2
+  318f50:	aa0103f0 	mov	x16, x1
+  318f54:	f100085f 	cmp	x2, #0x2
+  318f58:	aa0003f4 	mov	x20, x0
+  318f5c:	540001e9 	b.ls	318f98 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x78>  // b.plast
+  318f60:	39400208 	ldrb	w8, [x16]
+  318f64:	7103891f 	cmp	w8, #0xe2
+  318f68:	54000241 	b.ne	318fb0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x90>  // b.any
+  318f6c:	39400608 	ldrb	w8, [x16, #1]
+  318f70:	7102591f 	cmp	w8, #0x96
+  318f74:	540002a1 	b.ne	318fc8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa8>  // b.any
+  318f78:	39400a08 	ldrb	w8, [x16, #2]
+  318f7c:	7102051f 	cmp	w8, #0x81
+  318f80:	fa430b84 	ccmp	x28, #0x3, #0x4, eq	// eq = none
+  318f84:	54000220 	b.eq	318fc8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa8>  // b.none
+  318f88:	52800060 	mov	w0, #0x3                   	// #3
+  318f8c:	eb1c001f 	cmp	x0, x28
+  318f90:	54000423 	b.cc	319014 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf4>  // b.lo, b.ul, b.last
+  318f94:	14000010 	b	318fd4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb4>
+  318f98:	540000a0 	b.eq	318fac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x8c>  // b.none
+  318f9c:	aa1c03e0 	mov	x0, x28
+  318fa0:	b40001bc 	cbz	x28, 318fd4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb4>
+  318fa4:	39400208 	ldrb	w8, [x16]
+  318fa8:	1400000f 	b	318fe4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc4>
+  318fac:	39400208 	ldrb	w8, [x16]
+  318fb0:	7103111f 	cmp	w8, #0xc4
+  318fb4:	54000181 	b.ne	318fe4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc4>  // b.any
+  318fb8:	39400608 	ldrb	w8, [x16, #1]
+  318fbc:	7102811f 	cmp	w8, #0xa0
+  318fc0:	fa420b84 	ccmp	x28, #0x2, #0x4, eq	// eq = none
+  318fc4:	5400dc01 	b.ne	31ab44 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1c24>  // b.any
+  318fc8:	aa1f03e0 	mov	x0, xzr
+  318fcc:	eb1c03ff 	cmp	xzr, x28
+  318fd0:	54000223 	b.cc	319014 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf4>  // b.lo, b.ul, b.last
+  318fd4:	d503201f 	nop
+  318fd8:	10642d42 	adr	x2, 3e1580 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x28740>
+  318fdc:	aa1c03e1 	mov	x1, x28
+  318fe0:	97fa1465 	bl	19e174 <_RNvNtCs25zxrg8kZAJ_4core9panicking18panic_bounds_check>
+  318fe4:	7100811f 	cmp	w8, #0x20
+  318fe8:	aa1f03e0 	mov	x0, xzr
+  318fec:	54000108 	b.hi	31900c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xec>  // b.pmore
+  318ff0:	d286c009 	mov	x9, #0x3600                	// #13824
+  318ff4:	2a0803e8 	mov	w8, w8
+  318ff8:	f2c00029 	movk	x9, #0x1, lsl #32
+  318ffc:	9ac82528 	lsr	x8, x9, x8
+  319000:	36000068 	tbz	w8, #0, 31900c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xec>
+  319004:	f100079f 	cmp	x28, #0x1
+  319008:	1a9f07e0 	cset	w0, ne	// ne = any
+  31900c:	eb1c001f 	cmp	x0, x28
+  319010:	54fffe22 	b.cs	318fd4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb4>  // b.hs, b.nlast
+  319014:	38606a08 	ldrb	w8, [x16, x0]
+  319018:	f81f83bc 	stur	x28, [x29, #-8]
+  31901c:	a93943b4 	stp	x20, x16, [x29, #-112]
+  319020:	8b080688 	add	x8, x20, x8, lsl #1
+  319024:	795a0108 	ldrh	w8, [x8, #3328]
+  319028:	eb08039f 	cmp	x28, x8
+  31902c:	54005289 	b.ls	319a7c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb5c>  // b.plast
+  319030:	f94026e8 	ldr	x8, [x23, #72]
+  319034:	f9000a7f 	str	xzr, [x19, #16]
+  319038:	f9002eff 	str	xzr, [x23, #88]
+  31903c:	eb08039f 	cmp	x28, x8
+  319040:	54016da8 	b.hi	31bdf4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ed4>  // b.pmore
+  319044:	f9400ae8 	ldr	x8, [x23, #16]
+  319048:	f90012ff 	str	xzr, [x23, #32]
+  31904c:	eb08039f 	cmp	x28, x8
+  319050:	54016e88 	b.hi	31be20 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2f00>  // b.pmore
+  319054:	f9466a89 	ldr	x9, [x20, #3280]
+  319058:	aa1703e8 	mov	x8, x23
+  31905c:	f90002ff 	str	xzr, [x23]
+  319060:	f8038d1f 	str	xzr, [x8, #56]!
+  319064:	f9000fe8 	str	x8, [sp, #24]
+  319068:	f90022ff 	str	xzr, [x23, #64]
+  31906c:	f90037e9 	str	x9, [sp, #104]
+  319070:	b4008e49 	cbz	x9, 31a238 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1318>
+  319074:	f9466e88 	ldr	x8, [x20, #3288]
+  319078:	f9467289 	ldr	x9, [x20, #3296]
+  31907c:	9123128a 	add	x10, x20, #0x8c4
+  319080:	6f00e400 	movi	v0.2d, #0x0
+  319084:	b948c28c 	ldr	w12, [x20, #2240]
+  319088:	aa1f03fa 	mov	x26, xzr
+  31908c:	f90033e8 	str	x8, [sp, #96]
+  319090:	f9467688 	ldr	x8, [x20, #3304]
+  319094:	910e8299 	add	x25, x20, #0x3a0
+  319098:	12800015 	mov	w21, #0xffffffff            	// #-1
+  31909c:	12800016 	mov	w22, #0xffffffff            	// #-1
+  3190a0:	b9005bff 	str	wzr, [sp, #88]
+  3190a4:	f90057e8 	str	x8, [sp, #168]
+  3190a8:	f9467a88 	ldr	x8, [x20, #3312]
+  3190ac:	ad3d03a0 	stp	q0, q0, [x29, #-96]
+  3190b0:	a903a7e8 	stp	x8, x9, [sp, #56]
+  3190b4:	f9467e89 	ldr	x9, [x20, #3320]
+  3190b8:	ad3e03a0 	stp	q0, q0, [x29, #-64]
+  3190bc:	a904abe9 	stp	x9, x10, [sp, #72]
+  3190c0:	a94ea688 	ldp	x8, x9, [x20, #232]
+  3190c4:	b81683ac 	stur	w12, [x29, #-152]
+  3190c8:	f9003be9 	str	x9, [sp, #112]
+  3190cc:	d1000509 	sub	x9, x8, #0x1
+  3190d0:	f81883a8 	stur	x8, [x29, #-120]
+  3190d4:	f9408a88 	ldr	x8, [x20, #272]
+  3190d8:	a937a7a8 	stp	x8, x9, [x29, #-136]
+  3190dc:	f9409288 	ldr	x8, [x20, #288]
+  3190e0:	a94da68a 	ldp	x10, x9, [x20, #216]
+  3190e4:	f81603a8 	stur	x8, [x29, #-160]
+  3190e8:	b94cc688 	ldr	w8, [x20, #3268]
+  3190ec:	b90033e8 	str	w8, [sp, #48]
+  3190f0:	39733288 	ldrb	w8, [x20, #3276]
+  3190f4:	f81703a9 	stur	x9, [x29, #-144]
+  3190f8:	a94ca68b 	ldp	x11, x9, [x20, #200]
+  3190fc:	b90023e8 	str	w8, [sp, #32]
+  319100:	b94cca88 	ldr	w8, [x20, #3272]
+  319104:	f90017e8 	str	x8, [sp, #40]
+  319108:	f9405e88 	ldr	x8, [x20, #184]
+  31910c:	f9003fe9 	str	x9, [sp, #120]
+  319110:	f9407e89 	ldr	x9, [x20, #248]
+  319114:	a9092be8 	stp	x8, x10, [sp, #144]
+  319118:	b24083e8 	mov	x8, #0x1ffffffff           	// #8589934591
+  31911c:	f940228a 	ldr	x10, [x20, #64]
+  319120:	9e670108 	fmov	d8, x8
+  319124:	f90053e9 	str	x9, [sp, #160]
+  319128:	a9082beb 	stp	x11, x10, [sp, #128]
+  31912c:	14000007 	b	319148 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x228>
+  319130:	b9005bff 	str	wzr, [sp, #88]
+  319134:	f85f83bc 	ldur	x28, [x29, #-8]
+  319138:	aa1603fb 	mov	x27, x22
+  31913c:	eb1c035f 	cmp	x26, x28
+  319140:	aa1b03f6 	mov	x22, x27
+  319144:	54011ac2 	b.cs	31b49c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x257c>  // b.hs, b.nlast
+  319148:	7100099f 	cmp	w12, #0x2
+  31914c:	aa1a03f4 	mov	x20, x26
+  319150:	54000061 	b.ne	31915c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x23c>  // b.any
+  319154:	52800038 	mov	w24, #0x1                   	// #1
+  319158:	14000005 	b	31916c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24c>
+  31915c:	38746a08 	ldrb	w8, [x16, x20]
+  319160:	b0ffed69 	adrp	x9, c6000 <_RNvNtNtNtCsb3lmcZFyi6T_14regex_automata4util4pool5inner17THREAD_ID_DROPPED+0x3e0>
+  319164:	910c2d29 	add	x9, x9, #0x30b
+  319168:	38686938 	ldrb	w24, [x9, x8]
+  31916c:	ab14031a 	adds	x26, x24, x20
+  319170:	54015d42 	b.cs	31bd18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2df8>  // b.hs, b.nlast
+  319174:	eb1c035f 	cmp	x26, x28
+  319178:	54015d08 	b.hi	31bd18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2df8>  // b.pmore
+  31917c:	b40001b4 	cbz	x20, 3191b0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x290>
+  319180:	f94033fb 	ldr	x27, [sp, #96]
+  319184:	f101077f 	cmp	x27, #0x41
+  319188:	54015e62 	b.cs	31bd54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e34>  // b.hs, b.nlast
+  31918c:	f94037e1 	ldr	x1, [sp, #104]
+  319190:	d10183a0 	sub	x0, x29, #0x60
+  319194:	aa1b03e2 	mov	x2, x27
+  319198:	94023066 	bl	3a5330 <memcpy@plt>
+  31919c:	f85983b0 	ldur	x16, [x29, #-104]
+  3191a0:	8b18037c 	add	x28, x27, x24
+  3191a4:	f101079f 	cmp	x28, #0x41
+  3191a8:	540000c3 	b.cc	3191c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2a0>  // b.lo, b.ul, b.last
+  3191ac:	14000afd 	b	31bda0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e80>
+  3191b0:	aa1f03fb 	mov	x27, xzr
+  3191b4:	8b1803fc 	add	x28, xzr, x24
+  3191b8:	f101079f 	cmp	x28, #0x41
+  3191bc:	54015f22 	b.cs	31bda0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e80>  // b.hs, b.nlast
+  3191c0:	8b140214 	add	x20, x16, x20
+  3191c4:	d10183a8 	sub	x8, x29, #0x60
+  3191c8:	aa1803e2 	mov	x2, x24
+  3191cc:	8b1b0100 	add	x0, x8, x27
+  3191d0:	aa1403e1 	mov	x1, x20
+  3191d4:	94023057 	bl	3a5330 <memcpy@plt>
+  3191d8:	f85f83a8 	ldur	x8, [x29, #-8]
+  3191dc:	eb08035f 	cmp	x26, x8
+  3191e0:	540001a1 	b.ne	319214 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2f4>  // b.any
+  3191e4:	f94057e8 	ldr	x8, [sp, #168]
+  3191e8:	8b1c011b 	add	x27, x8, x28
+  3191ec:	eb1c037f 	cmp	x27, x28
+  3191f0:	54015f03 	b.cc	31bdd0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2eb0>  // b.lo, b.ul, b.last
+  3191f4:	f101077f 	cmp	x27, #0x41
+  3191f8:	54015ec2 	b.cs	31bdd0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2eb0>  // b.hs, b.nlast
+  3191fc:	d10183a8 	sub	x8, x29, #0x60
+  319200:	f94023e1 	ldr	x1, [sp, #64]
+  319204:	f94057e2 	ldr	x2, [sp, #168]
+  319208:	8b1c0100 	add	x0, x8, x28
+  31920c:	94023049 	bl	3a5330 <memcpy@plt>
+  319210:	14000002 	b	319218 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2f8>
+  319214:	aa1c03fb 	mov	x27, x28
+  319218:	f85903a8 	ldur	x8, [x29, #-112]
+  31921c:	d10183a1 	sub	x1, x29, #0x60
+  319220:	aa1b03e2 	mov	x2, x27
+  319224:	911ea100 	add	x0, x8, #0x7a8
+  319228:	97ff8cf2 	bl	2fc5f0 <_RNvMs1_NtNtCsw4G6Y4zsI4_9tk_encode5vocab18bucket_vocab_storeNtB5_16BucketVocabStore9get_bytes>
+  31922c:	f85f83bc 	ldur	x28, [x29, #-8]
+  319230:	7100041f 	cmp	w0, #0x1
+  319234:	54000121 	b.ne	319258 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x338>  // b.any
+  319238:	f94027e9 	ldr	x9, [sp, #72]
+  31923c:	2a0103e8 	mov	w8, w1
+  319240:	eb08013f 	cmp	x9, x8
+  319244:	540000a9 	b.ls	319258 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x338>  // b.plast
+  319248:	f9401fe9 	ldr	x9, [sp, #56]
+  31924c:	b868793b 	ldr	w27, [x9, x8, lsl #2]
+  319250:	3100077f 	cmn	w27, #0x1
+  319254:	54002361 	b.ne	3196c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x7a0>  // b.any
+  319258:	b85683ac 	ldur	w12, [x29, #-152]
+  31925c:	f85983b0 	ldur	x16, [x29, #-104]
+  319260:	7100099f 	cmp	w12, #0x2
+  319264:	54001061 	b.ne	319470 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x550>  // b.any
+  319268:	b4fff698 	cbz	x24, 319138 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x218>
+  31926c:	aa1603fc 	mov	x28, x22
+  319270:	1280000d 	mov	w13, #0xffffffff            	// #-1
+  319274:	14000003 	b	319280 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x360>
+  319278:	f1000718 	subs	x24, x24, #0x1
+  31927c:	54fff5c0 	b.eq	319134 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x214>  // b.none
+  319280:	38401688 	ldrb	w8, [x20], #1
+  319284:	b8687b3b 	ldr	w27, [x25, x8, lsl #2]
+  319288:	3100077f 	cmn	w27, #0x1
+  31928c:	54ffff60 	b.eq	319278 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x358>  // b.none
+  319290:	eb0d039f 	cmp	x28, x13
+  319294:	54000d60 	b.eq	319440 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x520>  // b.none
+  319298:	aa1b0388 	orr	x8, x28, x27
+  31929c:	f108011f 	cmp	x8, #0x200
+  3192a0:	54000282 	b.cs	3192f0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x3d0>  // b.hs, b.nlast
+  3192a4:	d376d788 	lsl	x8, x28, #10
+  3192a8:	f85783a9 	ldur	x9, [x29, #-136]
+  3192ac:	aa1b0508 	orr	x8, x8, x27, lsl #1
+  3192b0:	78686928 	ldrh	w8, [x9, x8]
+  3192b4:	529fffe9 	mov	w9, #0xffff                	// #65535
+  3192b8:	eb09011f 	cmp	x8, x9
+  3192bc:	540008a0 	b.eq	3193d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b0>  // b.none
+  3192c0:	f85603a9 	ldur	x9, [x29, #-160]
+  3192c4:	f8687935 	ldr	x21, [x9, x8, lsl #3]
+  3192c8:	f9402ef6 	ldr	x22, [x23, #88]
+  3192cc:	f94026e8 	ldr	x8, [x23, #72]
+  3192d0:	eb0802df 	cmp	x22, x8
+  3192d4:	54000881 	b.ne	3193e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4c4>  // b.any
+  3192d8:	910122e0 	add	x0, x23, #0x48
+  3192dc:	97ff2ba4 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  3192e0:	b85683ac 	ldur	w12, [x29, #-152]
+  3192e4:	f85983b0 	ldur	x16, [x29, #-104]
+  3192e8:	1280000d 	mov	w13, #0xffffffff            	// #-1
+  3192ec:	1400003e 	b	3193e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4c4>
+  3192f0:	aa1c8368 	orr	x8, x27, x28, lsl #32
+  3192f4:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  3192f8:	9ac85fe9 	crc32cx	w9, wzr, x8
+  3192fc:	8a493160 	and	x0, x11, x9, lsr #12
+  319300:	b4022e8a 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319304:	d346fd2a 	lsr	x10, x9, #6
+  319308:	5280002b 	mov	w11, #0x1                   	// #1
+  31930c:	9ac92169 	lsl	x9, x11, x9
+  319310:	9aca216a 	lsl	x10, x11, x10
+  319314:	f85703ab 	ldur	x11, [x29, #-144]
+  319318:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31931c:	aa090149 	orr	x9, x10, x9
+  319320:	ea2b013f 	bics	xzr, x9, x11
+  319324:	54000561 	b.ne	3193d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b0>  // b.any
+  319328:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31932c:	ca487909 	eor	x9, x8, x8, lsr #30
+  319330:	f9404feb 	ldr	x11, [sp, #152]
+  319334:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  319338:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31933c:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  319340:	9b0a7d29 	mul	x9, x9, x10
+  319344:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  319348:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31934c:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  319350:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  319354:	ca496d29 	eor	x9, x9, x9, lsr #27
+  319358:	9b0a7d29 	mul	x9, x9, x10
+  31935c:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  319360:	ca090149 	eor	x9, x10, x9
+  319364:	a948abee 	ldp	x14, x10, [sp, #136]
+  319368:	9bc97d4a 	umulh	x10, x10, x9
+  31936c:	386a69ca 	ldrb	w10, [x14, x10]
+  319370:	ca0a016a 	eor	x10, x11, x10
+  319374:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  319378:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31937c:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319380:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  319384:	9b0b7d4a 	mul	x10, x10, x11
+  319388:	ca090149 	eor	x9, x10, x9
+  31938c:	a947abeb 	ldp	x11, x10, [sp, #120]
+  319390:	9b0b7d29 	mul	x9, x9, x11
+  319394:	9bca7d20 	umulh	x0, x9, x10
+  319398:	f94053e9 	ldr	x9, [sp, #160]
+  31939c:	eb00013f 	cmp	x9, x0
+  3193a0:	54022b49 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  3193a4:	f9403be9 	ldr	x9, [sp, #112]
+  3193a8:	8b001129 	add	x9, x9, x0, lsl #4
+  3193ac:	f940012a 	ldr	x10, [x9]
+  3193b0:	eb08015f 	cmp	x10, x8
+  3193b4:	540000e1 	b.ne	3193d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b0>  // b.any
+  3193b8:	f9400535 	ldr	x21, [x9, #8]
+  3193bc:	f9402ef6 	ldr	x22, [x23, #88]
+  3193c0:	f94026e8 	ldr	x8, [x23, #72]
+  3193c4:	eb0802df 	cmp	x22, x8
+  3193c8:	540000e1 	b.ne	3193e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4c4>  // b.any
+  3193cc:	17ffffc3 	b	3192d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x3b8>
+  3193d0:	92800015 	mov	x21, #0xffffffffffffffff    	// #-1
+  3193d4:	f9402ef6 	ldr	x22, [x23, #88]
+  3193d8:	f94026e8 	ldr	x8, [x23, #72]
+  3193dc:	eb0802df 	cmp	x22, x8
+  3193e0:	54fff7c0 	b.eq	3192d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x3b8>  // b.none
+  3193e4:	f9402ae8 	ldr	x8, [x23, #80]
+  3193e8:	52800309 	mov	w9, #0x18                  	// #24
+  3193ec:	0e040ec0 	dup	v0.2s, w22
+  3193f0:	9b0922c8 	madd	x8, x22, x9, x8
+  3193f4:	d360fea9 	lsr	x9, x21, #32
+  3193f8:	b10006bf 	cmn	x21, #0x1
+  3193fc:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  319400:	29007109 	stp	w9, w28, [x8]
+  319404:	120076a9 	and	w9, w21, #0x3fffffff
+  319408:	2901251b 	stp	w27, w9, [x8, #8]
+  31940c:	910006c9 	add	x9, x22, #0x1
+  319410:	fd000900 	str	d0, [x8, #16]
+  319414:	f9002ee9 	str	x9, [x23, #88]
+  319418:	54000140 	b.eq	319440 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x520>  // b.none
+  31941c:	f94012fc 	ldr	x28, [x23, #32]
+  319420:	f9400ae8 	ldr	x8, [x23, #16]
+  319424:	eb08039f 	cmp	x28, x8
+  319428:	54000180 	b.eq	319458 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x538>  // b.none
+  31942c:	f9400ee8 	ldr	x8, [x23, #24]
+  319430:	b3407ed5 	bfxil	x21, x22, #0, #32
+  319434:	91000789 	add	x9, x28, #0x1
+  319438:	f83c7915 	str	x21, [x8, x28, lsl #3]
+  31943c:	f90012e9 	str	x9, [x23, #32]
+  319440:	aa1b03f5 	mov	x21, x27
+  319444:	aa1b03f6 	mov	x22, x27
+  319448:	f1000718 	subs	x24, x24, #0x1
+  31944c:	aa1b03fc 	mov	x28, x27
+  319450:	54fff181 	b.ne	319280 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x360>  // b.any
+  319454:	17ffff38 	b	319134 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x214>
+  319458:	910042e0 	add	x0, x23, #0x10
+  31945c:	97ff2aae 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  319460:	b85683ac 	ldur	w12, [x29, #-152]
+  319464:	f85983b0 	ldur	x16, [x29, #-104]
+  319468:	1280000d 	mov	w13, #0xffffffff            	// #-1
+  31946c:	17fffff0 	b	31942c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x50c>
+  319470:	f9402bed 	ldr	x13, [sp, #80]
+  319474:	360010ac 	tbz	w12, #0, 319688 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x768>
+  319478:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31947c:	b4001338 	cbz	x24, 3196e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x7c0>
+  319480:	aa1603fc 	mov	x28, x22
+  319484:	14000003 	b	319490 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x570>
+  319488:	f1000718 	subs	x24, x24, #0x1
+  31948c:	54ffe520 	b.eq	319130 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x210>  // b.none
+  319490:	38401688 	ldrb	w8, [x20], #1
+  319494:	b86879bb 	ldr	w27, [x13, x8, lsl #2]
+  319498:	3100077f 	cmn	w27, #0x1
+  31949c:	54ffff60 	b.eq	319488 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x568>  // b.none
+  3194a0:	eb0e039f 	cmp	x28, x14
+  3194a4:	54000d80 	b.eq	319654 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x734>  // b.none
+  3194a8:	aa1b0388 	orr	x8, x28, x27
+  3194ac:	f108011f 	cmp	x8, #0x200
+  3194b0:	540002a2 	b.cs	319504 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x5e4>  // b.hs, b.nlast
+  3194b4:	d376d788 	lsl	x8, x28, #10
+  3194b8:	f85783a9 	ldur	x9, [x29, #-136]
+  3194bc:	aa1b0508 	orr	x8, x8, x27, lsl #1
+  3194c0:	78686928 	ldrh	w8, [x9, x8]
+  3194c4:	529fffe9 	mov	w9, #0xffff                	// #65535
+  3194c8:	eb09011f 	cmp	x8, x9
+  3194cc:	540008c0 	b.eq	3195e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6c4>  // b.none
+  3194d0:	f85603a9 	ldur	x9, [x29, #-160]
+  3194d4:	f8687935 	ldr	x21, [x9, x8, lsl #3]
+  3194d8:	f9402ef6 	ldr	x22, [x23, #88]
+  3194dc:	f94026e8 	ldr	x8, [x23, #72]
+  3194e0:	eb0802df 	cmp	x22, x8
+  3194e4:	540008a1 	b.ne	3195f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6d8>  // b.any
+  3194e8:	910122e0 	add	x0, x23, #0x48
+  3194ec:	97ff2b20 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  3194f0:	f9402bed 	ldr	x13, [sp, #80]
+  3194f4:	b85683ac 	ldur	w12, [x29, #-152]
+  3194f8:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  3194fc:	f85983b0 	ldur	x16, [x29, #-104]
+  319500:	1400003e 	b	3195f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6d8>
+  319504:	aa1c8368 	orr	x8, x27, x28, lsl #32
+  319508:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  31950c:	9ac85fe9 	crc32cx	w9, wzr, x8
+  319510:	8a493160 	and	x0, x11, x9, lsr #12
+  319514:	b4021dea 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319518:	d346fd2a 	lsr	x10, x9, #6
+  31951c:	5280002b 	mov	w11, #0x1                   	// #1
+  319520:	9ac92169 	lsl	x9, x11, x9
+  319524:	9aca216a 	lsl	x10, x11, x10
+  319528:	f85703ab 	ldur	x11, [x29, #-144]
+  31952c:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  319530:	aa090149 	orr	x9, x10, x9
+  319534:	ea2b013f 	bics	xzr, x9, x11
+  319538:	54000561 	b.ne	3195e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6c4>  // b.any
+  31953c:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  319540:	ca487909 	eor	x9, x8, x8, lsr #30
+  319544:	f9404feb 	ldr	x11, [sp, #152]
+  319548:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31954c:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  319550:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  319554:	9b0a7d29 	mul	x9, x9, x10
+  319558:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31955c:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  319560:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  319564:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  319568:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31956c:	9b0a7d29 	mul	x9, x9, x10
+  319570:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  319574:	ca090149 	eor	x9, x10, x9
+  319578:	a948abef 	ldp	x15, x10, [sp, #136]
+  31957c:	9bc97d4a 	umulh	x10, x10, x9
+  319580:	386a69ea 	ldrb	w10, [x15, x10]
+  319584:	ca0a016a 	eor	x10, x11, x10
+  319588:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31958c:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  319590:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319594:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  319598:	9b0b7d4a 	mul	x10, x10, x11
+  31959c:	ca090149 	eor	x9, x10, x9
+  3195a0:	a947abeb 	ldp	x11, x10, [sp, #120]
+  3195a4:	9b0b7d29 	mul	x9, x9, x11
+  3195a8:	9bca7d20 	umulh	x0, x9, x10
+  3195ac:	f94053e9 	ldr	x9, [sp, #160]
+  3195b0:	eb00013f 	cmp	x9, x0
+  3195b4:	54021aa9 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  3195b8:	f9403be9 	ldr	x9, [sp, #112]
+  3195bc:	8b001129 	add	x9, x9, x0, lsl #4
+  3195c0:	f940012a 	ldr	x10, [x9]
+  3195c4:	eb08015f 	cmp	x10, x8
+  3195c8:	540000e1 	b.ne	3195e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6c4>  // b.any
+  3195cc:	f9400535 	ldr	x21, [x9, #8]
+  3195d0:	f9402ef6 	ldr	x22, [x23, #88]
+  3195d4:	f94026e8 	ldr	x8, [x23, #72]
+  3195d8:	eb0802df 	cmp	x22, x8
+  3195dc:	540000e1 	b.ne	3195f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x6d8>  // b.any
+  3195e0:	17ffffc2 	b	3194e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x5c8>
+  3195e4:	92800015 	mov	x21, #0xffffffffffffffff    	// #-1
+  3195e8:	f9402ef6 	ldr	x22, [x23, #88]
+  3195ec:	f94026e8 	ldr	x8, [x23, #72]
+  3195f0:	eb0802df 	cmp	x22, x8
+  3195f4:	54fff7a0 	b.eq	3194e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x5c8>  // b.none
+  3195f8:	f9402ae8 	ldr	x8, [x23, #80]
+  3195fc:	52800309 	mov	w9, #0x18                  	// #24
+  319600:	0e040ec0 	dup	v0.2s, w22
+  319604:	9b0922c8 	madd	x8, x22, x9, x8
+  319608:	d360fea9 	lsr	x9, x21, #32
+  31960c:	b10006bf 	cmn	x21, #0x1
+  319610:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  319614:	29007109 	stp	w9, w28, [x8]
+  319618:	120076a9 	and	w9, w21, #0x3fffffff
+  31961c:	2901251b 	stp	w27, w9, [x8, #8]
+  319620:	910006c9 	add	x9, x22, #0x1
+  319624:	fd000900 	str	d0, [x8, #16]
+  319628:	f9002ee9 	str	x9, [x23, #88]
+  31962c:	54000140 	b.eq	319654 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x734>  // b.none
+  319630:	f94012fc 	ldr	x28, [x23, #32]
+  319634:	f9400ae8 	ldr	x8, [x23, #16]
+  319638:	eb08039f 	cmp	x28, x8
+  31963c:	54000180 	b.eq	31966c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x74c>  // b.none
+  319640:	f9400ee8 	ldr	x8, [x23, #24]
+  319644:	b3407ed5 	bfxil	x21, x22, #0, #32
+  319648:	91000789 	add	x9, x28, #0x1
+  31964c:	f83c7915 	str	x21, [x8, x28, lsl #3]
+  319650:	f90012e9 	str	x9, [x23, #32]
+  319654:	aa1b03f5 	mov	x21, x27
+  319658:	aa1b03f6 	mov	x22, x27
+  31965c:	f1000718 	subs	x24, x24, #0x1
+  319660:	aa1b03fc 	mov	x28, x27
+  319664:	54fff161 	b.ne	319490 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x570>  // b.any
+  319668:	17fffeb2 	b	319130 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x210>
+  31966c:	910042e0 	add	x0, x23, #0x10
+  319670:	97ff2a29 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  319674:	f9402bed 	ldr	x13, [sp, #80]
+  319678:	b85683ac 	ldur	w12, [x29, #-152]
+  31967c:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  319680:	f85983b0 	ldur	x16, [x29, #-104]
+  319684:	17ffffef 	b	319640 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x720>
+  319688:	b94033e8 	ldr	w8, [sp, #48]
+  31968c:	12800009 	mov	w9, #0xffffffff            	// #-1
+  319690:	34ffd548 	cbz	w8, 319138 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x218>
+  319694:	f94017fb 	ldr	x27, [sp, #40]
+  319698:	b94023e8 	ldr	w8, [sp, #32]
+  31969c:	b9405bea 	ldr	w10, [sp, #88]
+  3196a0:	eb09037f 	cmp	x27, x9
+  3196a4:	0a0a0108 	and	w8, w8, w10
+  3196a8:	1a9f1508 	csinc	w8, w8, wzr, ne	// ne = any
+  3196ac:	360004a8 	tbz	w8, #0, 319740 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x820>
+  3196b0:	52800028 	mov	w8, #0x1                   	// #1
+  3196b4:	aa1603fb 	mov	x27, x22
+  3196b8:	b9005be8 	str	w8, [sp, #88]
+  3196bc:	17fffea0 	b	31913c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21c>
+  3196c0:	12800008 	mov	w8, #0xffffffff            	// #-1
+  3196c4:	f85983b0 	ldur	x16, [x29, #-104]
+  3196c8:	eb0802df 	cmp	x22, x8
+  3196cc:	540000e1 	b.ne	3196e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x7c8>  // b.any
+  3196d0:	b85683ac 	ldur	w12, [x29, #-152]
+  3196d4:	b9005bff 	str	wzr, [sp, #88]
+  3196d8:	aa1b03f5 	mov	x21, x27
+  3196dc:	17fffe98 	b	31913c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21c>
+  3196e0:	b9005bff 	str	wzr, [sp, #88]
+  3196e4:	17fffe95 	b	319138 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x218>
+  3196e8:	aa1b02c8 	orr	x8, x22, x27
+  3196ec:	f108011f 	cmp	x8, #0x200
+  3196f0:	54000462 	b.cs	31977c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x85c>  // b.hs, b.nlast
+  3196f4:	d376d6c8 	lsl	x8, x22, #10
+  3196f8:	f85783a9 	ldur	x9, [x29, #-136]
+  3196fc:	aa1b0508 	orr	x8, x8, x27, lsl #1
+  319700:	78686928 	ldrh	w8, [x9, x8]
+  319704:	529fffe9 	mov	w9, #0xffff                	// #65535
+  319708:	eb09011f 	cmp	x8, x9
+  31970c:	54001a00 	b.eq	319a4c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb2c>  // b.none
+  319710:	f85603a9 	ldur	x9, [x29, #-160]
+  319714:	f8687934 	ldr	x20, [x9, x8, lsl #3]
+  319718:	b85683ac 	ldur	w12, [x29, #-152]
+  31971c:	f9402ef8 	ldr	x24, [x23, #88]
+  319720:	f94026e8 	ldr	x8, [x23, #72]
+  319724:	eb08031f 	cmp	x24, x8
+  319728:	54000a61 	b.ne	319874 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x954>  // b.any
+  31972c:	910122e0 	add	x0, x23, #0x48
+  319730:	97ff2a8f 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  319734:	b85683ac 	ldur	w12, [x29, #-152]
+  319738:	f85983b0 	ldur	x16, [x29, #-104]
+  31973c:	1400004e 	b	319874 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x954>
+  319740:	eb0902df 	cmp	x22, x9
+  319744:	540017c0 	b.eq	319a3c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb1c>  // b.none
+  319748:	aa1b02c8 	orr	x8, x22, x27
+  31974c:	f108011f 	cmp	x8, #0x200
+  319750:	54000cc2 	b.cs	3198e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x9c8>  // b.hs, b.nlast
+  319754:	d376d6c8 	lsl	x8, x22, #10
+  319758:	f85783a9 	ldur	x9, [x29, #-136]
+  31975c:	aa1b0508 	orr	x8, x8, x27, lsl #1
+  319760:	78686928 	ldrh	w8, [x9, x8]
+  319764:	529fffe9 	mov	w9, #0xffff                	// #65535
+  319768:	eb09011f 	cmp	x8, x9
+  31976c:	54001260 	b.eq	3199b8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa98>  // b.none
+  319770:	f85603a9 	ldur	x9, [x29, #-160]
+  319774:	f8687934 	ldr	x20, [x9, x8, lsl #3]
+  319778:	14000091 	b	3199bc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa9c>
+  31977c:	aa168368 	orr	x8, x27, x22, lsl #32
+  319780:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  319784:	9ac85fe9 	crc32cx	w9, wzr, x8
+  319788:	8a493160 	and	x0, x11, x9, lsr #12
+  31978c:	b4020a2a 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319790:	d346fd2a 	lsr	x10, x9, #6
+  319794:	5280002b 	mov	w11, #0x1                   	// #1
+  319798:	b85683ac 	ldur	w12, [x29, #-152]
+  31979c:	9ac92169 	lsl	x9, x11, x9
+  3197a0:	9aca216a 	lsl	x10, x11, x10
+  3197a4:	f85703ab 	ldur	x11, [x29, #-144]
+  3197a8:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  3197ac:	aa090149 	orr	x9, x10, x9
+  3197b0:	ea2b013f 	bics	xzr, x9, x11
+  3197b4:	54000561 	b.ne	319860 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x940>  // b.any
+  3197b8:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  3197bc:	ca487909 	eor	x9, x8, x8, lsr #30
+  3197c0:	f9404feb 	ldr	x11, [sp, #152]
+  3197c4:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  3197c8:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  3197cc:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  3197d0:	9b0a7d29 	mul	x9, x9, x10
+  3197d4:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  3197d8:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  3197dc:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  3197e0:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  3197e4:	ca496d29 	eor	x9, x9, x9, lsr #27
+  3197e8:	9b0a7d29 	mul	x9, x9, x10
+  3197ec:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  3197f0:	ca090149 	eor	x9, x10, x9
+  3197f4:	a948abed 	ldp	x13, x10, [sp, #136]
+  3197f8:	9bc97d4a 	umulh	x10, x10, x9
+  3197fc:	386a69aa 	ldrb	w10, [x13, x10]
+  319800:	ca0a016a 	eor	x10, x11, x10
+  319804:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  319808:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31980c:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319810:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  319814:	9b0b7d4a 	mul	x10, x10, x11
+  319818:	ca090149 	eor	x9, x10, x9
+  31981c:	a947abeb 	ldp	x11, x10, [sp, #120]
+  319820:	9b0b7d29 	mul	x9, x9, x11
+  319824:	9bca7d20 	umulh	x0, x9, x10
+  319828:	f94053e9 	ldr	x9, [sp, #160]
+  31982c:	eb00013f 	cmp	x9, x0
+  319830:	540206c9 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  319834:	f9403be9 	ldr	x9, [sp, #112]
+  319838:	8b001129 	add	x9, x9, x0, lsl #4
+  31983c:	f940012a 	ldr	x10, [x9]
+  319840:	eb08015f 	cmp	x10, x8
+  319844:	540000e1 	b.ne	319860 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x940>  // b.any
+  319848:	f9400534 	ldr	x20, [x9, #8]
+  31984c:	f9402ef8 	ldr	x24, [x23, #88]
+  319850:	f94026e8 	ldr	x8, [x23, #72]
+  319854:	eb08031f 	cmp	x24, x8
+  319858:	540000e1 	b.ne	319874 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x954>  // b.any
+  31985c:	17ffffb4 	b	31972c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x80c>
+  319860:	92800014 	mov	x20, #0xffffffffffffffff    	// #-1
+  319864:	f9402ef8 	ldr	x24, [x23, #88]
+  319868:	f94026e8 	ldr	x8, [x23, #72]
+  31986c:	eb08031f 	cmp	x24, x8
+  319870:	54fff5e0 	b.eq	31972c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x80c>  // b.none
+  319874:	f9402ae8 	ldr	x8, [x23, #80]
+  319878:	52800309 	mov	w9, #0x18                  	// #24
+  31987c:	0e040f00 	dup	v0.2s, w24
+  319880:	9b092308 	madd	x8, x24, x9, x8
+  319884:	d360fe89 	lsr	x9, x20, #32
+  319888:	b100069f 	cmn	x20, #0x1
+  31988c:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  319890:	29005909 	stp	w9, w22, [x8]
+  319894:	12007689 	and	w9, w20, #0x3fffffff
+  319898:	2901251b 	stp	w27, w9, [x8, #8]
+  31989c:	91000709 	add	x9, x24, #0x1
+  3198a0:	fd000900 	str	d0, [x8, #16]
+  3198a4:	f9002ee9 	str	x9, [x23, #88]
+  3198a8:	540001c0 	b.eq	3198e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x9c0>  // b.none
+  3198ac:	f94012f5 	ldr	x21, [x23, #32]
+  3198b0:	f9400ae8 	ldr	x8, [x23, #16]
+  3198b4:	b3407f14 	bfxil	x20, x24, #0, #32
+  3198b8:	2a1f03f6 	mov	w22, wzr
+  3198bc:	eb0802bf 	cmp	x21, x8
+  3198c0:	2a1f03e8 	mov	w8, wzr
+  3198c4:	54000b00 	b.eq	319a24 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb04>  // b.none
+  3198c8:	b9005be8 	str	w8, [sp, #88]
+  3198cc:	f9400ee8 	ldr	x8, [x23, #24]
+  3198d0:	910006a9 	add	x9, x21, #0x1
+  3198d4:	f8357914 	str	x20, [x8, x21, lsl #3]
+  3198d8:	f90012e9 	str	x9, [x23, #32]
+  3198dc:	1400005a 	b	319a44 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb24>
+  3198e0:	b9005bff 	str	wzr, [sp, #88]
+  3198e4:	14000058 	b	319a44 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb24>
+  3198e8:	aa168368 	orr	x8, x27, x22, lsl #32
+  3198ec:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  3198f0:	9ac85fe9 	crc32cx	w9, wzr, x8
+  3198f4:	8a493160 	and	x0, x11, x9, lsr #12
+  3198f8:	b401feca 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  3198fc:	d346fd2a 	lsr	x10, x9, #6
+  319900:	5280002b 	mov	w11, #0x1                   	// #1
+  319904:	9ac92169 	lsl	x9, x11, x9
+  319908:	9aca216a 	lsl	x10, x11, x10
+  31990c:	f85703ab 	ldur	x11, [x29, #-144]
+  319910:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  319914:	aa090149 	orr	x9, x10, x9
+  319918:	ea2b013f 	bics	xzr, x9, x11
+  31991c:	540004e1 	b.ne	3199b8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa98>  // b.any
+  319920:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  319924:	ca487909 	eor	x9, x8, x8, lsr #30
+  319928:	f9404feb 	ldr	x11, [sp, #152]
+  31992c:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  319930:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  319934:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  319938:	9b0a7d29 	mul	x9, x9, x10
+  31993c:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  319940:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  319944:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  319948:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31994c:	ca496d29 	eor	x9, x9, x9, lsr #27
+  319950:	9b0a7d29 	mul	x9, x9, x10
+  319954:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  319958:	ca090149 	eor	x9, x10, x9
+  31995c:	a948abed 	ldp	x13, x10, [sp, #136]
+  319960:	9bc97d4a 	umulh	x10, x10, x9
+  319964:	386a69aa 	ldrb	w10, [x13, x10]
+  319968:	ca0a016a 	eor	x10, x11, x10
+  31996c:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  319970:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  319974:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319978:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31997c:	9b0b7d4a 	mul	x10, x10, x11
+  319980:	ca090149 	eor	x9, x10, x9
+  319984:	a947abeb 	ldp	x11, x10, [sp, #120]
+  319988:	9b0b7d29 	mul	x9, x9, x11
+  31998c:	9bca7d20 	umulh	x0, x9, x10
+  319990:	f94053e9 	ldr	x9, [sp, #160]
+  319994:	eb00013f 	cmp	x9, x0
+  319998:	5401fb89 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  31999c:	f9403be9 	ldr	x9, [sp, #112]
+  3199a0:	8b001129 	add	x9, x9, x0, lsl #4
+  3199a4:	f940012a 	ldr	x10, [x9]
+  3199a8:	eb08015f 	cmp	x10, x8
+  3199ac:	54000061 	b.ne	3199b8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa98>  // b.any
+  3199b0:	f9400534 	ldr	x20, [x9, #8]
+  3199b4:	14000002 	b	3199bc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xa9c>
+  3199b8:	92800014 	mov	x20, #0xffffffffffffffff    	// #-1
+  3199bc:	f9402ef8 	ldr	x24, [x23, #88]
+  3199c0:	f94026e8 	ldr	x8, [x23, #72]
+  3199c4:	eb08031f 	cmp	x24, x8
+  3199c8:	54000500 	b.eq	319a68 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb48>  // b.none
+  3199cc:	f9402ae8 	ldr	x8, [x23, #80]
+  3199d0:	52800309 	mov	w9, #0x18                  	// #24
+  3199d4:	0e040f00 	dup	v0.2s, w24
+  3199d8:	9b092308 	madd	x8, x24, x9, x8
+  3199dc:	d360fe89 	lsr	x9, x20, #32
+  3199e0:	f94017fb 	ldr	x27, [sp, #40]
+  3199e4:	b100069f 	cmn	x20, #0x1
+  3199e8:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  3199ec:	29005909 	stp	w9, w22, [x8]
+  3199f0:	12007689 	and	w9, w20, #0x3fffffff
+  3199f4:	2901251b 	stp	w27, w9, [x8, #8]
+  3199f8:	91000709 	add	x9, x24, #0x1
+  3199fc:	fd000900 	str	d0, [x8, #16]
+  319a00:	f9002ee9 	str	x9, [x23, #88]
+  319a04:	540001c0 	b.eq	319a3c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb1c>  // b.none
+  319a08:	f94012f5 	ldr	x21, [x23, #32]
+  319a0c:	f9400ae8 	ldr	x8, [x23, #16]
+  319a10:	b3407f14 	bfxil	x20, x24, #0, #32
+  319a14:	52800036 	mov	w22, #0x1                   	// #1
+  319a18:	eb0802bf 	cmp	x21, x8
+  319a1c:	52800028 	mov	w8, #0x1                   	// #1
+  319a20:	54fff541 	b.ne	3198c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x9a8>  // b.any
+  319a24:	910042e0 	add	x0, x23, #0x10
+  319a28:	97ff293b 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  319a2c:	b85683ac 	ldur	w12, [x29, #-152]
+  319a30:	f85983b0 	ldur	x16, [x29, #-104]
+  319a34:	2a1603e8 	mov	w8, w22
+  319a38:	17ffffa4 	b	3198c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x9a8>
+  319a3c:	52800028 	mov	w8, #0x1                   	// #1
+  319a40:	b9005be8 	str	w8, [sp, #88]
+  319a44:	aa1b03f5 	mov	x21, x27
+  319a48:	17fffdbd 	b	31913c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21c>
+  319a4c:	92800014 	mov	x20, #0xffffffffffffffff    	// #-1
+  319a50:	b85683ac 	ldur	w12, [x29, #-152]
+  319a54:	f9402ef8 	ldr	x24, [x23, #88]
+  319a58:	f94026e8 	ldr	x8, [x23, #72]
+  319a5c:	eb08031f 	cmp	x24, x8
+  319a60:	54fff0a1 	b.ne	319874 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x954>  // b.any
+  319a64:	17ffff32 	b	31972c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x80c>
+  319a68:	910122e0 	add	x0, x23, #0x48
+  319a6c:	97ff29c0 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  319a70:	b85683ac 	ldur	w12, [x29, #-152]
+  319a74:	f85983b0 	ldur	x16, [x29, #-104]
+  319a78:	17ffffd5 	b	3199cc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xaac>
+  319a7c:	f9400268 	ldr	x8, [x19]
+  319a80:	f9000a7f 	str	xzr, [x19, #16]
+  319a84:	eb08039f 	cmp	x28, x8
+  319a88:	54011dc8 	b.hi	31be40 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2f20>  // b.pmore
+  319a8c:	f9466a88 	ldr	x8, [x20, #3280]
+  319a90:	f90037e8 	str	x8, [sp, #104]
+  319a94:	b4011ea8 	cbz	x8, 31be68 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2f48>
+  319a98:	f9467688 	ldr	x8, [x20, #3304]
+  319a9c:	f946728b 	ldr	x11, [x20, #3296]
+  319aa0:	6f00e400 	movi	v0.2d, #0x0
+  319aa4:	f9466e8a 	ldr	x10, [x20, #3288]
+  319aa8:	b948c289 	ldr	w9, [x20, #2240]
+  319aac:	aa1f03f9 	mov	x25, xzr
+  319ab0:	f90057e8 	str	x8, [sp, #168]
+  319ab4:	f9467a88 	ldr	x8, [x20, #3312]
+  319ab8:	910e8298 	add	x24, x20, #0x3a0
+  319abc:	9280001a 	mov	x26, #0xffffffffffffffff    	// #-1
+  319ac0:	12800016 	mov	w22, #0xffffffff            	// #-1
+  319ac4:	12800015 	mov	w21, #0xffffffff            	// #-1
+  319ac8:	a903afe8 	stp	x8, x11, [sp, #56]
+  319acc:	91231288 	add	x8, x20, #0x8c4
+  319ad0:	a905abe8 	stp	x8, x10, [sp, #88]
+  319ad4:	f9467e8a 	ldr	x10, [x20, #3320]
+  319ad8:	b90053ff 	str	wzr, [sp, #80]
+  319adc:	f90027ea 	str	x10, [sp, #72]
+  319ae0:	a94eaa88 	ldp	x8, x10, [x20, #232]
+  319ae4:	ad3d03a0 	stp	q0, q0, [x29, #-96]
+  319ae8:	ad3e03a0 	stp	q0, q0, [x29, #-64]
+  319aec:	f9003bea 	str	x10, [sp, #112]
+  319af0:	d100050a 	sub	x10, x8, #0x1
+  319af4:	f81883a8 	stur	x8, [x29, #-120]
+  319af8:	f9408a88 	ldr	x8, [x20, #272]
+  319afc:	b81683a9 	stur	w9, [x29, #-152]
+  319b00:	a937aba8 	stp	x8, x10, [x29, #-136]
+  319b04:	f9409288 	ldr	x8, [x20, #288]
+  319b08:	a94daa8b 	ldp	x11, x10, [x20, #216]
+  319b0c:	f81603a8 	stur	x8, [x29, #-160]
+  319b10:	b94cc688 	ldr	w8, [x20, #3268]
+  319b14:	b90033e8 	str	w8, [sp, #48]
+  319b18:	39733288 	ldrb	w8, [x20, #3276]
+  319b1c:	f81703aa 	stur	x10, [x29, #-144]
+  319b20:	f940228a 	ldr	x10, [x20, #64]
+  319b24:	b9002be8 	str	w8, [sp, #40]
+  319b28:	b94cca88 	ldr	w8, [x20, #3272]
+  319b2c:	f90013e8 	str	x8, [sp, #32]
+  319b30:	f9405e88 	ldr	x8, [x20, #184]
+  319b34:	a9092fe8 	stp	x8, x11, [sp, #144]
+  319b38:	a94ca28b 	ldp	x11, x8, [x20, #200]
+  319b3c:	f9003fe8 	str	x8, [sp, #120]
+  319b40:	f9407e88 	ldr	x8, [x20, #248]
+  319b44:	a9082beb 	stp	x11, x10, [sp, #128]
+  319b48:	f90053e8 	str	x8, [sp, #160]
+  319b4c:	14000005 	b	319b60 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc40>
+  319b50:	b90053ff 	str	wzr, [sp, #80]
+  319b54:	b85683a9 	ldur	w9, [x29, #-152]
+  319b58:	eb1c033f 	cmp	x25, x28
+  319b5c:	5401af82 	b.cs	31d14c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x422c>  // b.hs, b.nlast
+  319b60:	7100093f 	cmp	w9, #0x2
+  319b64:	aa1903fb 	mov	x27, x25
+  319b68:	54000061 	b.ne	319b74 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc54>  // b.any
+  319b6c:	52800034 	mov	w20, #0x1                   	// #1
+  319b70:	14000005 	b	319b84 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc64>
+  319b74:	387b6a08 	ldrb	w8, [x16, x27]
+  319b78:	b0ffed69 	adrp	x9, c6000 <_RNvNtNtNtCsb3lmcZFyi6T_14regex_automata4util4pool5inner17THREAD_ID_DROPPED+0x3e0>
+  319b7c:	910c2d29 	add	x9, x9, #0x30b
+  319b80:	38686934 	ldrb	w20, [x9, x8]
+  319b84:	ab1b0299 	adds	x25, x20, x27
+  319b88:	54010bc2 	b.cs	31bd00 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2de0>  // b.hs, b.nlast
+  319b8c:	eb1c033f 	cmp	x25, x28
+  319b90:	54010b88 	b.hi	31bd00 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2de0>  // b.pmore
+  319b94:	b40001db 	cbz	x27, 319bcc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xcac>
+  319b98:	f94033e2 	ldr	x2, [sp, #96]
+  319b9c:	f101045f 	cmp	x2, #0x41
+  319ba0:	54010ce2 	b.cs	31bd3c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e1c>  // b.hs, b.nlast
+  319ba4:	f94037e1 	ldr	x1, [sp, #104]
+  319ba8:	d10183a0 	sub	x0, x29, #0x60
+  319bac:	aa0203f7 	mov	x23, x2
+  319bb0:	94022de0 	bl	3a5330 <memcpy@plt>
+  319bb4:	f85983b0 	ldur	x16, [x29, #-104]
+  319bb8:	aa1703e0 	mov	x0, x23
+  319bbc:	8b1402f7 	add	x23, x23, x20
+  319bc0:	f10106ff 	cmp	x23, #0x41
+  319bc4:	540000c3 	b.cc	319bdc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xcbc>  // b.lo, b.ul, b.last
+  319bc8:	14000871 	b	31bd8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e6c>
+  319bcc:	aa1f03e0 	mov	x0, xzr
+  319bd0:	8b1403f7 	add	x23, xzr, x20
+  319bd4:	f10106ff 	cmp	x23, #0x41
+  319bd8:	54010da2 	b.cs	31bd8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e6c>  // b.hs, b.nlast
+  319bdc:	8b1b021b 	add	x27, x16, x27
+  319be0:	d10183a8 	sub	x8, x29, #0x60
+  319be4:	aa1403e2 	mov	x2, x20
+  319be8:	8b000100 	add	x0, x8, x0
+  319bec:	aa1b03e1 	mov	x1, x27
+  319bf0:	94022dd0 	bl	3a5330 <memcpy@plt>
+  319bf4:	eb1c033f 	cmp	x25, x28
+  319bf8:	540001a1 	b.ne	319c2c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd0c>  // b.any
+  319bfc:	f94057e8 	ldr	x8, [sp, #168]
+  319c00:	8b17011c 	add	x28, x8, x23
+  319c04:	eb17039f 	cmp	x28, x23
+  319c08:	54010d83 	b.cc	31bdb8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e98>  // b.lo, b.ul, b.last
+  319c0c:	f101079f 	cmp	x28, #0x41
+  319c10:	54010d42 	b.cs	31bdb8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e98>  // b.hs, b.nlast
+  319c14:	d10183a8 	sub	x8, x29, #0x60
+  319c18:	f94023e1 	ldr	x1, [sp, #64]
+  319c1c:	f94057e2 	ldr	x2, [sp, #168]
+  319c20:	8b170100 	add	x0, x8, x23
+  319c24:	94022dc3 	bl	3a5330 <memcpy@plt>
+  319c28:	14000002 	b	319c30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd10>
+  319c2c:	aa1703fc 	mov	x28, x23
+  319c30:	f85903a8 	ldur	x8, [x29, #-112]
+  319c34:	d10183a1 	sub	x1, x29, #0x60
+  319c38:	aa1c03e2 	mov	x2, x28
+  319c3c:	911ea100 	add	x0, x8, #0x7a8
+  319c40:	97ff8a6c 	bl	2fc5f0 <_RNvMs1_NtNtCsw4G6Y4zsI4_9tk_encode5vocab18bucket_vocab_storeNtB5_16BucketVocabStore9get_bytes>
+  319c44:	7100041f 	cmp	w0, #0x1
+  319c48:	54000121 	b.ne	319c6c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd4c>  // b.any
+  319c4c:	f94027e9 	ldr	x9, [sp, #72]
+  319c50:	2a0103e8 	mov	w8, w1
+  319c54:	eb08013f 	cmp	x9, x8
+  319c58:	540000a9 	b.ls	319c6c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd4c>  // b.plast
+  319c5c:	f9401fe9 	ldr	x9, [sp, #56]
+  319c60:	b8687937 	ldr	w23, [x9, x8, lsl #2]
+  319c64:	310006ff 	cmn	w23, #0x1
+  319c68:	54001981 	b.ne	319f98 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1078>  // b.any
+  319c6c:	b85683a9 	ldur	w9, [x29, #-152]
+  319c70:	f85f83bc 	ldur	x28, [x29, #-8]
+  319c74:	f85983b0 	ldur	x16, [x29, #-104]
+  319c78:	7100093f 	cmp	w9, #0x2
+  319c7c:	54000b81 	b.ne	319dec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xecc>  // b.any
+  319c80:	b5000214 	cbnz	x20, 319cc0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xda0>
+  319c84:	17ffffb5 	b	319b58 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc38>
+  319c88:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+  319c8c:	eb08035f 	cmp	x26, x8
+  319c90:	9a88335a 	csel	x26, x26, x8, cc	// cc = lo, ul, last
+  319c94:	f9400a75 	ldr	x21, [x19, #16]
+  319c98:	f9400268 	ldr	x8, [x19]
+  319c9c:	eb0802bf 	cmp	x21, x8
+  319ca0:	540009e0 	b.eq	319ddc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xebc>  // b.none
+  319ca4:	f9400668 	ldr	x8, [x19, #8]
+  319ca8:	910006a9 	add	x9, x21, #0x1
+  319cac:	b8357917 	str	w23, [x8, x21, lsl #2]
+  319cb0:	aa1703f5 	mov	x21, x23
+  319cb4:	f9000a69 	str	x9, [x19, #16]
+  319cb8:	f1000694 	subs	x20, x20, #0x1
+  319cbc:	54fff4c0 	b.eq	319b54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc34>  // b.none
+  319cc0:	38401768 	ldrb	w8, [x27], #1
+  319cc4:	b8687b17 	ldr	w23, [x24, x8, lsl #2]
+  319cc8:	310006ff 	cmn	w23, #0x1
+  319ccc:	54ffff60 	b.eq	319cb8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd98>  // b.none
+  319cd0:	eb1602bf 	cmp	x21, x22
+  319cd4:	54fffe00 	b.eq	319c94 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd74>  // b.none
+  319cd8:	aa1702a8 	orr	x8, x21, x23
+  319cdc:	f108011f 	cmp	x8, #0x200
+  319ce0:	54000162 	b.cs	319d0c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xdec>  // b.hs, b.nlast
+  319ce4:	d376d6a8 	lsl	x8, x21, #10
+  319ce8:	f85783a9 	ldur	x9, [x29, #-136]
+  319cec:	aa170508 	orr	x8, x8, x23, lsl #1
+  319cf0:	78686928 	ldrh	w8, [x9, x8]
+  319cf4:	529fffe9 	mov	w9, #0xffff                	// #65535
+  319cf8:	eb09011f 	cmp	x8, x9
+  319cfc:	54fffc60 	b.eq	319c88 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd68>  // b.none
+  319d00:	f85603a9 	ldur	x9, [x29, #-160]
+  319d04:	f8687928 	ldr	x8, [x9, x8, lsl #3]
+  319d08:	17ffffe1 	b	319c8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd6c>
+  319d0c:	aa1582e8 	orr	x8, x23, x21, lsl #32
+  319d10:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  319d14:	9ac85fe9 	crc32cx	w9, wzr, x8
+  319d18:	8a493160 	and	x0, x11, x9, lsr #12
+  319d1c:	b401ddaa 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319d20:	d346fd2a 	lsr	x10, x9, #6
+  319d24:	5280002b 	mov	w11, #0x1                   	// #1
+  319d28:	9ac92169 	lsl	x9, x11, x9
+  319d2c:	9aca216a 	lsl	x10, x11, x10
+  319d30:	f85703ab 	ldur	x11, [x29, #-144]
+  319d34:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  319d38:	aa090149 	orr	x9, x10, x9
+  319d3c:	ea2b013f 	bics	xzr, x9, x11
+  319d40:	54fffa41 	b.ne	319c88 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd68>  // b.any
+  319d44:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  319d48:	ca487909 	eor	x9, x8, x8, lsr #30
+  319d4c:	f9404feb 	ldr	x11, [sp, #152]
+  319d50:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  319d54:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  319d58:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  319d5c:	9b0a7d29 	mul	x9, x9, x10
+  319d60:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  319d64:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  319d68:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  319d6c:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  319d70:	ca496d29 	eor	x9, x9, x9, lsr #27
+  319d74:	9b0a7d29 	mul	x9, x9, x10
+  319d78:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  319d7c:	ca090149 	eor	x9, x10, x9
+  319d80:	a948abec 	ldp	x12, x10, [sp, #136]
+  319d84:	9bc97d4a 	umulh	x10, x10, x9
+  319d88:	386a698a 	ldrb	w10, [x12, x10]
+  319d8c:	ca0a016a 	eor	x10, x11, x10
+  319d90:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  319d94:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  319d98:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319d9c:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  319da0:	9b0b7d4a 	mul	x10, x10, x11
+  319da4:	ca090149 	eor	x9, x10, x9
+  319da8:	a947abeb 	ldp	x11, x10, [sp, #120]
+  319dac:	9b0b7d29 	mul	x9, x9, x11
+  319db0:	9bca7d20 	umulh	x0, x9, x10
+  319db4:	f94053e9 	ldr	x9, [sp, #160]
+  319db8:	eb00013f 	cmp	x9, x0
+  319dbc:	5401da69 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  319dc0:	f9403be9 	ldr	x9, [sp, #112]
+  319dc4:	8b001129 	add	x9, x9, x0, lsl #4
+  319dc8:	f940012a 	ldr	x10, [x9]
+  319dcc:	eb08015f 	cmp	x10, x8
+  319dd0:	54fff5c1 	b.ne	319c88 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd68>  // b.any
+  319dd4:	f9400528 	ldr	x8, [x9, #8]
+  319dd8:	17ffffad 	b	319c8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd6c>
+  319ddc:	aa1303e0 	mov	x0, x19
+  319de0:	97f9f496 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  319de4:	f85983b0 	ldur	x16, [x29, #-104]
+  319de8:	17ffffaf 	b	319ca4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xd84>
+  319dec:	f9402fec 	ldr	x12, [sp, #88]
+  319df0:	36000bc9 	tbz	w9, #0, 319f68 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1048>
+  319df4:	b5000234 	cbnz	x20, 319e38 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf18>
+  319df8:	b90053ff 	str	wzr, [sp, #80]
+  319dfc:	17ffff57 	b	319b58 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc38>
+  319e00:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+  319e04:	eb08035f 	cmp	x26, x8
+  319e08:	9a88335a 	csel	x26, x26, x8, cc	// cc = lo, ul, last
+  319e0c:	f9400a75 	ldr	x21, [x19, #16]
+  319e10:	f9400268 	ldr	x8, [x19]
+  319e14:	eb0802bf 	cmp	x21, x8
+  319e18:	540009e0 	b.eq	319f54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1034>  // b.none
+  319e1c:	f9400668 	ldr	x8, [x19, #8]
+  319e20:	910006a9 	add	x9, x21, #0x1
+  319e24:	b8357917 	str	w23, [x8, x21, lsl #2]
+  319e28:	aa1703f5 	mov	x21, x23
+  319e2c:	f9000a69 	str	x9, [x19, #16]
+  319e30:	f1000694 	subs	x20, x20, #0x1
+  319e34:	54ffe8e0 	b.eq	319b50 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc30>  // b.none
+  319e38:	38401768 	ldrb	w8, [x27], #1
+  319e3c:	b8687997 	ldr	w23, [x12, x8, lsl #2]
+  319e40:	310006ff 	cmn	w23, #0x1
+  319e44:	54ffff60 	b.eq	319e30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf10>  // b.none
+  319e48:	eb1602bf 	cmp	x21, x22
+  319e4c:	54fffe00 	b.eq	319e0c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xeec>  // b.none
+  319e50:	aa1702a8 	orr	x8, x21, x23
+  319e54:	f108011f 	cmp	x8, #0x200
+  319e58:	54000162 	b.cs	319e84 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf64>  // b.hs, b.nlast
+  319e5c:	d376d6a8 	lsl	x8, x21, #10
+  319e60:	f85783a9 	ldur	x9, [x29, #-136]
+  319e64:	aa170508 	orr	x8, x8, x23, lsl #1
+  319e68:	78686928 	ldrh	w8, [x9, x8]
+  319e6c:	529fffe9 	mov	w9, #0xffff                	// #65535
+  319e70:	eb09011f 	cmp	x8, x9
+  319e74:	54fffc60 	b.eq	319e00 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xee0>  // b.none
+  319e78:	f85603a9 	ldur	x9, [x29, #-160]
+  319e7c:	f8687928 	ldr	x8, [x9, x8, lsl #3]
+  319e80:	17ffffe1 	b	319e04 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xee4>
+  319e84:	aa1582e8 	orr	x8, x23, x21, lsl #32
+  319e88:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  319e8c:	9ac85fe9 	crc32cx	w9, wzr, x8
+  319e90:	8a493160 	and	x0, x11, x9, lsr #12
+  319e94:	b401d1ea 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319e98:	d346fd2a 	lsr	x10, x9, #6
+  319e9c:	5280002b 	mov	w11, #0x1                   	// #1
+  319ea0:	9ac92169 	lsl	x9, x11, x9
+  319ea4:	9aca216a 	lsl	x10, x11, x10
+  319ea8:	f85703ab 	ldur	x11, [x29, #-144]
+  319eac:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  319eb0:	aa090149 	orr	x9, x10, x9
+  319eb4:	ea2b013f 	bics	xzr, x9, x11
+  319eb8:	54fffa41 	b.ne	319e00 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xee0>  // b.any
+  319ebc:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  319ec0:	ca487909 	eor	x9, x8, x8, lsr #30
+  319ec4:	f9404feb 	ldr	x11, [sp, #152]
+  319ec8:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  319ecc:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  319ed0:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  319ed4:	9b0a7d29 	mul	x9, x9, x10
+  319ed8:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  319edc:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  319ee0:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  319ee4:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  319ee8:	ca496d29 	eor	x9, x9, x9, lsr #27
+  319eec:	9b0a7d29 	mul	x9, x9, x10
+  319ef0:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  319ef4:	ca090149 	eor	x9, x10, x9
+  319ef8:	a948abed 	ldp	x13, x10, [sp, #136]
+  319efc:	9bc97d4a 	umulh	x10, x10, x9
+  319f00:	386a69aa 	ldrb	w10, [x13, x10]
+  319f04:	ca0a016a 	eor	x10, x11, x10
+  319f08:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  319f0c:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  319f10:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  319f14:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  319f18:	9b0b7d4a 	mul	x10, x10, x11
+  319f1c:	ca090149 	eor	x9, x10, x9
+  319f20:	a947abeb 	ldp	x11, x10, [sp, #120]
+  319f24:	9b0b7d29 	mul	x9, x9, x11
+  319f28:	9bca7d20 	umulh	x0, x9, x10
+  319f2c:	f94053e9 	ldr	x9, [sp, #160]
+  319f30:	eb00013f 	cmp	x9, x0
+  319f34:	5401cea9 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  319f38:	f9403be9 	ldr	x9, [sp, #112]
+  319f3c:	8b001129 	add	x9, x9, x0, lsl #4
+  319f40:	f940012a 	ldr	x10, [x9]
+  319f44:	eb08015f 	cmp	x10, x8
+  319f48:	54fff5c1 	b.ne	319e00 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xee0>  // b.any
+  319f4c:	f9400528 	ldr	x8, [x9, #8]
+  319f50:	17ffffad 	b	319e04 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xee4>
+  319f54:	aa1303e0 	mov	x0, x19
+  319f58:	97f9f438 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  319f5c:	f9402fec 	ldr	x12, [sp, #88]
+  319f60:	f85983b0 	ldur	x16, [x29, #-104]
+  319f64:	17ffffae 	b	319e1c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xefc>
+  319f68:	b94033e8 	ldr	w8, [sp, #48]
+  319f6c:	34ffdf68 	cbz	w8, 319b58 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc38>
+  319f70:	b9402be8 	ldr	w8, [sp, #40]
+  319f74:	b94053ea 	ldr	w10, [sp, #80]
+  319f78:	0a0a0108 	and	w8, w8, w10
+  319f7c:	37000088 	tbnz	w8, #0, 319f8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x106c>
+  319f80:	f94013e8 	ldr	x8, [sp, #32]
+  319f84:	eb16011f 	cmp	x8, x22
+  319f88:	54000b21 	b.ne	31a0ec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x11cc>  // b.any
+  319f8c:	52800028 	mov	w8, #0x1                   	// #1
+  319f90:	b90053e8 	str	w8, [sp, #80]
+  319f94:	17fffef1 	b	319b58 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc38>
+  319f98:	f85f83bc 	ldur	x28, [x29, #-8]
+  319f9c:	f85983b0 	ldur	x16, [x29, #-104]
+  319fa0:	eb1602bf 	cmp	x21, x22
+  319fa4:	540008a0 	b.eq	31a0b8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1198>  // b.none
+  319fa8:	aa1702a8 	orr	x8, x21, x23
+  319fac:	f108011f 	cmp	x8, #0x200
+  319fb0:	54000162 	b.cs	319fdc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x10bc>  // b.hs, b.nlast
+  319fb4:	d376d6a8 	lsl	x8, x21, #10
+  319fb8:	f85783a9 	ldur	x9, [x29, #-136]
+  319fbc:	aa170508 	orr	x8, x8, x23, lsl #1
+  319fc0:	78686928 	ldrh	w8, [x9, x8]
+  319fc4:	529fffe9 	mov	w9, #0xffff                	// #65535
+  319fc8:	eb09011f 	cmp	x8, x9
+  319fcc:	54000700 	b.eq	31a0ac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x118c>  // b.none
+  319fd0:	f85603a9 	ldur	x9, [x29, #-160]
+  319fd4:	f8687928 	ldr	x8, [x9, x8, lsl #3]
+  319fd8:	14000036 	b	31a0b0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1190>
+  319fdc:	aa1582e8 	orr	x8, x23, x21, lsl #32
+  319fe0:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  319fe4:	9ac85fe9 	crc32cx	w9, wzr, x8
+  319fe8:	8a493160 	and	x0, x11, x9, lsr #12
+  319fec:	b401c72a 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  319ff0:	d346fd2a 	lsr	x10, x9, #6
+  319ff4:	5280002b 	mov	w11, #0x1                   	// #1
+  319ff8:	9ac92169 	lsl	x9, x11, x9
+  319ffc:	9aca216a 	lsl	x10, x11, x10
+  31a000:	f85703ab 	ldur	x11, [x29, #-144]
+  31a004:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31a008:	aa090149 	orr	x9, x10, x9
+  31a00c:	ea2b013f 	bics	xzr, x9, x11
+  31a010:	540004e1 	b.ne	31a0ac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x118c>  // b.any
+  31a014:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31a018:	ca487909 	eor	x9, x8, x8, lsr #30
+  31a01c:	f9404feb 	ldr	x11, [sp, #152]
+  31a020:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31a024:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31a028:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31a02c:	9b0a7d29 	mul	x9, x9, x10
+  31a030:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31a034:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31a038:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31a03c:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31a040:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31a044:	9b0a7d29 	mul	x9, x9, x10
+  31a048:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  31a04c:	ca090149 	eor	x9, x10, x9
+  31a050:	a948abec 	ldp	x12, x10, [sp, #136]
+  31a054:	9bc97d4a 	umulh	x10, x10, x9
+  31a058:	386a698a 	ldrb	w10, [x12, x10]
+  31a05c:	ca0a016a 	eor	x10, x11, x10
+  31a060:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31a064:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31a068:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31a06c:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31a070:	9b0b7d4a 	mul	x10, x10, x11
+  31a074:	ca090149 	eor	x9, x10, x9
+  31a078:	a947abeb 	ldp	x11, x10, [sp, #120]
+  31a07c:	9b0b7d29 	mul	x9, x9, x11
+  31a080:	9bca7d20 	umulh	x0, x9, x10
+  31a084:	f94053e9 	ldr	x9, [sp, #160]
+  31a088:	eb00013f 	cmp	x9, x0
+  31a08c:	5401c3e9 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  31a090:	f9403be9 	ldr	x9, [sp, #112]
+  31a094:	8b001129 	add	x9, x9, x0, lsl #4
+  31a098:	f940012a 	ldr	x10, [x9]
+  31a09c:	eb08015f 	cmp	x10, x8
+  31a0a0:	54000061 	b.ne	31a0ac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x118c>  // b.any
+  31a0a4:	f9400528 	ldr	x8, [x9, #8]
+  31a0a8:	14000002 	b	31a0b0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1190>
+  31a0ac:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+  31a0b0:	eb08035f 	cmp	x26, x8
+  31a0b4:	9a88335a 	csel	x26, x26, x8, cc	// cc = lo, ul, last
+  31a0b8:	f9400a74 	ldr	x20, [x19, #16]
+  31a0bc:	f9400268 	ldr	x8, [x19]
+  31a0c0:	2a1f03f5 	mov	w21, wzr
+  31a0c4:	eb08029f 	cmp	x20, x8
+  31a0c8:	2a1f03e8 	mov	w8, wzr
+  31a0cc:	54000ac0 	b.eq	31a224 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1304>  // b.none
+  31a0d0:	b90053e8 	str	w8, [sp, #80]
+  31a0d4:	f9400668 	ldr	x8, [x19, #8]
+  31a0d8:	91000689 	add	x9, x20, #0x1
+  31a0dc:	aa1703f5 	mov	x21, x23
+  31a0e0:	b8347917 	str	w23, [x8, x20, lsl #2]
+  31a0e4:	f9000a69 	str	x9, [x19, #16]
+  31a0e8:	17fffe9b 	b	319b54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xc34>
+  31a0ec:	eb1602bf 	cmp	x21, x22
+  31a0f0:	540008c0 	b.eq	31a208 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12e8>  // b.none
+  31a0f4:	aa0803e9 	mov	x9, x8
+  31a0f8:	aa0802a8 	orr	x8, x21, x8
+  31a0fc:	f108011f 	cmp	x8, #0x200
+  31a100:	54000162 	b.cs	31a12c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x120c>  // b.hs, b.nlast
+  31a104:	d376d6a8 	lsl	x8, x21, #10
+  31a108:	aa090508 	orr	x8, x8, x9, lsl #1
+  31a10c:	f85783a9 	ldur	x9, [x29, #-136]
+  31a110:	78686928 	ldrh	w8, [x9, x8]
+  31a114:	529fffe9 	mov	w9, #0xffff                	// #65535
+  31a118:	eb09011f 	cmp	x8, x9
+  31a11c:	54000700 	b.eq	31a1fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12dc>  // b.none
+  31a120:	f85603a9 	ldur	x9, [x29, #-160]
+  31a124:	f8687928 	ldr	x8, [x9, x8, lsl #3]
+  31a128:	14000036 	b	31a200 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12e0>
+  31a12c:	aa158128 	orr	x8, x9, x21, lsl #32
+  31a130:	a9782bab 	ldp	x11, x10, [x29, #-128]
+  31a134:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31a138:	8a493160 	and	x0, x11, x9, lsr #12
+  31a13c:	b401bcaa 	cbz	x10, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31a140:	d346fd2a 	lsr	x10, x9, #6
+  31a144:	5280002b 	mov	w11, #0x1                   	// #1
+  31a148:	9ac92169 	lsl	x9, x11, x9
+  31a14c:	9aca216a 	lsl	x10, x11, x10
+  31a150:	f85703ab 	ldur	x11, [x29, #-144]
+  31a154:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31a158:	aa090149 	orr	x9, x10, x9
+  31a15c:	ea2b013f 	bics	xzr, x9, x11
+  31a160:	540004e1 	b.ne	31a1fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12dc>  // b.any
+  31a164:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31a168:	ca487909 	eor	x9, x8, x8, lsr #30
+  31a16c:	f9404feb 	ldr	x11, [sp, #152]
+  31a170:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31a174:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31a178:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31a17c:	9b0a7d29 	mul	x9, x9, x10
+  31a180:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31a184:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31a188:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31a18c:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31a190:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31a194:	9b0a7d29 	mul	x9, x9, x10
+  31a198:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  31a19c:	ca090149 	eor	x9, x10, x9
+  31a1a0:	a948abec 	ldp	x12, x10, [sp, #136]
+  31a1a4:	9bc97d4a 	umulh	x10, x10, x9
+  31a1a8:	386a698a 	ldrb	w10, [x12, x10]
+  31a1ac:	ca0a016a 	eor	x10, x11, x10
+  31a1b0:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31a1b4:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31a1b8:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31a1bc:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31a1c0:	9b0b7d4a 	mul	x10, x10, x11
+  31a1c4:	ca090149 	eor	x9, x10, x9
+  31a1c8:	a947abeb 	ldp	x11, x10, [sp, #120]
+  31a1cc:	9b0b7d29 	mul	x9, x9, x11
+  31a1d0:	9bca7d20 	umulh	x0, x9, x10
+  31a1d4:	f94053e9 	ldr	x9, [sp, #160]
+  31a1d8:	eb00013f 	cmp	x9, x0
+  31a1dc:	5401b969 	b.ls	31d908 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49e8>  // b.plast
+  31a1e0:	f9403be9 	ldr	x9, [sp, #112]
+  31a1e4:	8b001129 	add	x9, x9, x0, lsl #4
+  31a1e8:	f940012a 	ldr	x10, [x9]
+  31a1ec:	eb08015f 	cmp	x10, x8
+  31a1f0:	54000061 	b.ne	31a1fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12dc>  // b.any
+  31a1f4:	f9400528 	ldr	x8, [x9, #8]
+  31a1f8:	14000002 	b	31a200 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x12e0>
+  31a1fc:	92800008 	mov	x8, #0xffffffffffffffff    	// #-1
+  31a200:	eb08035f 	cmp	x26, x8
+  31a204:	9a88335a 	csel	x26, x26, x8, cc	// cc = lo, ul, last
+  31a208:	f9400a74 	ldr	x20, [x19, #16]
+  31a20c:	f9400268 	ldr	x8, [x19]
+  31a210:	52800035 	mov	w21, #0x1                   	// #1
+  31a214:	f94013f7 	ldr	x23, [sp, #32]
+  31a218:	eb08029f 	cmp	x20, x8
+  31a21c:	52800028 	mov	w8, #0x1                   	// #1
+  31a220:	54fff581 	b.ne	31a0d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x11b0>  // b.any
+  31a224:	aa1303e0 	mov	x0, x19
+  31a228:	97f9f384 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  31a22c:	f85983b0 	ldur	x16, [x29, #-104]
+  31a230:	2a1503e8 	mov	w8, w21
+  31a234:	17ffffa7 	b	31a0d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x11b0>
+  31a238:	b948c291 	ldr	w17, [x20, #2240]
+  31a23c:	71000a3f 	cmp	w17, #0x2
+  31a240:	540048a1 	b.ne	31ab54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1c34>  // b.any
+  31a244:	f9409a88 	ldr	x8, [x20, #304]
+  31a248:	f940a289 	ldr	x9, [x20, #320]
+  31a24c:	aa1f03fc 	mov	x28, xzr
+  31a250:	a94e8a84 	ldp	x4, x2, [x20, #232]
+  31a254:	910e8296 	add	x22, x20, #0x3a0
+  31a258:	f81703a8 	stur	x8, [x29, #-144]
+  31a25c:	f940aa88 	ldr	x8, [x20, #336]
+  31a260:	9106828f 	add	x15, x20, #0x1a0
+  31a264:	a94d9686 	ldp	x6, x5, [x20, #216]
+  31a268:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31a26c:	a905a7e8 	stp	x8, x9, [sp, #88]
+  31a270:	a9562688 	ldp	x8, x9, [x20, #352]
+  31a274:	a957ae8a 	ldp	x10, x11, [x20, #376]
+  31a278:	d1000483 	sub	x3, x4, #0x1
+  31a27c:	f9408a91 	ldr	x17, [x20, #272]
+  31a280:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a284:	5280030c 	mov	w12, #0x18                  	// #24
+  31a288:	a90427e8 	stp	x8, x9, [sp, #64]
+  31a28c:	a94ca289 	ldp	x9, x8, [x20, #200]
+  31a290:	f9409292 	ldr	x18, [x20, #288]
+  31a294:	12800018 	mov	w24, #0xffffffff            	// #-1
+  31a298:	f9405e87 	ldr	x7, [x20, #184]
+  31a29c:	f940229e 	ldr	x30, [x20, #64]
+  31a2a0:	f9407e81 	ldr	x1, [x20, #248]
+  31a2a4:	f9002bea 	str	x10, [sp, #80]
+  31a2a8:	a937a7a8 	stp	x8, x9, [x29, #-136]
+  31a2ac:	b24083e8 	mov	x8, #0x1ffffffff           	// #8589934591
+  31a2b0:	f940c689 	ldr	x9, [x20, #392]
+  31a2b4:	9e670108 	fmov	d8, x8
+  31a2b8:	12800008 	mov	w8, #0xffffffff            	// #-1
+  31a2bc:	a9363fb1 	stp	x17, x15, [x29, #-160]
+  31a2c0:	a9032fe9 	stp	x9, x11, [sp, #48]
+  31a2c4:	a90a4be4 	stp	x4, x18, [sp, #160]
+  31a2c8:	a9090be3 	stp	x3, x2, [sp, #144]
+  31a2cc:	a90807e5 	stp	x5, x1, [sp, #128]
+  31a2d0:	a9071be7 	stp	x7, x6, [sp, #112]
+  31a2d4:	f90037fe 	str	x30, [sp, #104]
+  31a2d8:	14000009 	b	31a2fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13dc>
+  31a2dc:	aa1503f8 	mov	x24, x21
+  31a2e0:	5280030c 	mov	w12, #0x18                  	// #24
+  31a2e4:	f85883a8 	ldur	x8, [x29, #-120]
+  31a2e8:	8b08039c 	add	x28, x28, x8
+  31a2ec:	f85f83a8 	ldur	x8, [x29, #-8]
+  31a2f0:	eb08039f 	cmp	x28, x8
+  31a2f4:	aa1503e8 	mov	x8, x21
+  31a2f8:	54008d22 	b.cs	31b49c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x257c>  // b.hs, b.nlast
+  31a2fc:	8b1c020a 	add	x10, x16, x28
+  31a300:	39c0014b 	ldrsb	w11, [x10]
+  31a304:	92401d69 	and	x9, x11, #0xff
+  31a308:	37f8016b 	tbnz	w11, #31, 31a334 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1414>
+  31a30c:	b86979f5 	ldr	w21, [x15, x9, lsl #2]
+  31a310:	310006bf 	cmn	w21, #0x1
+  31a314:	54000421 	b.ne	31a398 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1478>  // b.any
+  31a318:	aa0803f5 	mov	x21, x8
+  31a31c:	9100079c 	add	x28, x28, #0x1
+  31a320:	f85f83a8 	ldur	x8, [x29, #-8]
+  31a324:	eb08039f 	cmp	x28, x8
+  31a328:	aa1503e8 	mov	x8, x21
+  31a32c:	54fffe83 	b.cc	31a2fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13dc>  // b.lo, b.ul, b.last
+  31a330:	1400045b 	b	31b49c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x257c>
+  31a334:	90ffed6b 	adrp	x11, c6000 <_RNvNtNtNtCsb3lmcZFyi6T_14regex_automata4util4pool5inner17THREAD_ID_DROPPED+0x3e0>
+  31a338:	910c2d6b 	add	x11, x11, #0x30b
+  31a33c:	38696974 	ldrb	w20, [x11, x9]
+  31a340:	71000a9f 	cmp	w20, #0x2
+  31a344:	f81883b4 	stur	x20, [x29, #-120]
+  31a348:	54000600 	b.eq	31a408 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x14e8>  // b.none
+  31a34c:	71000e9f 	cmp	w20, #0x3
+  31a350:	540007a1 	b.ne	31a444 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1524>  // b.any
+  31a354:	3940054a 	ldrb	w10, [x10, #1]
+  31a358:	9240154a 	and	x10, x10, #0x3f
+  31a35c:	b37a0d2a 	bfi	x10, x9, #6, #4
+  31a360:	8b100389 	add	x9, x28, x16
+  31a364:	3940092b 	ldrb	w11, [x9, #2]
+  31a368:	f85703a9 	ldur	x9, [x29, #-144]
+  31a36c:	f86a7929 	ldr	x9, [x9, x10, lsl #3]
+  31a370:	9acb252c 	lsr	x12, x9, x11
+  31a374:	3600180c 	tbz	w12, #0, 31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>
+  31a378:	9240156b 	and	x11, x11, #0x3f
+  31a37c:	9280000c 	mov	x12, #0xffffffffffffffff    	// #-1
+  31a380:	9acb218b 	lsl	x11, x12, x11
+  31a384:	8a2b0129 	bic	x9, x9, x11
+  31a388:	9e670120 	fmov	d0, x9
+  31a38c:	f94033e9 	ldr	x9, [sp, #96]
+  31a390:	b86a7929 	ldr	w9, [x9, x10, lsl #2]
+  31a394:	14000044 	b	31a4a4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1584>
+  31a398:	eb0e031f 	cmp	x24, x14
+  31a39c:	540014a0 	b.eq	31a630 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1710>  // b.none
+  31a3a0:	aa150308 	orr	x8, x24, x21
+  31a3a4:	f108011f 	cmp	x8, #0x200
+  31a3a8:	54000aa2 	b.cs	31a4fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x15dc>  // b.hs, b.nlast
+  31a3ac:	d376d708 	lsl	x8, x24, #10
+  31a3b0:	aa150508 	orr	x8, x8, x21, lsl #1
+  31a3b4:	78686a28 	ldrh	w8, [x17, x8]
+  31a3b8:	eb0d011f 	cmp	x8, x13
+  31a3bc:	54001040 	b.eq	31a5c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16a4>  // b.none
+  31a3c0:	f8687a54 	ldr	x20, [x18, x8, lsl #3]
+  31a3c4:	f9402ef9 	ldr	x25, [x23, #88]
+  31a3c8:	f94026e8 	ldr	x8, [x23, #72]
+  31a3cc:	eb08033f 	cmp	x25, x8
+  31a3d0:	54001041 	b.ne	31a5d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16b8>  // b.any
+  31a3d4:	910122e0 	add	x0, x23, #0x48
+  31a3d8:	97ff2765 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31a3dc:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31a3e0:	5280030c 	mov	w12, #0x18                  	// #24
+  31a3e4:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31a3e8:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a3ec:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31a3f0:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31a3f4:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31a3f8:	f94057f2 	ldr	x18, [sp, #168]
+  31a3fc:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31a400:	f85983b0 	ldur	x16, [x29, #-104]
+  31a404:	14000075 	b	31a5d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16b8>
+  31a408:	8b10038a 	add	x10, x28, x16
+  31a40c:	92401129 	and	x9, x9, #0x1f
+  31a410:	3940054b 	ldrb	w11, [x10, #1]
+  31a414:	f85703aa 	ldur	x10, [x29, #-144]
+  31a418:	f869794a 	ldr	x10, [x10, x9, lsl #3]
+  31a41c:	9acb254c 	lsr	x12, x10, x11
+  31a420:	360012ac 	tbz	w12, #0, 31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>
+  31a424:	9240156b 	and	x11, x11, #0x3f
+  31a428:	9280000c 	mov	x12, #0xffffffffffffffff    	// #-1
+  31a42c:	9acb218b 	lsl	x11, x12, x11
+  31a430:	8a2b014a 	bic	x10, x10, x11
+  31a434:	9e670140 	fmov	d0, x10
+  31a438:	f94033ea 	ldr	x10, [sp, #96]
+  31a43c:	b8697949 	ldr	w9, [x10, x9, lsl #2]
+  31a440:	14000019 	b	31a4a4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1584>
+  31a444:	8b10038b 	add	x11, x28, x16
+  31a448:	530e0929 	ubfiz	w9, w9, #18, #3
+  31a44c:	3940054c 	ldrb	w12, [x10, #1]
+  31a450:	39400d6b 	ldrb	w11, [x11, #3]
+  31a454:	3940094d 	ldrb	w13, [x10, #2]
+  31a458:	33141589 	bfi	w9, w12, #12, #6
+  31a45c:	9240156a 	and	x10, x11, #0x3f
+  31a460:	2a0a03eb 	mov	w11, w10
+  31a464:	7140413f 	cmp	w9, #0x10, lsl #12
+  31a468:	331a15ab 	bfi	w11, w13, #6, #6
+  31a46c:	2a090169 	orr	w9, w11, w9
+  31a470:	54000ee2 	b.cs	31a64c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x172c>  // b.hs, b.nlast
+  31a474:	53067d29 	lsr	w9, w9, #6
+  31a478:	f85703ab 	ldur	x11, [x29, #-144]
+  31a47c:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a480:	f869596b 	ldr	x11, [x11, w9, uxtw #3]
+  31a484:	9aca256c 	lsr	x12, x11, x10
+  31a488:	36000f6c 	tbz	w12, #0, 31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>
+  31a48c:	9280000c 	mov	x12, #0xffffffffffffffff    	// #-1
+  31a490:	9aca218a 	lsl	x10, x12, x10
+  31a494:	8a2a016a 	bic	x10, x11, x10
+  31a498:	9e670140 	fmov	d0, x10
+  31a49c:	f94033ea 	ldr	x10, [sp, #96]
+  31a4a0:	b8695949 	ldr	w9, [x10, w9, uxtw #2]
+  31a4a4:	0e205800 	cnt	v0.8b, v0.8b
+  31a4a8:	0e31b800 	addv	b0, v0.8b
+  31a4ac:	9e66000a 	fmov	x10, d0
+  31a4b0:	8b090149 	add	x9, x10, x9
+  31a4b4:	f9402fea 	ldr	x10, [sp, #88]
+  31a4b8:	8b090949 	add	x9, x10, x9, lsl #2
+  31a4bc:	b9400135 	ldr	w21, [x9]
+  31a4c0:	310006bf 	cmn	w21, #0x1
+  31a4c4:	54000d80 	b.eq	31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>  // b.none
+  31a4c8:	eb0e031f 	cmp	x24, x14
+  31a4cc:	54fff080 	b.eq	31a2dc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13bc>  // b.none
+  31a4d0:	aa150308 	orr	x8, x24, x21
+  31a4d4:	5280030c 	mov	w12, #0x18                  	// #24
+  31a4d8:	f108011f 	cmp	x8, #0x200
+  31a4dc:	54001de2 	b.cs	31a898 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1978>  // b.hs, b.nlast
+  31a4e0:	d376d708 	lsl	x8, x24, #10
+  31a4e4:	aa150508 	orr	x8, x8, x21, lsl #1
+  31a4e8:	78686a28 	ldrh	w8, [x17, x8]
+  31a4ec:	eb0d011f 	cmp	x8, x13
+  31a4f0:	54002300 	b.eq	31a950 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a30>  // b.none
+  31a4f4:	f8687a54 	ldr	x20, [x18, x8, lsl #3]
+  31a4f8:	14000117 	b	31a954 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a34>
+  31a4fc:	aa1882a8 	orr	x8, x21, x24, lsl #32
+  31a500:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31a504:	8a493060 	and	x0, x3, x9, lsr #12
+  31a508:	b4019e44 	cbz	x4, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31a50c:	d346fd2a 	lsr	x10, x9, #6
+  31a510:	5280002b 	mov	w11, #0x1                   	// #1
+  31a514:	9ac92169 	lsl	x9, x11, x9
+  31a518:	9aca216a 	lsl	x10, x11, x10
+  31a51c:	f86078ab 	ldr	x11, [x5, x0, lsl #3]
+  31a520:	aa090149 	orr	x9, x10, x9
+  31a524:	ea2b013f 	bics	xzr, x9, x11
+  31a528:	540004e1 	b.ne	31a5c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16a4>  // b.any
+  31a52c:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31a530:	ca487909 	eor	x9, x8, x8, lsr #30
+  31a534:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31a538:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31a53c:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31a540:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31a544:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31a548:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31a54c:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31a550:	9b0a7d29 	mul	x9, x9, x10
+  31a554:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31a558:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31a55c:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31a560:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31a564:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31a568:	9b0a7d29 	mul	x9, x9, x10
+  31a56c:	ca497cca 	eor	x10, x6, x9, lsr #31
+  31a570:	ca090149 	eor	x9, x10, x9
+  31a574:	9bc97cea 	umulh	x10, x7, x9
+  31a578:	386a6bca 	ldrb	w10, [x30, x10]
+  31a57c:	ca0a00ca 	eor	x10, x6, x10
+  31a580:	9b0b7d4a 	mul	x10, x10, x11
+  31a584:	ca090149 	eor	x9, x10, x9
+  31a588:	a977abab 	ldp	x11, x10, [x29, #-136]
+  31a58c:	9b0b7d29 	mul	x9, x9, x11
+  31a590:	9bca7d20 	umulh	x0, x9, x10
+  31a594:	eb00003f 	cmp	x1, x0
+  31a598:	54019f49 	b.ls	31d980 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a60>  // b.plast
+  31a59c:	8b001049 	add	x9, x2, x0, lsl #4
+  31a5a0:	f940012a 	ldr	x10, [x9]
+  31a5a4:	eb08015f 	cmp	x10, x8
+  31a5a8:	540000e1 	b.ne	31a5c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16a4>  // b.any
+  31a5ac:	f9400534 	ldr	x20, [x9, #8]
+  31a5b0:	f9402ef9 	ldr	x25, [x23, #88]
+  31a5b4:	f94026e8 	ldr	x8, [x23, #72]
+  31a5b8:	eb08033f 	cmp	x25, x8
+  31a5bc:	540000e1 	b.ne	31a5d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16b8>  // b.any
+  31a5c0:	17ffff85 	b	31a3d4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x14b4>
+  31a5c4:	92800014 	mov	x20, #0xffffffffffffffff    	// #-1
+  31a5c8:	f9402ef9 	ldr	x25, [x23, #88]
+  31a5cc:	f94026e8 	ldr	x8, [x23, #72]
+  31a5d0:	eb08033f 	cmp	x25, x8
+  31a5d4:	54fff000 	b.eq	31a3d4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x14b4>  // b.none
+  31a5d8:	f9402ae8 	ldr	x8, [x23, #80]
+  31a5dc:	0e040f20 	dup	v0.2s, w25
+  31a5e0:	d360fe89 	lsr	x9, x20, #32
+  31a5e4:	9b0c2328 	madd	x8, x25, x12, x8
+  31a5e8:	b100069f 	cmn	x20, #0x1
+  31a5ec:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31a5f0:	29006109 	stp	w9, w24, [x8]
+  31a5f4:	12007689 	and	w9, w20, #0x3fffffff
+  31a5f8:	29012515 	stp	w21, w9, [x8, #8]
+  31a5fc:	91000729 	add	x9, x25, #0x1
+  31a600:	fd000900 	str	d0, [x8, #16]
+  31a604:	f9002ee9 	str	x9, [x23, #88]
+  31a608:	54000140 	b.eq	31a630 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1710>  // b.none
+  31a60c:	f94012f8 	ldr	x24, [x23, #32]
+  31a610:	f9400ae8 	ldr	x8, [x23, #16]
+  31a614:	eb08031f 	cmp	x24, x8
+  31a618:	54002480 	b.eq	31aaa8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1b88>  // b.none
+  31a61c:	f9400ee8 	ldr	x8, [x23, #24]
+  31a620:	b3407f34 	bfxil	x20, x25, #0, #32
+  31a624:	91000709 	add	x9, x24, #0x1
+  31a628:	f8387914 	str	x20, [x8, x24, lsl #3]
+  31a62c:	f90012e9 	str	x9, [x23, #32]
+  31a630:	aa1503f8 	mov	x24, x21
+  31a634:	9100079c 	add	x28, x28, #0x1
+  31a638:	f85f83a8 	ldur	x8, [x29, #-8]
+  31a63c:	eb08039f 	cmp	x28, x8
+  31a640:	aa1503e8 	mov	x8, x21
+  31a644:	54ffe5c3 	b.cc	31a2fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13dc>  // b.lo, b.ul, b.last
+  31a648:	14000395 	b	31b49c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x257c>
+  31a64c:	529b000a 	mov	w10, #0xd800                	// #55296
+  31a650:	52bffdeb 	mov	w11, #0xffef0000            	// #-1114112
+  31a654:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a658:	4a0a012a 	eor	w10, w9, w10
+  31a65c:	0b0b014a 	add	w10, w10, w11
+  31a660:	1120016b 	add	w11, w11, #0x800
+  31a664:	6b0b015f 	cmp	w10, w11
+  31a668:	f9402bea 	ldr	x10, [sp, #80]
+  31a66c:	fa402944 	ccmp	x10, #0x0, #0x4, cs	// cs = hs, nlast
+  31a670:	54001aa1 	b.ne	31a9c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1aa4>  // b.any
+  31a674:	f100069f 	cmp	x20, #0x1
+  31a678:	5280030c 	mov	w12, #0x18                  	// #24
+  31a67c:	9a9f869a 	csinc	x26, x20, xzr, hi	// hi = pmore
+  31a680:	aa1c03f4 	mov	x20, x28
+  31a684:	14000005 	b	31a698 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1778>
+  31a688:	aa0803f5 	mov	x21, x8
+  31a68c:	f100075a 	subs	x26, x26, #0x1
+  31a690:	91000694 	add	x20, x20, #0x1
+  31a694:	54ffe280 	b.eq	31a2e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13c4>  // b.none
+  31a698:	38746a09 	ldrb	w9, [x16, x20]
+  31a69c:	b8697ad5 	ldr	w21, [x22, x9, lsl #2]
+  31a6a0:	310006bf 	cmn	w21, #0x1
+  31a6a4:	54ffff20 	b.eq	31a688 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1768>  // b.none
+  31a6a8:	eb0e031f 	cmp	x24, x14
+  31a6ac:	54000d00 	b.eq	31a84c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x192c>  // b.none
+  31a6b0:	aa150308 	orr	x8, x24, x21
+  31a6b4:	f108011f 	cmp	x8, #0x200
+  31a6b8:	54000302 	b.cs	31a718 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x17f8>  // b.hs, b.nlast
+  31a6bc:	d376d708 	lsl	x8, x24, #10
+  31a6c0:	aa150508 	orr	x8, x8, x21, lsl #1
+  31a6c4:	78686a28 	ldrh	w8, [x17, x8]
+  31a6c8:	eb0d011f 	cmp	x8, x13
+  31a6cc:	540008a0 	b.eq	31a7e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18c0>  // b.none
+  31a6d0:	f8687a5b 	ldr	x27, [x18, x8, lsl #3]
+  31a6d4:	f9402ef9 	ldr	x25, [x23, #88]
+  31a6d8:	f94026e8 	ldr	x8, [x23, #72]
+  31a6dc:	eb08033f 	cmp	x25, x8
+  31a6e0:	540008a1 	b.ne	31a7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18d4>  // b.any
+  31a6e4:	910122e0 	add	x0, x23, #0x48
+  31a6e8:	97ff26a1 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31a6ec:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31a6f0:	5280030c 	mov	w12, #0x18                  	// #24
+  31a6f4:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31a6f8:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a6fc:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31a700:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31a704:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31a708:	f94057f2 	ldr	x18, [sp, #168]
+  31a70c:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31a710:	f85983b0 	ldur	x16, [x29, #-104]
+  31a714:	14000038 	b	31a7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18d4>
+  31a718:	aa1882a8 	orr	x8, x21, x24, lsl #32
+  31a71c:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31a720:	8a493060 	and	x0, x3, x9, lsr #12
+  31a724:	b4018d64 	cbz	x4, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31a728:	d346fd2a 	lsr	x10, x9, #6
+  31a72c:	5280002b 	mov	w11, #0x1                   	// #1
+  31a730:	9ac92169 	lsl	x9, x11, x9
+  31a734:	9aca216a 	lsl	x10, x11, x10
+  31a738:	f86078ab 	ldr	x11, [x5, x0, lsl #3]
+  31a73c:	aa090149 	orr	x9, x10, x9
+  31a740:	ea2b013f 	bics	xzr, x9, x11
+  31a744:	540004e1 	b.ne	31a7e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18c0>  // b.any
+  31a748:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31a74c:	ca487909 	eor	x9, x8, x8, lsr #30
+  31a750:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31a754:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31a758:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31a75c:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31a760:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31a764:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31a768:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31a76c:	9b0a7d29 	mul	x9, x9, x10
+  31a770:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31a774:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31a778:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31a77c:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31a780:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31a784:	9b0a7d29 	mul	x9, x9, x10
+  31a788:	ca497cca 	eor	x10, x6, x9, lsr #31
+  31a78c:	ca090149 	eor	x9, x10, x9
+  31a790:	9bc97cea 	umulh	x10, x7, x9
+  31a794:	386a6bca 	ldrb	w10, [x30, x10]
+  31a798:	ca0a00ca 	eor	x10, x6, x10
+  31a79c:	9b0b7d4a 	mul	x10, x10, x11
+  31a7a0:	ca090149 	eor	x9, x10, x9
+  31a7a4:	a977abab 	ldp	x11, x10, [x29, #-136]
+  31a7a8:	9b0b7d29 	mul	x9, x9, x11
+  31a7ac:	9bca7d20 	umulh	x0, x9, x10
+  31a7b0:	eb00003f 	cmp	x1, x0
+  31a7b4:	54018e69 	b.ls	31d980 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a60>  // b.plast
+  31a7b8:	8b001049 	add	x9, x2, x0, lsl #4
+  31a7bc:	f940012a 	ldr	x10, [x9]
+  31a7c0:	eb08015f 	cmp	x10, x8
+  31a7c4:	540000e1 	b.ne	31a7e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18c0>  // b.any
+  31a7c8:	f940053b 	ldr	x27, [x9, #8]
+  31a7cc:	f9402ef9 	ldr	x25, [x23, #88]
+  31a7d0:	f94026e8 	ldr	x8, [x23, #72]
+  31a7d4:	eb08033f 	cmp	x25, x8
+  31a7d8:	540000e1 	b.ne	31a7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x18d4>  // b.any
+  31a7dc:	17ffffc2 	b	31a6e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x17c4>
+  31a7e0:	9280001b 	mov	x27, #0xffffffffffffffff    	// #-1
+  31a7e4:	f9402ef9 	ldr	x25, [x23, #88]
+  31a7e8:	f94026e8 	ldr	x8, [x23, #72]
+  31a7ec:	eb08033f 	cmp	x25, x8
+  31a7f0:	54fff7a0 	b.eq	31a6e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x17c4>  // b.none
+  31a7f4:	f9402ae8 	ldr	x8, [x23, #80]
+  31a7f8:	0e040f20 	dup	v0.2s, w25
+  31a7fc:	d360ff69 	lsr	x9, x27, #32
+  31a800:	9b0c2328 	madd	x8, x25, x12, x8
+  31a804:	b100077f 	cmn	x27, #0x1
+  31a808:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31a80c:	29006109 	stp	w9, w24, [x8]
+  31a810:	12007769 	and	w9, w27, #0x3fffffff
+  31a814:	29012515 	stp	w21, w9, [x8, #8]
+  31a818:	91000729 	add	x9, x25, #0x1
+  31a81c:	fd000900 	str	d0, [x8, #16]
+  31a820:	f9002ee9 	str	x9, [x23, #88]
+  31a824:	54000140 	b.eq	31a84c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x192c>  // b.none
+  31a828:	f94012f8 	ldr	x24, [x23, #32]
+  31a82c:	f9400ae8 	ldr	x8, [x23, #16]
+  31a830:	eb08031f 	cmp	x24, x8
+  31a834:	54000180 	b.eq	31a864 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1944>  // b.none
+  31a838:	f9400ee8 	ldr	x8, [x23, #24]
+  31a83c:	b3407f3b 	bfxil	x27, x25, #0, #32
+  31a840:	91000709 	add	x9, x24, #0x1
+  31a844:	f838791b 	str	x27, [x8, x24, lsl #3]
+  31a848:	f90012e9 	str	x9, [x23, #32]
+  31a84c:	aa1503f8 	mov	x24, x21
+  31a850:	f100075a 	subs	x26, x26, #0x1
+  31a854:	91000694 	add	x20, x20, #0x1
+  31a858:	aa1503e8 	mov	x8, x21
+  31a85c:	54fff1e1 	b.ne	31a698 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1778>  // b.any
+  31a860:	17fffea1 	b	31a2e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13c4>
+  31a864:	910042e0 	add	x0, x23, #0x10
+  31a868:	97ff25ab 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31a86c:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31a870:	5280030c 	mov	w12, #0x18                  	// #24
+  31a874:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31a878:	529fffed 	mov	w13, #0xffff                	// #65535
+  31a87c:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31a880:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31a884:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31a888:	f94057f2 	ldr	x18, [sp, #168]
+  31a88c:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31a890:	f85983b0 	ldur	x16, [x29, #-104]
+  31a894:	17ffffe9 	b	31a838 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1918>
+  31a898:	aa1882a8 	orr	x8, x21, x24, lsl #32
+  31a89c:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31a8a0:	8a493060 	and	x0, x3, x9, lsr #12
+  31a8a4:	b4018164 	cbz	x4, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31a8a8:	d346fd2a 	lsr	x10, x9, #6
+  31a8ac:	5280002b 	mov	w11, #0x1                   	// #1
+  31a8b0:	9ac92169 	lsl	x9, x11, x9
+  31a8b4:	9aca216a 	lsl	x10, x11, x10
+  31a8b8:	f86078ab 	ldr	x11, [x5, x0, lsl #3]
+  31a8bc:	aa090149 	orr	x9, x10, x9
+  31a8c0:	ea2b013f 	bics	xzr, x9, x11
+  31a8c4:	54000461 	b.ne	31a950 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a30>  // b.any
+  31a8c8:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31a8cc:	ca487909 	eor	x9, x8, x8, lsr #30
+  31a8d0:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31a8d4:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31a8d8:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31a8dc:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31a8e0:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31a8e4:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31a8e8:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31a8ec:	9b0a7d29 	mul	x9, x9, x10
+  31a8f0:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31a8f4:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31a8f8:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31a8fc:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31a900:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31a904:	9b0a7d29 	mul	x9, x9, x10
+  31a908:	ca497cca 	eor	x10, x6, x9, lsr #31
+  31a90c:	ca090149 	eor	x9, x10, x9
+  31a910:	9bc97cea 	umulh	x10, x7, x9
+  31a914:	386a6bca 	ldrb	w10, [x30, x10]
+  31a918:	ca0a00ca 	eor	x10, x6, x10
+  31a91c:	9b0b7d4a 	mul	x10, x10, x11
+  31a920:	ca090149 	eor	x9, x10, x9
+  31a924:	a977abab 	ldp	x11, x10, [x29, #-136]
+  31a928:	9b0b7d29 	mul	x9, x9, x11
+  31a92c:	9bca7d20 	umulh	x0, x9, x10
+  31a930:	eb00003f 	cmp	x1, x0
+  31a934:	54018269 	b.ls	31d980 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a60>  // b.plast
+  31a938:	8b001049 	add	x9, x2, x0, lsl #4
+  31a93c:	f940012a 	ldr	x10, [x9]
+  31a940:	eb08015f 	cmp	x10, x8
+  31a944:	54000061 	b.ne	31a950 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a30>  // b.any
+  31a948:	f9400534 	ldr	x20, [x9, #8]
+  31a94c:	14000002 	b	31a954 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a34>
+  31a950:	92800014 	mov	x20, #0xffffffffffffffff    	// #-1
+  31a954:	f9402efa 	ldr	x26, [x23, #88]
+  31a958:	f94026e8 	ldr	x8, [x23, #72]
+  31a95c:	eb08035f 	cmp	x26, x8
+  31a960:	54000be0 	b.eq	31aadc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1bbc>  // b.none
+  31a964:	f9402ae8 	ldr	x8, [x23, #80]
+  31a968:	0e040f40 	dup	v0.2s, w26
+  31a96c:	d360fe89 	lsr	x9, x20, #32
+  31a970:	9b0c2348 	madd	x8, x26, x12, x8
+  31a974:	b100069f 	cmn	x20, #0x1
+  31a978:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31a97c:	29006109 	stp	w9, w24, [x8]
+  31a980:	12007689 	and	w9, w20, #0x3fffffff
+  31a984:	29012515 	stp	w21, w9, [x8, #8]
+  31a988:	91000749 	add	x9, x26, #0x1
+  31a98c:	fd000900 	str	d0, [x8, #16]
+  31a990:	f9002ee9 	str	x9, [x23, #88]
+  31a994:	54000780 	b.eq	31aa84 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1b64>  // b.none
+  31a998:	f94012f8 	ldr	x24, [x23, #32]
+  31a99c:	f9400ae8 	ldr	x8, [x23, #16]
+  31a9a0:	eb08031f 	cmp	x24, x8
+  31a9a4:	54000b60 	b.eq	31ab10 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1bf0>  // b.none
+  31a9a8:	f9400ee8 	ldr	x8, [x23, #24]
+  31a9ac:	b3407f54 	bfxil	x20, x26, #0, #32
+  31a9b0:	91000709 	add	x9, x24, #0x1
+  31a9b4:	f8387914 	str	x20, [x8, x24, lsl #3]
+  31a9b8:	aa1503f8 	mov	x24, x21
+  31a9bc:	f90012e9 	str	x9, [x23, #32]
+  31a9c0:	17fffe49 	b	31a2e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13c4>
+  31a9c4:	d28fe5ac 	mov	x12, #0x7f2d                	// #32557
+  31a9c8:	f9401bea 	ldr	x10, [sp, #48]
+  31a9cc:	f2a992ac 	movk	x12, #0x4c95, lsl #16
+  31a9d0:	f2de85ac 	movk	x12, #0xf42d, lsl #32
+  31a9d4:	ca09014a 	eor	x10, x10, x9
+  31a9d8:	f2eb0a2c 	movk	x12, #0x5851, lsl #48
+  31a9dc:	9b0c7d4b 	mul	x11, x10, x12
+  31a9e0:	9bcc7d4a 	umulh	x10, x10, x12
+  31a9e4:	f9401fec 	ldr	x12, [sp, #56]
+  31a9e8:	ca0b014a 	eor	x10, x10, x11
+  31a9ec:	9b0c7d4b 	mul	x11, x10, x12
+  31a9f0:	9bcc7d4c 	umulh	x12, x10, x12
+  31a9f4:	4b0a03ea 	neg	w10, w10
+  31a9f8:	ca0b018b 	eor	x11, x12, x11
+  31a9fc:	9aca2d6b 	ror	x11, x11, x10
+  31aa00:	d379fd6a 	lsr	x10, x11, #57
+  31aa04:	0e010d40 	dup	v0.8b, w10
+  31aa08:	aa1f03ea 	mov	x10, xzr
+  31aa0c:	f94027ec 	ldr	x12, [sp, #72]
+  31aa10:	8a0c016b 	and	x11, x11, x12
+  31aa14:	f94023ec 	ldr	x12, [sp, #64]
+  31aa18:	fc6b6981 	ldr	d1, [x12, x11]
+  31aa1c:	2e208c22 	cmeq	v2.8b, v1.8b, v0.8b
+  31aa20:	9e66004c 	fmov	x12, d2
+  31aa24:	f201c18c 	ands	x12, x12, #0x8080808080808080
+  31aa28:	54000200 	b.eq	31aa68 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1b48>  // b.none
+  31aa2c:	dac0018d 	rbit	x13, x12
+  31aa30:	f94027ee 	ldr	x14, [sp, #72]
+  31aa34:	dac011ad 	clz	x13, x13
+  31aa38:	8b4d0d6d 	add	x13, x11, x13, lsr #3
+  31aa3c:	8a0e01ad 	and	x13, x13, x14
+  31aa40:	f94023ee 	ldr	x14, [sp, #64]
+  31aa44:	cb0d0dcd 	sub	x13, x14, x13, lsl #3
+  31aa48:	b85f81ae 	ldur	w14, [x13, #-8]
+  31aa4c:	6b0e013f 	cmp	w9, w14
+  31aa50:	540001e0 	b.eq	31aa8c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1b6c>  // b.none
+  31aa54:	d100098d 	sub	x13, x12, #0x2
+  31aa58:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31aa5c:	ea0c01ac 	ands	x12, x13, x12
+  31aa60:	529fffed 	mov	w13, #0xffff                	// #65535
+  31aa64:	54fffe41 	b.ne	31aa2c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1b0c>  // b.any
+  31aa68:	6f07e7e2 	movi	v2.2d, #0xffffffffffffffff
+  31aa6c:	2e228c21 	cmeq	v1.8b, v1.8b, v2.8b
+  31aa70:	9e66002c 	fmov	x12, d1
+  31aa74:	b5ffe00c 	cbnz	x12, 31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>
+  31aa78:	9100214a 	add	x10, x10, #0x8
+  31aa7c:	8b0a016b 	add	x11, x11, x10
+  31aa80:	17ffffe3 	b	31aa0c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1aec>
+  31aa84:	aa1503f8 	mov	x24, x21
+  31aa88:	17fffe17 	b	31a2e4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x13c4>
+  31aa8c:	d10011a9 	sub	x9, x13, #0x4
+  31aa90:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31aa94:	529fffed 	mov	w13, #0xffff                	// #65535
+  31aa98:	b9400135 	ldr	w21, [x9]
+  31aa9c:	310006bf 	cmn	w21, #0x1
+  31aaa0:	54ffd141 	b.ne	31a4c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x15a8>  // b.any
+  31aaa4:	17fffef4 	b	31a674 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1754>
+  31aaa8:	910042e0 	add	x0, x23, #0x10
+  31aaac:	97ff251a 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31aab0:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31aab4:	5280030c 	mov	w12, #0x18                  	// #24
+  31aab8:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31aabc:	529fffed 	mov	w13, #0xffff                	// #65535
+  31aac0:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31aac4:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31aac8:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31aacc:	f94057f2 	ldr	x18, [sp, #168]
+  31aad0:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31aad4:	f85983b0 	ldur	x16, [x29, #-104]
+  31aad8:	17fffed1 	b	31a61c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x16fc>
+  31aadc:	910122e0 	add	x0, x23, #0x48
+  31aae0:	97ff25a3 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31aae4:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31aae8:	5280030c 	mov	w12, #0x18                  	// #24
+  31aaec:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31aaf0:	529fffed 	mov	w13, #0xffff                	// #65535
+  31aaf4:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31aaf8:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31aafc:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31ab00:	f94057f2 	ldr	x18, [sp, #168]
+  31ab04:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31ab08:	f85983b0 	ldur	x16, [x29, #-104]
+  31ab0c:	17ffff96 	b	31a964 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a44>
+  31ab10:	910042e0 	add	x0, x23, #0x10
+  31ab14:	97ff2500 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31ab18:	a9469ffe 	ldp	x30, x7, [sp, #104]
+  31ab1c:	5280030c 	mov	w12, #0x18                  	// #24
+  31ab20:	a94797e6 	ldp	x6, x5, [sp, #120]
+  31ab24:	529fffed 	mov	w13, #0xffff                	// #65535
+  31ab28:	a9488fe1 	ldp	x1, x3, [sp, #136]
+  31ab2c:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31ab30:	a94993e2 	ldp	x2, x4, [sp, #152]
+  31ab34:	f94057f2 	ldr	x18, [sp, #168]
+  31ab38:	a9763fb1 	ldp	x17, x15, [x29, #-160]
+  31ab3c:	f85983b0 	ldur	x16, [x29, #-104]
+  31ab40:	17ffff9a 	b	31a9a8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1a88>
+  31ab44:	52800040 	mov	w0, #0x2                   	// #2
+  31ab48:	eb1c001f 	cmp	x0, x28
+  31ab4c:	54ff2643 	b.cc	319014 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xf4>  // b.lo, b.ul, b.last
+  31ab50:	17fff921 	b	318fd4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0xb4>
+  31ab54:	a9562a89 	ldp	x9, x10, [x20, #352]
+  31ab58:	2a1f03e8 	mov	w8, wzr
+  31ab5c:	a94e9e86 	ldp	x6, x7, [x20, #232]
+  31ab60:	aa1f03e0 	mov	x0, xzr
+  31ab64:	f9409a83 	ldr	x3, [x20, #304]
+  31ab68:	f9408a84 	ldr	x4, [x20, #272]
+  31ab6c:	8b1c0212 	add	x18, x16, x28
+  31ab70:	a902abe9 	stp	x9, x10, [sp, #40]
+  31ab74:	f940a28a 	ldr	x10, [x20, #320]
+  31ab78:	9123129b 	add	x27, x20, #0x8c4
+  31ab7c:	f940aa89 	ldr	x9, [x20, #336]
+  31ab80:	f9409285 	ldr	x5, [x20, #288]
+  31ab84:	d10004de 	sub	x30, x6, #0x1
+  31ab88:	f9407e8f 	ldr	x15, [x20, #248]
+  31ab8c:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31ab90:	12800016 	mov	w22, #0xffffffff            	// #-1
+  31ab94:	a909abe9 	stp	x9, x10, [sp, #152]
+  31ab98:	b94cc689 	ldr	w9, [x20, #3268]
+  31ab9c:	a957ae8a 	ldp	x10, x11, [x20, #376]
+  31aba0:	b9008bf1 	str	w17, [sp, #136]
+  31aba4:	b9004be9 	str	w9, [sp, #72]
+  31aba8:	39733289 	ldrb	w9, [x20, #3276]
+  31abac:	a907cbe3 	stp	x3, x18, [sp, #120]
+  31abb0:	b90043e9 	str	w9, [sp, #64]
+  31abb4:	b94cca89 	ldr	w9, [x20, #3272]
+  31abb8:	f90013ea 	str	x10, [sp, #32]
+  31abbc:	f9001fe9 	str	x9, [sp, #56]
+  31abc0:	f940c689 	ldr	x9, [x20, #392]
+  31abc4:	a90693e5 	stp	x5, x4, [sp, #104]
+  31abc8:	a900afe9 	stp	x9, x11, [sp, #8]
+  31abcc:	a94daa89 	ldp	x9, x10, [x20, #216]
+  31abd0:	a9059be7 	stp	x7, x6, [sp, #88]
+  31abd4:	f9002bfe 	str	x30, [sp, #80]
+  31abd8:	a9382ba9 	stp	x9, x10, [x29, #-128]
+  31abdc:	f9405e8a 	ldr	x10, [x20, #184]
+  31abe0:	f9402289 	ldr	x9, [x20, #64]
+  31abe4:	f9004bef 	str	x15, [sp, #144]
+  31abe8:	a9372ba9 	stp	x9, x10, [x29, #-144]
+  31abec:	b24083e9 	mov	x9, #0x1ffffffff           	// #8589934591
+  31abf0:	a94caa8b 	ldp	x11, x10, [x20, #200]
+  31abf4:	9e670128 	fmov	d8, x9
+  31abf8:	12800009 	mov	w9, #0xffffffff            	// #-1
+  31abfc:	aa1003f4 	mov	x20, x16
+  31ac00:	a9362faa 	stp	x10, x11, [x29, #-160]
+  31ac04:	aa1003eb 	mov	x11, x16
+  31ac08:	14000009 	b	31ac2c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1d0c>
+  31ac0c:	f94057fc 	ldr	x28, [sp, #168]
+  31ac10:	2a1f03e8 	mov	w8, wzr
+  31ac14:	aa0903f5 	mov	x21, x9
+  31ac18:	eb12029f 	cmp	x20, x18
+  31ac1c:	aa1503e9 	mov	x9, x21
+  31ac20:	aa1403eb 	mov	x11, x20
+  31ac24:	aa1c03e0 	mov	x0, x28
+  31ac28:	540043a0 	b.eq	31b49c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x257c>  // b.none
+  31ac2c:	38c0168c 	ldrsb	w12, [x20], #1
+  31ac30:	12001d8a 	and	w10, w12, #0xff
+  31ac34:	37f8018c 	tbnz	w12, #31, 31ac64 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1d44>
+  31ac38:	f85f83a2 	ldur	x2, [x29, #-8]
+  31ac3c:	cb0b000b 	sub	x11, x0, x11
+  31ac40:	8b14017c 	add	x28, x11, x20
+  31ac44:	53067d4b 	lsr	w11, w10, #6
+  31ac48:	f86b586c 	ldr	x12, [x3, w11, uxtw #3]
+  31ac4c:	9aca258d 	lsr	x13, x12, x10
+  31ac50:	37000ced 	tbnz	w13, #0, 31adec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1ecc>
+  31ac54:	5280002b 	mov	w11, #0x1                   	// #1
+  31ac58:	7102015f 	cmp	w10, #0x80
+  31ac5c:	54001f02 	b.cs	31b03c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x211c>  // b.hs, b.nlast
+  31ac60:	14000076 	b	31ae38 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f18>
+  31ac64:	3940056c 	ldrb	w12, [x11, #1]
+  31ac68:	f85f83a2 	ldur	x2, [x29, #-8]
+  31ac6c:	7103815f 	cmp	w10, #0xe0
+  31ac70:	1200158c 	and	w12, w12, #0x3f
+  31ac74:	54000943 	b.cc	31ad9c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1e7c>  // b.lo, b.ul, b.last
+  31ac78:	3940096d 	ldrb	w13, [x11, #2]
+  31ac7c:	7103c15f 	cmp	w10, #0xf0
+  31ac80:	120015ad 	and	w13, w13, #0x3f
+  31ac84:	2a0c19ad 	orr	w13, w13, w12, lsl #6
+  31ac88:	1200114c 	and	w12, w10, #0x1f
+  31ac8c:	540009c3 	b.cc	31adc4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1ea4>  // b.lo, b.ul, b.last
+  31ac90:	39400d6a 	ldrb	w10, [x11, #3]
+  31ac94:	91001174 	add	x20, x11, #0x4
+  31ac98:	1200154a 	and	w10, w10, #0x3f
+  31ac9c:	2a0d194a 	orr	w10, w10, w13, lsl #6
+  31aca0:	330e098a 	bfi	w10, w12, #18, #3
+  31aca4:	cb0b000b 	sub	x11, x0, x11
+  31aca8:	7140415f 	cmp	w10, #0x10, lsl #12
+  31acac:	8b14017c 	add	x28, x11, x20
+  31acb0:	54000963 	b.cc	31addc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1ebc>  // b.lo, b.ul, b.last
+  31acb4:	529b000b 	mov	w11, #0xd800                	// #55296
+  31acb8:	52bffdec 	mov	w12, #0xffef0000            	// #-1114112
+  31acbc:	4a0b014b 	eor	w11, w10, w11
+  31acc0:	0b0c016b 	add	w11, w11, w12
+  31acc4:	1120018c 	add	w12, w12, #0x800
+  31acc8:	6b0c017f 	cmp	w11, w12
+  31accc:	54000ba3 	b.cc	31ae40 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f20>  // b.lo, b.ul, b.last
+  31acd0:	f94013eb 	ldr	x11, [sp, #32]
+  31acd4:	b4000b6b 	cbz	x11, 31ae40 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f20>
+  31acd8:	d28fe5ad 	mov	x13, #0x7f2d                	// #32557
+  31acdc:	f94007ec 	ldr	x12, [sp, #8]
+  31ace0:	2a0a03eb 	mov	w11, w10
+  31ace4:	f2a992ad 	movk	x13, #0x4c95, lsl #16
+  31ace8:	f2de85ad 	movk	x13, #0xf42d, lsl #32
+  31acec:	ca0b018b 	eor	x11, x12, x11
+  31acf0:	f2eb0a2d 	movk	x13, #0x5851, lsl #48
+  31acf4:	9b0d7d6c 	mul	x12, x11, x13
+  31acf8:	9bcd7d6b 	umulh	x11, x11, x13
+  31acfc:	f9400bed 	ldr	x13, [sp, #16]
+  31ad00:	ca0c016b 	eor	x11, x11, x12
+  31ad04:	9b0d7d6c 	mul	x12, x11, x13
+  31ad08:	9bcd7d6d 	umulh	x13, x11, x13
+  31ad0c:	4b0b03eb 	neg	w11, w11
+  31ad10:	ca0c01ac 	eor	x12, x13, x12
+  31ad14:	9acb2d8c 	ror	x12, x12, x11
+  31ad18:	d379fd8b 	lsr	x11, x12, #57
+  31ad1c:	0e010d60 	dup	v0.8b, w11
+  31ad20:	aa1f03eb 	mov	x11, xzr
+  31ad24:	f9401bed 	ldr	x13, [sp, #48]
+  31ad28:	8a0d018c 	and	x12, x12, x13
+  31ad2c:	f94017ed 	ldr	x13, [sp, #40]
+  31ad30:	fc6c69a1 	ldr	d1, [x13, x12]
+  31ad34:	2e208c22 	cmeq	v2.8b, v1.8b, v0.8b
+  31ad38:	9e66004d 	fmov	x13, d2
+  31ad3c:	f201c1ad 	ands	x13, x13, #0x8080808080808080
+  31ad40:	54000200 	b.eq	31ad80 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1e60>  // b.none
+  31ad44:	dac001ae 	rbit	x14, x13
+  31ad48:	f9401bef 	ldr	x15, [sp, #48]
+  31ad4c:	dac011ce 	clz	x14, x14
+  31ad50:	8b4e0d8e 	add	x14, x12, x14, lsr #3
+  31ad54:	8a0f01ce 	and	x14, x14, x15
+  31ad58:	f94017ef 	ldr	x15, [sp, #40]
+  31ad5c:	cb0e0dee 	sub	x14, x15, x14, lsl #3
+  31ad60:	b85f81cf 	ldur	w15, [x14, #-8]
+  31ad64:	6b0f015f 	cmp	w10, w15
+  31ad68:	54000700 	b.eq	31ae48 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f28>  // b.none
+  31ad6c:	d10009ae 	sub	x14, x13, #0x2
+  31ad70:	f9404bef 	ldr	x15, [sp, #144]
+  31ad74:	ea0d01cd 	ands	x13, x14, x13
+  31ad78:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31ad7c:	54fffe41 	b.ne	31ad44 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1e24>  // b.any
+  31ad80:	6f07e7e2 	movi	v2.2d, #0xffffffffffffffff
+  31ad84:	2e228c21 	cmeq	v1.8b, v1.8b, v2.8b
+  31ad88:	9e66002d 	fmov	x13, d1
+  31ad8c:	b500152d 	cbnz	x13, 31b030 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2110>
+  31ad90:	9100216b 	add	x11, x11, #0x8
+  31ad94:	8b0b018c 	add	x12, x12, x11
+  31ad98:	17ffffe3 	b	31ad24 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1e04>
+  31ad9c:	331a114c 	bfi	w12, w10, #6, #5
+  31ada0:	91000974 	add	x20, x11, #0x2
+  31ada4:	2a0c03ea 	mov	w10, w12
+  31ada8:	cb0b000b 	sub	x11, x0, x11
+  31adac:	8b14017c 	add	x28, x11, x20
+  31adb0:	53067d4b 	lsr	w11, w10, #6
+  31adb4:	f86b586c 	ldr	x12, [x3, w11, uxtw #3]
+  31adb8:	9aca258d 	lsr	x13, x12, x10
+  31adbc:	3700018d 	tbnz	w13, #0, 31adec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1ecc>
+  31adc0:	17ffffa5 	b	31ac54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1d34>
+  31adc4:	2a0c31aa 	orr	w10, w13, w12, lsl #12
+  31adc8:	91000d74 	add	x20, x11, #0x3
+  31adcc:	cb0b000b 	sub	x11, x0, x11
+  31add0:	7140415f 	cmp	w10, #0x10, lsl #12
+  31add4:	8b14017c 	add	x28, x11, x20
+  31add8:	54fff6e2 	b.cs	31acb4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1d94>  // b.hs, b.nlast
+  31addc:	53067d4b 	lsr	w11, w10, #6
+  31ade0:	f86b586c 	ldr	x12, [x3, w11, uxtw #3]
+  31ade4:	9aca258d 	lsr	x13, x12, x10
+  31ade8:	3607f36d 	tbz	w13, #0, 31ac54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1d34>
+  31adec:	1200154d 	and	w13, w10, #0x3f
+  31adf0:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+  31adf4:	9acd202d 	lsl	x13, x1, x13
+  31adf8:	8a2d018c 	bic	x12, x12, x13
+  31adfc:	9e670180 	fmov	d0, x12
+  31ae00:	f94053ec 	ldr	x12, [sp, #160]
+  31ae04:	b86b598b 	ldr	w11, [x12, w11, uxtw #2]
+  31ae08:	0e205800 	cnt	v0.8b, v0.8b
+  31ae0c:	0e31b800 	addv	b0, v0.8b
+  31ae10:	9e66000c 	fmov	x12, d0
+  31ae14:	8b0b018b 	add	x11, x12, x11
+  31ae18:	f9404fec 	ldr	x12, [sp, #152]
+  31ae1c:	8b0b098c 	add	x12, x12, x11, lsl #2
+  31ae20:	5280002b 	mov	w11, #0x1                   	// #1
+  31ae24:	b9400195 	ldr	w21, [x12]
+  31ae28:	310006bf 	cmn	w21, #0x1
+  31ae2c:	540001c1 	b.ne	31ae64 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f44>  // b.any
+  31ae30:	7102015f 	cmp	w10, #0x80
+  31ae34:	54001042 	b.cs	31b03c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x211c>  // b.hs, b.nlast
+  31ae38:	52800035 	mov	w21, #0x1                   	// #1
+  31ae3c:	14000086 	b	31b054 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2134>
+  31ae40:	52800095 	mov	w21, #0x4                   	// #4
+  31ae44:	14000084 	b	31b054 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2134>
+  31ae48:	f9404bef 	ldr	x15, [sp, #144]
+  31ae4c:	2a1f03eb 	mov	w11, wzr
+  31ae50:	d10011cc 	sub	x12, x14, #0x4
+  31ae54:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31ae58:	b9400195 	ldr	w21, [x12]
+  31ae5c:	310006bf 	cmn	w21, #0x1
+  31ae60:	54fffe80 	b.eq	31ae30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f10>  // b.none
+  31ae64:	eb0e02df 	cmp	x22, x14
+  31ae68:	54000de0 	b.eq	31b024 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2104>  // b.none
+  31ae6c:	aa1502c8 	orr	x8, x22, x21
+  31ae70:	5280030d 	mov	w13, #0x18                  	// #24
+  31ae74:	f108011f 	cmp	x8, #0x200
+  31ae78:	54000302 	b.cs	31aed8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1fb8>  // b.hs, b.nlast
+  31ae7c:	d376d6c8 	lsl	x8, x22, #10
+  31ae80:	529fffe9 	mov	w9, #0xffff                	// #65535
+  31ae84:	aa150508 	orr	x8, x8, x21, lsl #1
+  31ae88:	78686888 	ldrh	w8, [x4, x8]
+  31ae8c:	eb09011f 	cmp	x8, x9
+  31ae90:	540008e0 	b.eq	31afac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x208c>  // b.none
+  31ae94:	f86878b8 	ldr	x24, [x5, x8, lsl #3]
+  31ae98:	f9402efa 	ldr	x26, [x23, #88]
+  31ae9c:	f94026e8 	ldr	x8, [x23, #72]
+  31aea0:	eb08035f 	cmp	x26, x8
+  31aea4:	540008e1 	b.ne	31afc0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x20a0>  // b.any
+  31aea8:	910122e0 	add	x0, x23, #0x48
+  31aeac:	97ff24b0 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31aeb0:	a9451ffe 	ldp	x30, x7, [sp, #80]
+  31aeb4:	5280030d 	mov	w13, #0x18                  	// #24
+  31aeb8:	a94617e6 	ldp	x6, x5, [sp, #96]
+  31aebc:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31aec0:	a9470fe4 	ldp	x4, x3, [sp, #112]
+  31aec4:	f9404bef 	ldr	x15, [sp, #144]
+  31aec8:	f94043f2 	ldr	x18, [sp, #128]
+  31aecc:	b9408bf1 	ldr	w17, [sp, #136]
+  31aed0:	f85983b0 	ldur	x16, [x29, #-104]
+  31aed4:	1400003b 	b	31afc0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x20a0>
+  31aed8:	aa1682a8 	orr	x8, x21, x22, lsl #32
+  31aedc:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31aee0:	8a4933c0 	and	x0, x30, x9, lsr #12
+  31aee4:	b4014f66 	cbz	x6, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31aee8:	d346fd2a 	lsr	x10, x9, #6
+  31aeec:	5280002b 	mov	w11, #0x1                   	// #1
+  31aef0:	9ac92169 	lsl	x9, x11, x9
+  31aef4:	9aca216a 	lsl	x10, x11, x10
+  31aef8:	f85883ab 	ldur	x11, [x29, #-120]
+  31aefc:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31af00:	aa090149 	orr	x9, x10, x9
+  31af04:	ea2b013f 	bics	xzr, x9, x11
+  31af08:	54000521 	b.ne	31afac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x208c>  // b.any
+  31af0c:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31af10:	ca487909 	eor	x9, x8, x8, lsr #30
+  31af14:	f85803ab 	ldur	x11, [x29, #-128]
+  31af18:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31af1c:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31af20:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31af24:	9b0a7d29 	mul	x9, x9, x10
+  31af28:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31af2c:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31af30:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31af34:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31af38:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31af3c:	9b0a7d29 	mul	x9, x9, x10
+  31af40:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  31af44:	ca090149 	eor	x9, x10, x9
+  31af48:	a9772bac 	ldp	x12, x10, [x29, #-144]
+  31af4c:	9bc97d4a 	umulh	x10, x10, x9
+  31af50:	386a698a 	ldrb	w10, [x12, x10]
+  31af54:	ca0a016a 	eor	x10, x11, x10
+  31af58:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31af5c:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31af60:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31af64:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31af68:	9b0b7d4a 	mul	x10, x10, x11
+  31af6c:	ca090149 	eor	x9, x10, x9
+  31af70:	a9762bab 	ldp	x11, x10, [x29, #-160]
+  31af74:	9b0b7d29 	mul	x9, x9, x11
+  31af78:	9bca7d20 	umulh	x0, x9, x10
+  31af7c:	eb0001ff 	cmp	x15, x0
+  31af80:	54015149 	b.ls	31d9a8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a88>  // b.plast
+  31af84:	8b0010e9 	add	x9, x7, x0, lsl #4
+  31af88:	f940012a 	ldr	x10, [x9]
+  31af8c:	eb08015f 	cmp	x10, x8
+  31af90:	540000e1 	b.ne	31afac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x208c>  // b.any
+  31af94:	f9400538 	ldr	x24, [x9, #8]
+  31af98:	f9402efa 	ldr	x26, [x23, #88]
+  31af9c:	f94026e8 	ldr	x8, [x23, #72]
+  31afa0:	eb08035f 	cmp	x26, x8
+  31afa4:	540000e1 	b.ne	31afc0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x20a0>  // b.any
+  31afa8:	17ffffc0 	b	31aea8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f88>
+  31afac:	92800018 	mov	x24, #0xffffffffffffffff    	// #-1
+  31afb0:	f9402efa 	ldr	x26, [x23, #88]
+  31afb4:	f94026e8 	ldr	x8, [x23, #72]
+  31afb8:	eb08035f 	cmp	x26, x8
+  31afbc:	54fff760 	b.eq	31aea8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f88>  // b.none
+  31afc0:	f9402ae8 	ldr	x8, [x23, #80]
+  31afc4:	0e040f40 	dup	v0.2s, w26
+  31afc8:	d360ff09 	lsr	x9, x24, #32
+  31afcc:	9b0d2348 	madd	x8, x26, x13, x8
+  31afd0:	b100071f 	cmn	x24, #0x1
+  31afd4:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31afd8:	29005909 	stp	w9, w22, [x8]
+  31afdc:	12007709 	and	w9, w24, #0x3fffffff
+  31afe0:	29012515 	stp	w21, w9, [x8, #8]
+  31afe4:	91000749 	add	x9, x26, #0x1
+  31afe8:	fd000900 	str	d0, [x8, #16]
+  31afec:	f9002ee9 	str	x9, [x23, #88]
+  31aff0:	540001a0 	b.eq	31b024 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2104>  // b.none
+  31aff4:	f94012f6 	ldr	x22, [x23, #32]
+  31aff8:	f9400ae8 	ldr	x8, [x23, #16]
+  31affc:	b3407f58 	bfxil	x24, x26, #0, #32
+  31b000:	2a1f03f9 	mov	w25, wzr
+  31b004:	eb0802df 	cmp	x22, x8
+  31b008:	2a1f03e8 	mov	w8, wzr
+  31b00c:	54002100 	b.eq	31b42c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x250c>  // b.none
+  31b010:	f9400ee9 	ldr	x9, [x23, #24]
+  31b014:	910006ca 	add	x10, x22, #0x1
+  31b018:	f8367938 	str	x24, [x9, x22, lsl #3]
+  31b01c:	f90012ea 	str	x10, [x23, #32]
+  31b020:	14000002 	b	31b028 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2108>
+  31b024:	2a1f03e8 	mov	w8, wzr
+  31b028:	aa1503f6 	mov	x22, x21
+  31b02c:	17fffefb 	b	31ac18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cf8>
+  31b030:	2a1f03eb 	mov	w11, wzr
+  31b034:	7102015f 	cmp	w10, #0x80
+  31b038:	54fff003 	b.cc	31ae38 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1f18>  // b.lo, b.ul, b.last
+  31b03c:	7100017f 	cmp	w11, #0x0
+  31b040:	5280006b 	mov	w11, #0x3                   	// #3
+  31b044:	9a8b156b 	cinc	x11, x11, eq	// eq = none
+  31b048:	7120015f 	cmp	w10, #0x800
+  31b04c:	5280004a 	mov	w10, #0x2                   	// #2
+  31b050:	9a8b3155 	csel	x21, x10, x11, cc	// cc = lo, ul, last
+  31b054:	ab0002a1 	adds	x1, x21, x0
+  31b058:	54006c82 	b.cs	31bde8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ec8>  // b.hs, b.nlast
+  31b05c:	eb02003f 	cmp	x1, x2
+  31b060:	54006c48 	b.hi	31bde8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ec8>  // b.pmore
+  31b064:	34001151 	cbz	w17, 31b28c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x236c>
+  31b068:	8b000218 	add	x24, x16, x0
+  31b06c:	aa1603f9 	mov	x25, x22
+  31b070:	5280030d 	mov	w13, #0x18                  	// #24
+  31b074:	f90057fc 	str	x28, [sp, #168]
+  31b078:	14000003 	b	31b084 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2164>
+  31b07c:	f10006b5 	subs	x21, x21, #0x1
+  31b080:	54ffdc60 	b.eq	31ac0c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cec>  // b.none
+  31b084:	38401708 	ldrb	w8, [x24], #1
+  31b088:	b8687b7c 	ldr	w28, [x27, x8, lsl #2]
+  31b08c:	3100079f 	cmn	w28, #0x1
+  31b090:	54ffff60 	b.eq	31b07c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x215c>  // b.none
+  31b094:	eb0e033f 	cmp	x25, x14
+  31b098:	54000d60 	b.eq	31b244 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2324>  // b.none
+  31b09c:	aa1c0328 	orr	x8, x25, x28
+  31b0a0:	f108011f 	cmp	x8, #0x200
+  31b0a4:	54000302 	b.cs	31b104 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21e4>  // b.hs, b.nlast
+  31b0a8:	d376d728 	lsl	x8, x25, #10
+  31b0ac:	529fffe9 	mov	w9, #0xffff                	// #65535
+  31b0b0:	aa1c0508 	orr	x8, x8, x28, lsl #1
+  31b0b4:	78686888 	ldrh	w8, [x4, x8]
+  31b0b8:	eb09011f 	cmp	x8, x9
+  31b0bc:	540008e0 	b.eq	31b1d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22b8>  // b.none
+  31b0c0:	f86878b6 	ldr	x22, [x5, x8, lsl #3]
+  31b0c4:	f9402efa 	ldr	x26, [x23, #88]
+  31b0c8:	f94026e8 	ldr	x8, [x23, #72]
+  31b0cc:	eb08035f 	cmp	x26, x8
+  31b0d0:	540008e1 	b.ne	31b1ec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22cc>  // b.any
+  31b0d4:	910122e0 	add	x0, x23, #0x48
+  31b0d8:	97ff2425 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31b0dc:	a9451ffe 	ldp	x30, x7, [sp, #80]
+  31b0e0:	5280030d 	mov	w13, #0x18                  	// #24
+  31b0e4:	a94617e6 	ldp	x6, x5, [sp, #96]
+  31b0e8:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31b0ec:	a9470fe4 	ldp	x4, x3, [sp, #112]
+  31b0f0:	f9404bef 	ldr	x15, [sp, #144]
+  31b0f4:	f94043f2 	ldr	x18, [sp, #128]
+  31b0f8:	b9408bf1 	ldr	w17, [sp, #136]
+  31b0fc:	f85983b0 	ldur	x16, [x29, #-104]
+  31b100:	1400003b 	b	31b1ec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22cc>
+  31b104:	aa198388 	orr	x8, x28, x25, lsl #32
+  31b108:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31b10c:	8a4933c0 	and	x0, x30, x9, lsr #12
+  31b110:	b4013e06 	cbz	x6, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31b114:	d346fd2a 	lsr	x10, x9, #6
+  31b118:	5280002b 	mov	w11, #0x1                   	// #1
+  31b11c:	9ac92169 	lsl	x9, x11, x9
+  31b120:	9aca216a 	lsl	x10, x11, x10
+  31b124:	f85883ab 	ldur	x11, [x29, #-120]
+  31b128:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31b12c:	aa090149 	orr	x9, x10, x9
+  31b130:	ea2b013f 	bics	xzr, x9, x11
+  31b134:	54000521 	b.ne	31b1d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22b8>  // b.any
+  31b138:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31b13c:	ca487909 	eor	x9, x8, x8, lsr #30
+  31b140:	f85803ab 	ldur	x11, [x29, #-128]
+  31b144:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31b148:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31b14c:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31b150:	9b0a7d29 	mul	x9, x9, x10
+  31b154:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31b158:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31b15c:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31b160:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31b164:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31b168:	9b0a7d29 	mul	x9, x9, x10
+  31b16c:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  31b170:	ca090149 	eor	x9, x10, x9
+  31b174:	a9772bac 	ldp	x12, x10, [x29, #-144]
+  31b178:	9bc97d4a 	umulh	x10, x10, x9
+  31b17c:	386a698a 	ldrb	w10, [x12, x10]
+  31b180:	ca0a016a 	eor	x10, x11, x10
+  31b184:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31b188:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31b18c:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31b190:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31b194:	9b0b7d4a 	mul	x10, x10, x11
+  31b198:	ca090149 	eor	x9, x10, x9
+  31b19c:	a9762bab 	ldp	x11, x10, [x29, #-160]
+  31b1a0:	9b0b7d29 	mul	x9, x9, x11
+  31b1a4:	9bca7d20 	umulh	x0, x9, x10
+  31b1a8:	eb0001ff 	cmp	x15, x0
+  31b1ac:	54013fe9 	b.ls	31d9a8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a88>  // b.plast
+  31b1b0:	8b0010e9 	add	x9, x7, x0, lsl #4
+  31b1b4:	f940012a 	ldr	x10, [x9]
+  31b1b8:	eb08015f 	cmp	x10, x8
+  31b1bc:	540000e1 	b.ne	31b1d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22b8>  // b.any
+  31b1c0:	f9400536 	ldr	x22, [x9, #8]
+  31b1c4:	f9402efa 	ldr	x26, [x23, #88]
+  31b1c8:	f94026e8 	ldr	x8, [x23, #72]
+  31b1cc:	eb08035f 	cmp	x26, x8
+  31b1d0:	540000e1 	b.ne	31b1ec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x22cc>  // b.any
+  31b1d4:	17ffffc0 	b	31b0d4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21b4>
+  31b1d8:	92800016 	mov	x22, #0xffffffffffffffff    	// #-1
+  31b1dc:	f9402efa 	ldr	x26, [x23, #88]
+  31b1e0:	f94026e8 	ldr	x8, [x23, #72]
+  31b1e4:	eb08035f 	cmp	x26, x8
+  31b1e8:	54fff760 	b.eq	31b0d4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x21b4>  // b.none
+  31b1ec:	f9402ae8 	ldr	x8, [x23, #80]
+  31b1f0:	0e040f40 	dup	v0.2s, w26
+  31b1f4:	d360fec9 	lsr	x9, x22, #32
+  31b1f8:	9b0d2348 	madd	x8, x26, x13, x8
+  31b1fc:	b10006df 	cmn	x22, #0x1
+  31b200:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31b204:	29006509 	stp	w9, w25, [x8]
+  31b208:	120076c9 	and	w9, w22, #0x3fffffff
+  31b20c:	2901251c 	stp	w28, w9, [x8, #8]
+  31b210:	91000749 	add	x9, x26, #0x1
+  31b214:	fd000900 	str	d0, [x8, #16]
+  31b218:	f9002ee9 	str	x9, [x23, #88]
+  31b21c:	54000140 	b.eq	31b244 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2324>  // b.none
+  31b220:	f94012f9 	ldr	x25, [x23, #32]
+  31b224:	f9400ae8 	ldr	x8, [x23, #16]
+  31b228:	eb08033f 	cmp	x25, x8
+  31b22c:	54000180 	b.eq	31b25c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x233c>  // b.none
+  31b230:	f9400ee8 	ldr	x8, [x23, #24]
+  31b234:	b3407f56 	bfxil	x22, x26, #0, #32
+  31b238:	91000729 	add	x9, x25, #0x1
+  31b23c:	f8397916 	str	x22, [x8, x25, lsl #3]
+  31b240:	f90012e9 	str	x9, [x23, #32]
+  31b244:	aa1c03e9 	mov	x9, x28
+  31b248:	aa1c03f6 	mov	x22, x28
+  31b24c:	f10006b5 	subs	x21, x21, #0x1
+  31b250:	aa1c03f9 	mov	x25, x28
+  31b254:	54fff181 	b.ne	31b084 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2164>  // b.any
+  31b258:	17fffe6d 	b	31ac0c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cec>
+  31b25c:	910042e0 	add	x0, x23, #0x10
+  31b260:	97ff232d 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31b264:	a9451ffe 	ldp	x30, x7, [sp, #80]
+  31b268:	5280030d 	mov	w13, #0x18                  	// #24
+  31b26c:	a94617e6 	ldp	x6, x5, [sp, #96]
+  31b270:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31b274:	a9470fe4 	ldp	x4, x3, [sp, #112]
+  31b278:	f9404bef 	ldr	x15, [sp, #144]
+  31b27c:	f94043f2 	ldr	x18, [sp, #128]
+  31b280:	b9408bf1 	ldr	w17, [sp, #136]
+  31b284:	f85983b0 	ldur	x16, [x29, #-104]
+  31b288:	17ffffea 	b	31b230 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2310>
+  31b28c:	b9404bea 	ldr	w10, [sp, #72]
+  31b290:	5280030d 	mov	w13, #0x18                  	// #24
+  31b294:	34ffcc0a 	cbz	w10, 31ac14 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cf4>
+  31b298:	b94043ea 	ldr	w10, [sp, #64]
+  31b29c:	0a080148 	and	w8, w10, w8
+  31b2a0:	37000088 	tbnz	w8, #0, 31b2b0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2390>
+  31b2a4:	f9401fea 	ldr	x10, [sp, #56]
+  31b2a8:	eb0e015f 	cmp	x10, x14
+  31b2ac:	54000061 	b.ne	31b2b8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2398>  // b.any
+  31b2b0:	52800028 	mov	w8, #0x1                   	// #1
+  31b2b4:	17fffe58 	b	31ac14 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cf4>
+  31b2b8:	eb0e02df 	cmp	x22, x14
+  31b2bc:	540000a1 	b.ne	31b2d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x23b0>  // b.any
+  31b2c0:	52800028 	mov	w8, #0x1                   	// #1
+  31b2c4:	aa0a03f6 	mov	x22, x10
+  31b2c8:	aa0a03f5 	mov	x21, x10
+  31b2cc:	17fffe53 	b	31ac18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cf8>
+  31b2d0:	aa0a02c8 	orr	x8, x22, x10
+  31b2d4:	f108011f 	cmp	x8, #0x200
+  31b2d8:	54000122 	b.cs	31b2fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x23dc>  // b.hs, b.nlast
+  31b2dc:	d376d6c8 	lsl	x8, x22, #10
+  31b2e0:	529fffe9 	mov	w9, #0xffff                	// #65535
+  31b2e4:	aa0a0508 	orr	x8, x8, x10, lsl #1
+  31b2e8:	78686888 	ldrh	w8, [x4, x8]
+  31b2ec:	eb09011f 	cmp	x8, x9
+  31b2f0:	54000680 	b.eq	31b3c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24a0>  // b.none
+  31b2f4:	f86878b8 	ldr	x24, [x5, x8, lsl #3]
+  31b2f8:	14000033 	b	31b3c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24a4>
+  31b2fc:	aa168148 	orr	x8, x10, x22, lsl #32
+  31b300:	9ac85fe9 	crc32cx	w9, wzr, x8
+  31b304:	8a4933c0 	and	x0, x30, x9, lsr #12
+  31b308:	b4012e46 	cbz	x6, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31b30c:	d346fd2a 	lsr	x10, x9, #6
+  31b310:	5280002b 	mov	w11, #0x1                   	// #1
+  31b314:	9ac92169 	lsl	x9, x11, x9
+  31b318:	9aca216a 	lsl	x10, x11, x10
+  31b31c:	f85883ab 	ldur	x11, [x29, #-120]
+  31b320:	f860796b 	ldr	x11, [x11, x0, lsl #3]
+  31b324:	aa090149 	orr	x9, x10, x9
+  31b328:	ea2b013f 	bics	xzr, x9, x11
+  31b32c:	540004a1 	b.ne	31b3c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24a0>  // b.any
+  31b330:	d29cb72a 	mov	x10, #0xe5b9                	// #58809
+  31b334:	ca487909 	eor	x9, x8, x8, lsr #30
+  31b338:	f85803ab 	ldur	x11, [x29, #-128]
+  31b33c:	f2a39c8a 	movk	x10, #0x1ce4, lsl #16
+  31b340:	f2c8edaa 	movk	x10, #0x476d, lsl #32
+  31b344:	f2f7eb0a 	movk	x10, #0xbf58, lsl #48
+  31b348:	9b0a7d29 	mul	x9, x9, x10
+  31b34c:	d2823d6a 	mov	x10, #0x11eb                	// #4587
+  31b350:	f2a2662a 	movk	x10, #0x1331, lsl #16
+  31b354:	f2c9376a 	movk	x10, #0x49bb, lsl #32
+  31b358:	f2f29a0a 	movk	x10, #0x94d0, lsl #48
+  31b35c:	ca496d29 	eor	x9, x9, x9, lsr #27
+  31b360:	9b0a7d29 	mul	x9, x9, x10
+  31b364:	ca497d6a 	eor	x10, x11, x9, lsr #31
+  31b368:	ca090149 	eor	x9, x10, x9
+  31b36c:	a9772bac 	ldp	x12, x10, [x29, #-144]
+  31b370:	9bc97d4a 	umulh	x10, x10, x9
+  31b374:	386a698a 	ldrb	w10, [x12, x10]
+  31b378:	ca0a016a 	eor	x10, x11, x10
+  31b37c:	d28152ab 	mov	x11, #0xa95                 	// #2709
+  31b380:	f2a4e44b 	movk	x11, #0x2722, lsl #16
+  31b384:	f2d836eb 	movk	x11, #0xc1b7, lsl #32
+  31b388:	f2ea2f8b 	movk	x11, #0x517c, lsl #48
+  31b38c:	9b0b7d4a 	mul	x10, x10, x11
+  31b390:	ca090149 	eor	x9, x10, x9
+  31b394:	a9762bab 	ldp	x11, x10, [x29, #-160]
+  31b398:	9b0b7d29 	mul	x9, x9, x11
+  31b39c:	9bca7d20 	umulh	x0, x9, x10
+  31b3a0:	eb0001ff 	cmp	x15, x0
+  31b3a4:	54013029 	b.ls	31d9a8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a88>  // b.plast
+  31b3a8:	8b0010e9 	add	x9, x7, x0, lsl #4
+  31b3ac:	f940012a 	ldr	x10, [x9]
+  31b3b0:	eb08015f 	cmp	x10, x8
+  31b3b4:	54000061 	b.ne	31b3c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24a0>  // b.any
+  31b3b8:	f9400538 	ldr	x24, [x9, #8]
+  31b3bc:	14000002 	b	31b3c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24a4>
+  31b3c0:	92800018 	mov	x24, #0xffffffffffffffff    	// #-1
+  31b3c4:	f9402ef5 	ldr	x21, [x23, #88]
+  31b3c8:	f94026e8 	ldr	x8, [x23, #72]
+  31b3cc:	eb0802bf 	cmp	x21, x8
+  31b3d0:	540004e0 	b.eq	31b46c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x254c>  // b.none
+  31b3d4:	f9402ae8 	ldr	x8, [x23, #80]
+  31b3d8:	0e040ea0 	dup	v0.2s, w21
+  31b3dc:	d360ff09 	lsr	x9, x24, #32
+  31b3e0:	9b0d22a8 	madd	x8, x21, x13, x8
+  31b3e4:	f9401fea 	ldr	x10, [sp, #56]
+  31b3e8:	b100071f 	cmn	x24, #0x1
+  31b3ec:	0ea88400 	add	v0.2s, v0.2s, v8.2s
+  31b3f0:	29005909 	stp	w9, w22, [x8]
+  31b3f4:	12007709 	and	w9, w24, #0x3fffffff
+  31b3f8:	2901250a 	stp	w10, w9, [x8, #8]
+  31b3fc:	910006a9 	add	x9, x21, #0x1
+  31b400:	fd000900 	str	d0, [x8, #16]
+  31b404:	f9002ee9 	str	x9, [x23, #88]
+  31b408:	540002a0 	b.eq	31b45c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x253c>  // b.none
+  31b40c:	f94012f6 	ldr	x22, [x23, #32]
+  31b410:	f9400ae8 	ldr	x8, [x23, #16]
+  31b414:	b3407eb8 	bfxil	x24, x21, #0, #32
+  31b418:	52800039 	mov	w25, #0x1                   	// #1
+  31b41c:	aa0a03f5 	mov	x21, x10
+  31b420:	eb0802df 	cmp	x22, x8
+  31b424:	52800028 	mov	w8, #0x1                   	// #1
+  31b428:	54ffdf41 	b.ne	31b010 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x20f0>  // b.any
+  31b42c:	910042e0 	add	x0, x23, #0x10
+  31b430:	97ff22b9 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31b434:	a9451ffe 	ldp	x30, x7, [sp, #80]
+  31b438:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31b43c:	a94617e6 	ldp	x6, x5, [sp, #96]
+  31b440:	2a1903e8 	mov	w8, w25
+  31b444:	a9470fe4 	ldp	x4, x3, [sp, #112]
+  31b448:	f9404bef 	ldr	x15, [sp, #144]
+  31b44c:	f94043f2 	ldr	x18, [sp, #128]
+  31b450:	b9408bf1 	ldr	w17, [sp, #136]
+  31b454:	f85983b0 	ldur	x16, [x29, #-104]
+  31b458:	17fffeee 	b	31b010 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x20f0>
+  31b45c:	52800028 	mov	w8, #0x1                   	// #1
+  31b460:	aa0a03f5 	mov	x21, x10
+  31b464:	aa0a03f6 	mov	x22, x10
+  31b468:	17fffdec 	b	31ac18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x1cf8>
+  31b46c:	910122e0 	add	x0, x23, #0x48
+  31b470:	97ff233f 	bl	2e416c <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe20merge_hot_cold_queue5EntryE8grow_oneBU_>
+  31b474:	a9451ffe 	ldp	x30, x7, [sp, #80]
+  31b478:	5280030d 	mov	w13, #0x18                  	// #24
+  31b47c:	a94617e6 	ldp	x6, x5, [sp, #96]
+  31b480:	1280000e 	mov	w14, #0xffffffff            	// #-1
+  31b484:	a9470fe4 	ldp	x4, x3, [sp, #112]
+  31b488:	f9404bef 	ldr	x15, [sp, #144]
+  31b48c:	f94043f2 	ldr	x18, [sp, #128]
+  31b490:	b9408bf1 	ldr	w17, [sp, #136]
+  31b494:	f85983b0 	ldur	x16, [x29, #-104]
+  31b498:	17ffffcf 	b	31b3d4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x24b4>
+  31b49c:	f9402ee8 	ldr	x8, [x23, #88]
+  31b4a0:	b4000148 	cbz	x8, 31b4c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x25a8>
+  31b4a4:	52800309 	mov	w9, #0x18                  	// #24
+  31b4a8:	f9402aea 	ldr	x10, [x23, #80]
+  31b4ac:	9b092908 	madd	x8, x8, x9, x10
+  31b4b0:	12800009 	mov	w9, #0xffffffff            	// #-1
+  31b4b4:	b81fc109 	stur	w9, [x8, #-4]
+  31b4b8:	f9402ee8 	ldr	x8, [x23, #88]
+  31b4bc:	f85903b4 	ldur	x20, [x29, #-112]
+  31b4c0:	b50001e8 	cbnz	x8, 31b4fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x25dc>
+  31b4c4:	140008cd 	b	31d7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x48d8>
+  31b4c8:	12800008 	mov	w8, #0xffffffff            	// #-1
+  31b4cc:	eb0802bf 	cmp	x21, x8
+  31b4d0:	54000041 	b.ne	31b4d8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x25b8>  // b.any
+  31b4d4:	140008c9 	b	31d7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x48d8>
+  31b4d8:	f9400268 	ldr	x8, [x19]
+  31b4dc:	b4004528 	cbz	x8, 31bd80 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e60>
+  31b4e0:	f9400668 	ldr	x8, [x19, #8]
+  31b4e4:	52800029 	mov	w9, #0x1                   	// #1
+  31b4e8:	b9000115 	str	w21, [x8]
+  31b4ec:	f9000a69 	str	x9, [x19, #16]
+  31b4f0:	f9402ee8 	ldr	x8, [x23, #88]
+  31b4f4:	f85903b4 	ldur	x20, [x29, #-112]
+  31b4f8:	b4011808 	cbz	x8, 31d7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x48d8>
+  31b4fc:	f94012e1 	ldr	x1, [x23, #32]
+  31b500:	f100083f 	cmp	x1, #0x2
+  31b504:	540119e2 	b.cs	31d840 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4920>  // b.hs, b.nlast
+  31b508:	a94e669a 	ldp	x26, x25, [x20, #224]
+  31b50c:	2a1f03e6 	mov	w6, wzr
+  31b510:	f9406e89 	ldr	x9, [x20, #216]
+  31b514:	f9407a8b 	ldr	x11, [x20, #240]
+  31b518:	2a1f03e5 	mov	w5, wzr
+  31b51c:	f9401aea 	ldr	x10, [x23, #48]
+  31b520:	f9408a87 	ldr	x7, [x20, #272]
+  31b524:	5280031c 	mov	w28, #0x18                  	// #24
+  31b528:	d1000728 	sub	x8, x25, #0x1
+  31b52c:	f940929e 	ldr	x30, [x20, #288]
+  31b530:	5280003b 	mov	w27, #0x1                   	// #1
+  31b534:	f81f83a8 	stur	x8, [x29, #-8]
+  31b538:	f9405e88 	ldr	x8, [x20, #184]
+  31b53c:	a93827a8 	stp	x8, x9, [x29, #-128]
+  31b540:	f9402289 	ldr	x9, [x20, #64]
+  31b544:	f9406688 	ldr	x8, [x20, #200]
+  31b548:	a93727a8 	stp	x8, x9, [x29, #-144]
+  31b54c:	f9406a88 	ldr	x8, [x20, #208]
+  31b550:	a93623ab 	stp	x11, x8, [x29, #-160]
+  31b554:	f9407e88 	ldr	x8, [x20, #248]
+  31b558:	aa0a03eb 	mov	x11, x10
+  31b55c:	f81983a8 	stur	x8, [x29, #-104]
+  31b560:	14000004 	b	31b570 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2650>
+  31b564:	5280003b 	mov	w27, #0x1                   	// #1
+  31b568:	aa0a03eb 	mov	x11, x10
+  31b56c:	f9401aea 	ldr	x10, [x23, #48]
+  31b570:	a941b2ed 	ldp	x13, x12, [x23, #24]
+  31b574:	a94522ee 	ldp	x14, x8, [x23, #80]
+  31b578:	a94042e9 	ldp	x9, x16, [x23]
+  31b57c:	a943bee1 	ldp	x1, x15, [x23, #56]
+  31b580:	eb0c01ff 	cmp	x15, x12
+  31b584:	54000222 	b.cs	31b5c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26a8>  // b.hs, b.nlast
+  31b588:	f86f79b2 	ldr	x18, [x13, x15, lsl #3]
+  31b58c:	37000229 	tbnz	w9, #0, 31b5d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26b0>
+  31b590:	b40002c1 	cbz	x1, 31b5e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26c8>
+  31b594:	f9400171 	ldr	x17, [x11]
+  31b598:	eb11025f 	cmp	x18, x17
+  31b59c:	54000269 	b.ls	31b5e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26c8>  // b.plast
+  31b5a0:	f1000421 	subs	x1, x1, #0x1
+  31b5a4:	f90002ff 	str	xzr, [x23]
+  31b5a8:	f9001ee1 	str	x1, [x23, #56]
+  31b5ac:	54000380 	b.eq	31b61c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26fc>  // b.none
+  31b5b0:	f8617972 	ldr	x18, [x11, x1, lsl #3]
+  31b5b4:	f100043f 	cmp	x1, #0x1
+  31b5b8:	54000361 	b.ne	31b624 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2704>  // b.any
+  31b5bc:	b4012061 	cbz	x1, 31d9c8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4aa8>
+  31b5c0:	f9000172 	str	x18, [x11]
+  31b5c4:	1400003a 	b	31b6ac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x278c>
+  31b5c8:	92800012 	mov	x18, #0xffffffffffffffff    	// #-1
+  31b5cc:	3607fe29 	tbz	w9, #0, 31b590 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2670>
+  31b5d0:	eb10025f 	cmp	x18, x16
+  31b5d4:	540000a9 	b.ls	31b5e8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26c8>  // b.plast
+  31b5d8:	aa1f03e9 	mov	x9, xzr
+  31b5dc:	f90002ff 	str	xzr, [x23]
+  31b5e0:	aa1003f1 	mov	x17, x16
+  31b5e4:	14000006 	b	31b5fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26dc>
+  31b5e8:	b100065f 	cmn	x18, #0x1
+  31b5ec:	540031c0 	b.eq	31bc24 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2d04>  // b.none
+  31b5f0:	910005ef 	add	x15, x15, #0x1
+  31b5f4:	aa1203f1 	mov	x17, x18
+  31b5f8:	f90022ef 	str	x15, [x23, #64]
+  31b5fc:	2a1103e0 	mov	w0, w17
+  31b600:	eb08001f 	cmp	x0, x8
+  31b604:	54011942 	b.cs	31d92c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a0c>  // b.hs, b.nlast
+  31b608:	9bbc3812 	umaddl	x18, w0, w28, x14
+  31b60c:	b9400240 	ldr	w0, [x18]
+  31b610:	eb51801f 	cmp	x0, x17, lsr #32
+  31b614:	54fffb61 	b.ne	31b580 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2660>  // b.any
+  31b618:	1400002b 	b	31b6c4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x27a4>
+  31b61c:	aa0103e9 	mov	x9, x1
+  31b620:	17fffff7 	b	31b5fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26dc>
+  31b624:	aa1f03e3 	mov	x3, xzr
+  31b628:	aa1f03e9 	mov	x9, xzr
+  31b62c:	52800022 	mov	w2, #0x1                   	// #1
+  31b630:	91000860 	add	x0, x3, #0x2
+  31b634:	eb01001f 	cmp	x0, x1
+  31b638:	540000a2 	b.cs	31b64c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x272c>  // b.hs, b.nlast
+  31b63c:	f8607963 	ldr	x3, [x11, x0, lsl #3]
+  31b640:	f8627964 	ldr	x4, [x11, x2, lsl #3]
+  31b644:	eb04007f 	cmp	x3, x4
+  31b648:	54000043 	b.cc	31b650 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2730>  // b.lo, b.ul, b.last
+  31b64c:	aa0203e0 	mov	x0, x2
+  31b650:	eb01001f 	cmp	x0, x1
+  31b654:	54011742 	b.cs	31d93c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a1c>  // b.hs, b.nlast
+  31b658:	f8607964 	ldr	x4, [x11, x0, lsl #3]
+  31b65c:	eb12009f 	cmp	x4, x18
+  31b660:	54000162 	b.cs	31b68c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x276c>  // b.hs, b.nlast
+  31b664:	eb01013f 	cmp	x9, x1
+  31b668:	54011702 	b.cs	31d948 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a28>  // b.hs, b.nlast
+  31b66c:	52800022 	mov	w2, #0x1                   	// #1
+  31b670:	d37ff803 	lsl	x3, x0, #1
+  31b674:	f8297964 	str	x4, [x11, x9, lsl #3]
+  31b678:	b37ff802 	bfi	x2, x0, #1, #63
+  31b67c:	aa0003e9 	mov	x9, x0
+  31b680:	eb01005f 	cmp	x2, x1
+  31b684:	54fffd63 	b.cc	31b630 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2710>  // b.lo, b.ul, b.last
+  31b688:	14000002 	b	31b690 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2770>
+  31b68c:	aa0903e0 	mov	x0, x9
+  31b690:	eb01001f 	cmp	x0, x1
+  31b694:	540119c2 	b.cs	31d9cc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4aac>  // b.hs, b.nlast
+  31b698:	f100043f 	cmp	x1, #0x1
+  31b69c:	f8207972 	str	x18, [x11, x0, lsl #3]
+  31b6a0:	54000060 	b.eq	31b6ac <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x278c>  // b.none
+  31b6a4:	aa1f03e9 	mov	x9, xzr
+  31b6a8:	17ffffd5 	b	31b5fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26dc>
+  31b6ac:	f9001eff 	str	xzr, [x23, #56]
+  31b6b0:	aa1f03e1 	mov	x1, xzr
+  31b6b4:	52800029 	mov	w9, #0x1                   	// #1
+  31b6b8:	f9400150 	ldr	x16, [x10]
+  31b6bc:	a90042fb 	stp	x27, x16, [x23]
+  31b6c0:	17ffffcf 	b	31b5fc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x26dc>
+  31b6c4:	2941da54 	ldp	w20, w22, [x18, #12]
+  31b6c8:	12800008 	mov	w8, #0xffffffff            	// #-1
+  31b6cc:	b9401655 	ldr	w21, [x18, #20]
+  31b6d0:	5280002f 	mov	w15, #0x1                   	// #1
+  31b6d4:	b9000248 	str	w8, [x18]
+  31b6d8:	a94562fb 	ldp	x27, x24, [x23, #80]
+  31b6dc:	eb0802df 	cmp	x22, x8
+  31b6e0:	1a8602a6 	csel	w6, w21, w6, eq	// eq = none
+  31b6e4:	1a850285 	csel	w5, w20, w5, eq	// eq = none
+  31b6e8:	54000da0 	b.eq	31b89c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x297c>  // b.none
+  31b6ec:	eb16031f 	cmp	x24, x22
+  31b6f0:	540119a9 	b.ls	31da24 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b04>  // b.plast
+  31b6f4:	9bbc6ec8 	umaddl	x8, w22, w28, x27
+  31b6f8:	b9400509 	ldr	w9, [x8, #4]
+  31b6fc:	2a14012b 	orr	w11, w9, w20
+  31b700:	7108017f 	cmp	w11, #0x200
+  31b704:	54000102 	b.cs	31b724 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2804>  // b.hs, b.nlast
+  31b708:	2a092689 	orr	w9, w20, w9, lsl #9
+  31b70c:	529fffeb 	mov	w11, #0xffff                	// #65535
+  31b710:	786958e9 	ldrh	w9, [x7, w9, uxtw #1]
+  31b714:	eb0b013f 	cmp	x9, x11
+  31b718:	540006e0 	b.eq	31b7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x28d4>  // b.none
+  31b71c:	f8697bc9 	ldr	x9, [x30, x9, lsl #3]
+  31b720:	14000036 	b	31b7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x28d8>
+  31b724:	aa098289 	orr	x9, x20, x9, lsl #32
+  31b728:	f85f83ac 	ldur	x12, [x29, #-8]
+  31b72c:	9ac95feb 	crc32cx	w11, wzr, x9
+  31b730:	8a4b3180 	and	x0, x12, x11, lsr #12
+  31b734:	b4010cf9 	cbz	x25, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31b738:	d346fd6c 	lsr	x12, x11, #6
+  31b73c:	5280002d 	mov	w13, #0x1                   	// #1
+  31b740:	5280002f 	mov	w15, #0x1                   	// #1
+  31b744:	9acb21ab 	lsl	x11, x13, x11
+  31b748:	9acc21ac 	lsl	x12, x13, x12
+  31b74c:	f8607b4d 	ldr	x13, [x26, x0, lsl #3]
+  31b750:	aa0b018b 	orr	x11, x12, x11
+  31b754:	ea2d017f 	bics	xzr, x11, x13
+  31b758:	540004e1 	b.ne	31b7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x28d4>  // b.any
+  31b75c:	d29cb72c 	mov	x12, #0xe5b9                	// #58809
+  31b760:	ca49792b 	eor	x11, x9, x9, lsr #30
+  31b764:	f85883ad 	ldur	x13, [x29, #-120]
+  31b768:	f2a39c8c 	movk	x12, #0x1ce4, lsl #16
+  31b76c:	f2c8edac 	movk	x12, #0x476d, lsl #32
+  31b770:	f2f7eb0c 	movk	x12, #0xbf58, lsl #48
+  31b774:	9b0c7d6b 	mul	x11, x11, x12
+  31b778:	d2823d6c 	mov	x12, #0x11eb                	// #4587
+  31b77c:	f2a2662c 	movk	x12, #0x1331, lsl #16
+  31b780:	f2c9376c 	movk	x12, #0x49bb, lsl #32
+  31b784:	f2f29a0c 	movk	x12, #0x94d0, lsl #48
+  31b788:	ca4b6d6b 	eor	x11, x11, x11, lsr #27
+  31b78c:	9b0c7d6b 	mul	x11, x11, x12
+  31b790:	ca4b7dac 	eor	x12, x13, x11, lsr #31
+  31b794:	ca0b018b 	eor	x11, x12, x11
+  31b798:	a977b3ae 	ldp	x14, x12, [x29, #-136]
+  31b79c:	9bcb7d8c 	umulh	x12, x12, x11
+  31b7a0:	386c69cc 	ldrb	w12, [x14, x12]
+  31b7a4:	ca0c01ac 	eor	x12, x13, x12
+  31b7a8:	d28152ad 	mov	x13, #0xa95                 	// #2709
+  31b7ac:	f2a4e44d 	movk	x13, #0x2722, lsl #16
+  31b7b0:	f2d836ed 	movk	x13, #0xc1b7, lsl #32
+  31b7b4:	f2ea2f8d 	movk	x13, #0x517c, lsl #48
+  31b7b8:	9b0d7d8c 	mul	x12, x12, x13
+  31b7bc:	ca0b018b 	eor	x11, x12, x11
+  31b7c0:	a976b3ad 	ldp	x13, x12, [x29, #-152]
+  31b7c4:	9b0d7d6b 	mul	x11, x11, x13
+  31b7c8:	9bcc7d60 	umulh	x0, x11, x12
+  31b7cc:	f85983ab 	ldur	x11, [x29, #-104]
+  31b7d0:	eb00017f 	cmp	x11, x0
+  31b7d4:	54011409 	b.ls	31da54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b34>  // b.plast
+  31b7d8:	f85603ab 	ldur	x11, [x29, #-160]
+  31b7dc:	8b00116b 	add	x11, x11, x0, lsl #4
+  31b7e0:	f940016c 	ldr	x12, [x11]
+  31b7e4:	eb09019f 	cmp	x12, x9
+  31b7e8:	54000061 	b.ne	31b7f4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x28d4>  // b.any
+  31b7ec:	f9400569 	ldr	x9, [x11, #8]
+  31b7f0:	14000002 	b	31b7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x28d8>
+  31b7f4:	92800009 	mov	x9, #0xffffffffffffffff    	// #-1
+  31b7f8:	d360fd2b 	lsr	x11, x9, #32
+  31b7fc:	1200752c 	and	w12, w9, #0x3fffffff
+  31b800:	b100053f 	cmn	x9, #0x1
+  31b804:	29013114 	stp	w20, w12, [x8, #8]
+  31b808:	b900010b 	str	w11, [x8]
+  31b80c:	b9001515 	str	w21, [x8, #20]
+  31b810:	54000460 	b.eq	31b89c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x297c>  // b.none
+  31b814:	f9400fe8 	ldr	x8, [sp, #24]
+  31b818:	f81903ba 	stur	x26, [x29, #-112]
+  31b81c:	f90057f9 	str	x25, [sp, #168]
+  31b820:	f940011a 	ldr	x26, [x8]
+  31b824:	92607d28 	and	x8, x9, #0xffffffff00000000
+  31b828:	aa160119 	orr	x25, x8, x22
+  31b82c:	b4000dba 	cbz	x26, 31b9e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ac0>
+  31b830:	f94016e8 	ldr	x8, [x23, #40]
+  31b834:	eb08035f 	cmp	x26, x8
+  31b838:	540019c0 	b.eq	31bb70 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2c50>  // b.none
+  31b83c:	f9400fe8 	ldr	x8, [sp, #24]
+  31b840:	91000741 	add	x1, x26, #0x1
+  31b844:	aa1a03e0 	mov	x0, x26
+  31b848:	f83a7959 	str	x25, [x10, x26, lsl #3]
+  31b84c:	f9000101 	str	x1, [x8]
+  31b850:	d1000408 	sub	x8, x0, #0x1
+  31b854:	d341fd08 	lsr	x8, x8, #1
+  31b858:	eb1a011f 	cmp	x8, x26
+  31b85c:	54010988 	b.hi	31d98c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a6c>  // b.pmore
+  31b860:	f8687949 	ldr	x9, [x10, x8, lsl #3]
+  31b864:	eb19013f 	cmp	x9, x25
+  31b868:	54000109 	b.ls	31b888 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2968>  // b.plast
+  31b86c:	eb1a001f 	cmp	x0, x26
+  31b870:	54010968 	b.hi	31d99c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a7c>  // b.pmore
+  31b874:	f8207949 	str	x9, [x10, x0, lsl #3]
+  31b878:	aa0803e0 	mov	x0, x8
+  31b87c:	b5fffea8 	cbnz	x8, 31b850 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2930>
+  31b880:	f9400fe8 	ldr	x8, [sp, #24]
+  31b884:	f9400101 	ldr	x1, [x8]
+  31b888:	f85903ba 	ldur	x26, [x29, #-112]
+  31b88c:	eb01001f 	cmp	x0, x1
+  31b890:	54010d42 	b.cs	31da38 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b18>  // b.hs, b.nlast
+  31b894:	f8207959 	str	x25, [x10, x0, lsl #3]
+  31b898:	f94057f9 	ldr	x25, [sp, #168]
+  31b89c:	310006bf 	cmn	w21, #0x1
+  31b8a0:	54ffe620 	b.eq	31b564 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2644>  // b.none
+  31b8a4:	eb15031f 	cmp	x24, x21
+  31b8a8:	54010b49 	b.ls	31da10 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4af0>  // b.plast
+  31b8ac:	9bbc6ea8 	umaddl	x8, w21, w28, x27
+  31b8b0:	b9400909 	ldr	w9, [x8, #8]
+  31b8b4:	2a14012b 	orr	w11, w9, w20
+  31b8b8:	7108017f 	cmp	w11, #0x200
+  31b8bc:	54000102 	b.cs	31b8dc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x29bc>  // b.hs, b.nlast
+  31b8c0:	2a142529 	orr	w9, w9, w20, lsl #9
+  31b8c4:	529fffeb 	mov	w11, #0xffff                	// #65535
+  31b8c8:	786958e9 	ldrh	w9, [x7, w9, uxtw #1]
+  31b8cc:	eb0b013f 	cmp	x9, x11
+  31b8d0:	54000b00 	b.eq	31ba30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b10>  // b.none
+  31b8d4:	f8697bc9 	ldr	x9, [x30, x9, lsl #3]
+  31b8d8:	14000057 	b	31ba34 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b14>
+  31b8dc:	aa148129 	orr	x9, x9, x20, lsl #32
+  31b8e0:	f85f83ac 	ldur	x12, [x29, #-8]
+  31b8e4:	9ac95feb 	crc32cx	w11, wzr, x9
+  31b8e8:	8a4b3180 	and	x0, x12, x11, lsr #12
+  31b8ec:	b400ff39 	cbz	x25, 31d8d0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x49b0>
+  31b8f0:	d346fd6c 	lsr	x12, x11, #6
+  31b8f4:	5280003b 	mov	w27, #0x1                   	// #1
+  31b8f8:	f8607b4d 	ldr	x13, [x26, x0, lsl #3]
+  31b8fc:	9acb236b 	lsl	x11, x27, x11
+  31b900:	9acc236c 	lsl	x12, x27, x12
+  31b904:	aa0b018b 	orr	x11, x12, x11
+  31b908:	ea2d017f 	bics	xzr, x11, x13
+  31b90c:	540005a1 	b.ne	31b9c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2aa0>  // b.any
+  31b910:	d29cb72c 	mov	x12, #0xe5b9                	// #58809
+  31b914:	ca49792b 	eor	x11, x9, x9, lsr #30
+  31b918:	f85883ad 	ldur	x13, [x29, #-120]
+  31b91c:	f2a39c8c 	movk	x12, #0x1ce4, lsl #16
+  31b920:	f2c8edac 	movk	x12, #0x476d, lsl #32
+  31b924:	f2f7eb0c 	movk	x12, #0xbf58, lsl #48
+  31b928:	9b0c7d6b 	mul	x11, x11, x12
+  31b92c:	d2823d6c 	mov	x12, #0x11eb                	// #4587
+  31b930:	f2a2662c 	movk	x12, #0x1331, lsl #16
+  31b934:	f2c9376c 	movk	x12, #0x49bb, lsl #32
+  31b938:	f2f29a0c 	movk	x12, #0x94d0, lsl #48
+  31b93c:	ca4b6d6b 	eor	x11, x11, x11, lsr #27
+  31b940:	9b0c7d6b 	mul	x11, x11, x12
+  31b944:	ca4b7dac 	eor	x12, x13, x11, lsr #31
+  31b948:	ca0b018b 	eor	x11, x12, x11
+  31b94c:	a977b3ae 	ldp	x14, x12, [x29, #-136]
+  31b950:	9bcb7d8c 	umulh	x12, x12, x11
+  31b954:	386c69cc 	ldrb	w12, [x14, x12]
+  31b958:	ca0c01ac 	eor	x12, x13, x12
+  31b95c:	d28152ad 	mov	x13, #0xa95                 	// #2709
+  31b960:	f2a4e44d 	movk	x13, #0x2722, lsl #16
+  31b964:	f2d836ed 	movk	x13, #0xc1b7, lsl #32
+  31b968:	f2ea2f8d 	movk	x13, #0x517c, lsl #48
+  31b96c:	9b0d7d8c 	mul	x12, x12, x13
+  31b970:	ca0b018b 	eor	x11, x12, x11
+  31b974:	a976b3ad 	ldp	x13, x12, [x29, #-152]
+  31b978:	9b0d7d6b 	mul	x11, x11, x13
+  31b97c:	9bcc7d60 	umulh	x0, x11, x12
+  31b980:	f85983ab 	ldur	x11, [x29, #-104]
+  31b984:	eb00017f 	cmp	x11, x0
+  31b988:	54010669 	b.ls	31da54 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b34>  // b.plast
+  31b98c:	f85603ab 	ldur	x11, [x29, #-160]
+  31b990:	8b00116b 	add	x11, x11, x0, lsl #4
+  31b994:	f940016c 	ldr	x12, [x11]
+  31b998:	eb09019f 	cmp	x12, x9
+  31b99c:	54000121 	b.ne	31b9c0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2aa0>  // b.any
+  31b9a0:	f9400569 	ldr	x9, [x11, #8]
+  31b9a4:	d360fd2b 	lsr	x11, x9, #32
+  31b9a8:	1200752c 	and	w12, w9, #0x3fffffff
+  31b9ac:	b100053f 	cmn	x9, #0x1
+  31b9b0:	2901d90c 	stp	w12, w22, [x8, #12]
+  31b9b4:	2900510b 	stp	w11, w20, [x8]
+  31b9b8:	540004c1 	b.ne	31ba50 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b30>  // b.any
+  31b9bc:	17fffeeb 	b	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>
+  31b9c0:	92800009 	mov	x9, #0xffffffffffffffff    	// #-1
+  31b9c4:	d360fd2b 	lsr	x11, x9, #32
+  31b9c8:	1200752c 	and	w12, w9, #0x3fffffff
+  31b9cc:	b100053f 	cmn	x9, #0x1
+  31b9d0:	2901d90c 	stp	w12, w22, [x8, #12]
+  31b9d4:	2900510b 	stp	w11, w20, [x8]
+  31b9d8:	540003c1 	b.ne	31ba50 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b30>  // b.any
+  31b9dc:	17fffee3 	b	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>
+  31b9e0:	a94022e9 	ldp	x9, x8, [x23]
+  31b9e4:	f90002ff 	str	xzr, [x23]
+  31b9e8:	b4000989 	cbz	x9, 31bb18 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2bf8>
+  31b9ec:	f94016e9 	ldr	x9, [x23, #40]
+  31b9f0:	eb19011f 	cmp	x8, x25
+  31b9f4:	9a99311a 	csel	x26, x8, x25, cc	// cc = lo, ul, last
+  31b9f8:	9a998119 	csel	x25, x8, x25, hi	// hi = pmore
+  31b9fc:	f100053f 	cmp	x9, #0x1
+  31ba00:	54000f69 	b.ls	31bbec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ccc>  // b.plast
+  31ba04:	aa1f03e8 	mov	x8, xzr
+  31ba08:	f9401aea 	ldr	x10, [x23, #48]
+  31ba0c:	8b080d49 	add	x9, x10, x8, lsl #3
+  31ba10:	91000908 	add	x8, x8, #0x2
+  31ba14:	a900653a 	stp	x26, x25, [x9]
+  31ba18:	f9001ee8 	str	x8, [x23, #56]
+  31ba1c:	f94057f9 	ldr	x25, [sp, #168]
+  31ba20:	f85903ba 	ldur	x26, [x29, #-112]
+  31ba24:	310006bf 	cmn	w21, #0x1
+  31ba28:	54fff3e1 	b.ne	31b8a4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2984>  // b.any
+  31ba2c:	17fffece 	b	31b564 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2644>
+  31ba30:	92800009 	mov	x9, #0xffffffffffffffff    	// #-1
+  31ba34:	5280003b 	mov	w27, #0x1                   	// #1
+  31ba38:	d360fd2b 	lsr	x11, x9, #32
+  31ba3c:	1200752c 	and	w12, w9, #0x3fffffff
+  31ba40:	b100053f 	cmn	x9, #0x1
+  31ba44:	2901d90c 	stp	w12, w22, [x8, #12]
+  31ba48:	2900510b 	stp	w11, w20, [x8]
+  31ba4c:	54ffd8e0 	b.eq	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>  // b.none
+  31ba50:	f9400fe8 	ldr	x8, [sp, #24]
+  31ba54:	f9400116 	ldr	x22, [x8]
+  31ba58:	92607d28 	and	x8, x9, #0xffffffff00000000
+  31ba5c:	aa150114 	orr	x20, x8, x21
+  31ba60:	b4000396 	cbz	x22, 31bad0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2bb0>
+  31ba64:	f94016e8 	ldr	x8, [x23, #40]
+  31ba68:	eb0802df 	cmp	x22, x8
+  31ba6c:	54000620 	b.eq	31bb30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2c10>  // b.none
+  31ba70:	f9401ae9 	ldr	x9, [x23, #48]
+  31ba74:	910006c1 	add	x1, x22, #0x1
+  31ba78:	aa1603e0 	mov	x0, x22
+  31ba7c:	f8367934 	str	x20, [x9, x22, lsl #3]
+  31ba80:	f9001ee1 	str	x1, [x23, #56]
+  31ba84:	d1000408 	sub	x8, x0, #0x1
+  31ba88:	d341fd08 	lsr	x8, x8, #1
+  31ba8c:	eb16011f 	cmp	x8, x22
+  31ba90:	5400f7e8 	b.hi	31d98c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a6c>  // b.pmore
+  31ba94:	f868792a 	ldr	x10, [x9, x8, lsl #3]
+  31ba98:	eb14015f 	cmp	x10, x20
+  31ba9c:	54000109 	b.ls	31babc <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b9c>  // b.plast
+  31baa0:	eb16001f 	cmp	x0, x22
+  31baa4:	5400f7c8 	b.hi	31d99c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a7c>  // b.pmore
+  31baa8:	f820792a 	str	x10, [x9, x0, lsl #3]
+  31baac:	aa0803e0 	mov	x0, x8
+  31bab0:	b5fffea8 	cbnz	x8, 31ba84 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b64>
+  31bab4:	f9400fe8 	ldr	x8, [sp, #24]
+  31bab8:	f9400101 	ldr	x1, [x8]
+  31babc:	eb01001f 	cmp	x0, x1
+  31bac0:	5400fbc2 	b.cs	31da38 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b18>  // b.hs, b.nlast
+  31bac4:	f9401aea 	ldr	x10, [x23, #48]
+  31bac8:	f8207954 	str	x20, [x10, x0, lsl #3]
+  31bacc:	17fffea7 	b	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>
+  31bad0:	a94022e9 	ldp	x9, x8, [x23]
+  31bad4:	f90002ff 	str	xzr, [x23]
+  31bad8:	b40001c9 	cbz	x9, 31bb10 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2bf0>
+  31badc:	f94016e9 	ldr	x9, [x23, #40]
+  31bae0:	eb14011f 	cmp	x8, x20
+  31bae4:	9a943115 	csel	x21, x8, x20, cc	// cc = lo, ul, last
+  31bae8:	9a948114 	csel	x20, x8, x20, hi	// hi = pmore
+  31baec:	f100053f 	cmp	x9, #0x1
+  31baf0:	54000549 	b.ls	31bb98 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2c78>  // b.plast
+  31baf4:	aa1f03e8 	mov	x8, xzr
+  31baf8:	f9401aea 	ldr	x10, [x23, #48]
+  31bafc:	8b080d49 	add	x9, x10, x8, lsl #3
+  31bb00:	91000908 	add	x8, x8, #0x2
+  31bb04:	a9005135 	stp	x21, x20, [x9]
+  31bb08:	f9001ee8 	str	x8, [x23, #56]
+  31bb0c:	17fffe97 	b	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>
+  31bb10:	a90052fb 	stp	x27, x20, [x23]
+  31bb14:	17fffe95 	b	31b568 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2648>
+  31bb18:	a90066ef 	stp	x15, x25, [x23]
+  31bb1c:	f94057f9 	ldr	x25, [sp, #168]
+  31bb20:	f85903ba 	ldur	x26, [x29, #-112]
+  31bb24:	310006bf 	cmn	w21, #0x1
+  31bb28:	54ffebe1 	b.ne	31b8a4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2984>  // b.any
+  31bb2c:	17fffe8e 	b	31b564 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2644>
+  31bb30:	9100a2e0 	add	x0, x23, #0x28
+  31bb34:	2a0503f5 	mov	w21, w5
+  31bb38:	2a0603f8 	mov	w24, w6
+  31bb3c:	aa1903fb 	mov	x27, x25
+  31bb40:	aa0703f9 	mov	x25, x7
+  31bb44:	f81903ba 	stur	x26, [x29, #-112]
+  31bb48:	aa1e03fa 	mov	x26, x30
+  31bb4c:	97ff20f2 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31bb50:	aa1a03fe 	mov	x30, x26
+  31bb54:	f85903ba 	ldur	x26, [x29, #-112]
+  31bb58:	aa1903e7 	mov	x7, x25
+  31bb5c:	aa1b03f9 	mov	x25, x27
+  31bb60:	5280003b 	mov	w27, #0x1                   	// #1
+  31bb64:	2a1803e6 	mov	w6, w24
+  31bb68:	2a1503e5 	mov	w5, w21
+  31bb6c:	17ffffc1 	b	31ba70 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2b50>
+  31bb70:	9100a2e0 	add	x0, x23, #0x28
+  31bb74:	b900a3e5 	str	w5, [sp, #160]
+  31bb78:	b9009be6 	str	w6, [sp, #152]
+  31bb7c:	a9089ffe 	stp	x30, x7, [sp, #136]
+  31bb80:	97ff20e5 	bl	2e3f14 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecINtNtB7_2rc2RcINtNtCs25zxrg8kZAJ_4core4cell7RefCellNtNtNtNtCsw4G6Y4zsI4_9tk_encode6models7unigram7lattice4NodeEEE8grow_oneB1J_>
+  31bb84:	a9489ffe 	ldp	x30, x7, [sp, #136]
+  31bb88:	b9409be6 	ldr	w6, [sp, #152]
+  31bb8c:	b940a3e5 	ldr	w5, [sp, #160]
+  31bb90:	f9401aea 	ldr	x10, [x23, #48]
+  31bb94:	17ffff2a 	b	31b83c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x291c>
+  31bb98:	9100a2e0 	add	x0, x23, #0x28
+  31bb9c:	aa1f03e1 	mov	x1, xzr
+  31bba0:	52800042 	mov	w2, #0x2                   	// #2
+  31bba4:	52800103 	mov	w3, #0x8                   	// #8
+  31bba8:	52800104 	mov	w4, #0x8                   	// #8
+  31bbac:	2a0503f6 	mov	w22, w5
+  31bbb0:	2a0603f8 	mov	w24, w6
+  31bbb4:	aa1903fb 	mov	x27, x25
+  31bbb8:	aa0703f9 	mov	x25, x7
+  31bbbc:	f81903ba 	stur	x26, [x29, #-112]
+  31bbc0:	aa1e03fa 	mov	x26, x30
+  31bbc4:	97ff1298 	bl	2e0624 <_RINvNvMs5_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsw4G6Y4zsI4_9tk_encode>
+  31bbc8:	aa1a03fe 	mov	x30, x26
+  31bbcc:	f85903ba 	ldur	x26, [x29, #-112]
+  31bbd0:	f9401ee8 	ldr	x8, [x23, #56]
+  31bbd4:	aa1903e7 	mov	x7, x25
+  31bbd8:	aa1b03f9 	mov	x25, x27
+  31bbdc:	5280003b 	mov	w27, #0x1                   	// #1
+  31bbe0:	2a1803e6 	mov	w6, w24
+  31bbe4:	2a1603e5 	mov	w5, w22
+  31bbe8:	17ffffc4 	b	31baf8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2bd8>
+  31bbec:	9100a2e0 	add	x0, x23, #0x28
+  31bbf0:	aa1f03e1 	mov	x1, xzr
+  31bbf4:	52800042 	mov	w2, #0x2                   	// #2
+  31bbf8:	52800103 	mov	w3, #0x8                   	// #8
+  31bbfc:	52800104 	mov	w4, #0x8                   	// #8
+  31bc00:	b900a3e5 	str	w5, [sp, #160]
+  31bc04:	b9009be6 	str	w6, [sp, #152]
+  31bc08:	a9089ffe 	stp	x30, x7, [sp, #136]
+  31bc0c:	97ff1286 	bl	2e0624 <_RINvNvMs5_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsw4G6Y4zsI4_9tk_encode>
+  31bc10:	a9489ffe 	ldp	x30, x7, [sp, #136]
+  31bc14:	b9409be6 	ldr	w6, [sp, #152]
+  31bc18:	b940a3e5 	ldr	w5, [sp, #160]
+  31bc1c:	f9401ee8 	ldr	x8, [x23, #56]
+  31bc20:	17ffff7a 	b	31ba08 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2ae8>
+  31bc24:	310004df 	cmn	w6, #0x1
+  31bc28:	f9000a7f 	str	xzr, [x19, #16]
+  31bc2c:	540005c0 	b.eq	31bce4 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2dc4>  // b.none
+  31bc30:	f9402ee1 	ldr	x1, [x23, #88]
+  31bc34:	2a0603f4 	mov	w20, w6
+  31bc38:	eb14003f 	cmp	x1, x20
+  31bc3c:	5400f049 	b.ls	31da44 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4b24>  // b.plast
+  31bc40:	52800308 	mov	w8, #0x18                  	// #24
+  31bc44:	f9402ae9 	ldr	x9, [x23, #80]
+  31bc48:	9ba82688 	umaddl	x8, w20, w8, x9
+  31bc4c:	f9400269 	ldr	x9, [x19]
+  31bc50:	b9400515 	ldr	w21, [x8, #4]
+  31bc54:	b40006e9 	cbz	x9, 31bd30 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e10>
+  31bc58:	f9400668 	ldr	x8, [x19, #8]
+  31bc5c:	52800036 	mov	w22, #0x1                   	// #1
+  31bc60:	b9000115 	str	w21, [x8]
+  31bc64:	a94556f8 	ldp	x24, x21, [x23, #80]
+  31bc68:	f9400269 	ldr	x9, [x19]
+  31bc6c:	f9000a76 	str	x22, [x19, #16]
+  31bc70:	52800317 	mov	w23, #0x18                  	// #24
+  31bc74:	9b176299 	madd	x25, x20, x23, x24
+  31bc78:	eb0902df 	cmp	x22, x9
+  31bc7c:	b9400b3a 	ldr	w26, [x25, #8]
+  31bc80:	54000180 	b.eq	31bcb0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2d90>  // b.none
+  31bc84:	b836791a 	str	w26, [x8, x22, lsl #2]
+  31bc88:	910006d6 	add	x22, x22, #0x1
+  31bc8c:	eb15029f 	cmp	x20, x21
+  31bc90:	f9000a76 	str	x22, [x19, #16]
+  31bc94:	540001e2 	b.cs	31bcd0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2db0>  // b.hs, b.nlast
+  31bc98:	b9401734 	ldr	w20, [x25, #20]
+  31bc9c:	3100069f 	cmn	w20, #0x1
+  31bca0:	5400dac0 	b.eq	31d7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x48d8>  // b.none
+  31bca4:	eb1402bf 	cmp	x21, x20
+  31bca8:	54fffe68 	b.hi	31bc74 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2d54>  // b.pmore
+  31bcac:	14000730 	b	31d96c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x4a4c>
+  31bcb0:	aa1303e0 	mov	x0, x19
+  31bcb4:	97f9ece1 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  31bcb8:	a9402269 	ldp	x9, x8, [x19]
+  31bcbc:	b836791a 	str	w26, [x8, x22, lsl #2]
+  31bcc0:	910006d6 	add	x22, x22, #0x1
+  31bcc4:	eb15029f 	cmp	x20, x21
+  31bcc8:	f9000a76 	str	x22, [x19, #16]
+  31bccc:	54fffe63 	b.cc	31bc98 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2d78>  // b.lo, b.ul, b.last
+  31bcd0:	d503201f 	nop
+  31bcd4:	10628fe2 	adr	x2, 3e0ed0 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x28090>
+  31bcd8:	aa1403e0 	mov	x0, x20
+  31bcdc:	aa1503e1 	mov	x1, x21
+  31bce0:	97fa0925 	bl	19e174 <_RNvNtCs25zxrg8kZAJ_4core9panicking18panic_bounds_check>
+  31bce4:	f9400268 	ldr	x8, [x19]
+  31bce8:	b4000428 	cbz	x8, 31bd6c <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2e4c>
+  31bcec:	f9400668 	ldr	x8, [x19, #8]
+  31bcf0:	52800029 	mov	w9, #0x1                   	// #1
+  31bcf4:	b9000105 	str	w5, [x8]
+  31bcf8:	f9000a69 	str	x9, [x19, #16]
+  31bcfc:	140006bf 	b	31d7f8 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x48d8>
+  31bd00:	d503201f 	nop
+  31bd04:	10623f63 	adr	x3, 3e04f0 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x276b0>
+  31bd08:	aa1b03e0 	mov	x0, x27
+  31bd0c:	aa1903e1 	mov	x1, x25
+  31bd10:	aa1c03e2 	mov	x2, x28
+  31bd14:	97fa08e6 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bd18:	d503201f 	nop
+  31bd1c:	10623ea3 	adr	x3, 3e04f0 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x276b0>
+  31bd20:	aa1403e0 	mov	x0, x20
+  31bd24:	aa1a03e1 	mov	x1, x26
+  31bd28:	aa1c03e2 	mov	x2, x28
+  31bd2c:	97fa08e0 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bd30:	aa1303e0 	mov	x0, x19
+  31bd34:	97f9ecc1 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  31bd38:	17ffffc8 	b	31bc58 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2d38>
+  31bd3c:	d503201f 	nop
+  31bd40:	10623cc3 	adr	x3, 3e04d8 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27698>
+  31bd44:	aa1f03e0 	mov	x0, xzr
+  31bd48:	aa0203e1 	mov	x1, x2
+  31bd4c:	52800802 	mov	w2, #0x40                  	// #64
+  31bd50:	97fa08d7 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bd54:	d503201f 	nop
+  31bd58:	10623c03 	adr	x3, 3e04d8 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27698>
+  31bd5c:	aa1f03e0 	mov	x0, xzr
+  31bd60:	aa1b03e1 	mov	x1, x27
+  31bd64:	52800802 	mov	w2, #0x40                  	// #64
+  31bd68:	97fa08d1 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bd6c:	aa1303e0 	mov	x0, x19
+  31bd70:	2a0503f4 	mov	w20, w5
+  31bd74:	97f9ecb1 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  31bd78:	2a1403e5 	mov	w5, w20
+  31bd7c:	17ffffdc 	b	31bcec <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x2dcc>
+  31bd80:	aa1303e0 	mov	x0, x19
+  31bd84:	97f9ecad 	bl	197038 <_RNvMs7_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB5_6RawVecmE8grow_oneCsjjPnTovtzeN_7bit_vec>
+  31bd88:	17fffdd6 	b	31b4e0 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x25c0>
+  31bd8c:	d503201f 	nop
+  31bd90:	10623983 	adr	x3, 3e04c0 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27680>
+  31bd94:	aa1703e1 	mov	x1, x23
+  31bd98:	52800802 	mov	w2, #0x40                  	// #64
+  31bd9c:	97fa08c4 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bda0:	d503201f 	nop
+  31bda4:	106238e3 	adr	x3, 3e04c0 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27680>
+  31bda8:	aa1b03e0 	mov	x0, x27
+  31bdac:	aa1c03e1 	mov	x1, x28
+  31bdb0:	52800802 	mov	w2, #0x40                  	// #64
+  31bdb4:	97fa08be 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bdb8:	d503201f 	nop
+  31bdbc:	10623763 	adr	x3, 3e04a8 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27668>
+  31bdc0:	aa1703e0 	mov	x0, x23
+  31bdc4:	aa1c03e1 	mov	x1, x28
+  31bdc8:	52800802 	mov	w2, #0x40                  	// #64
+  31bdcc:	97fa08b8 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bdd0:	d503201f 	nop
+  31bdd4:	106236a3 	adr	x3, 3e04a8 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27668>
+  31bdd8:	aa1c03e0 	mov	x0, x28
+  31bddc:	aa1b03e1 	mov	x1, x27
+  31bde0:	52800802 	mov	w2, #0x40                  	// #64
+  31bde4:	97fa08b2 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bde8:	d503201f 	nop
+  31bdec:	10623523 	adr	x3, 3e0490 <_RNvNtNtNtCs25zxrg8kZAJ_4core7unicode12unicode_data11conversions13LOWERCASE_LUT+0x27650>
+  31bdf0:	97fa08af 	bl	19e0ac <_RNvNtNtCs25zxrg8kZAJ_4core5slice5index16slice_index_fail>
+  31bdf4:	910122e0 	add	x0, x23, #0x48
+  31bdf8:	aa1f03e1 	mov	x1, xzr
+  31bdfc:	aa1c03e2 	mov	x2, x28
+  31be00:	52800083 	mov	w3, #0x4                   	// #4
+  31be04:	52800304 	mov	w4, #0x18                  	// #24
+  31be08:	97ff1207 	bl	2e0624 <_RINvNvMs5_NtCsjrVUpNcU0Zh_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsw4G6Y4zsI4_9tk_encode>
+  31be0c:	f85983b0 	ldur	x16, [x29, #-104]
+  31be10:	f9400ae8 	ldr	x8, [x23, #16]
+  31be14:	f90012ff 	str	xzr, [x23, #32]
+  31be18:	eb08039f 	cmp	x28, x8
+  31be1c:	54fe91c9 	b.ls	319054 <_RNvMNtNtNtCsw4G6Y4zsI4_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word+0x134>  // b.plast

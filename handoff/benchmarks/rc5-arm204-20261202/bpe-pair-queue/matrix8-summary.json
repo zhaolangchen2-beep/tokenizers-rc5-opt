@@ -1,0 +1,97 @@
+{
+  "source": "matrix8.jsonl",
+  "rounds": 5,
+  "comparisons": {
+    "baseline": {
+      "requests": 50,
+      "wall_p50_ms": 10.3697,
+      "cpu_p50_ms": 44.8034,
+      "paired_change_pct": 0.0,
+      "paired_change_by_round_pct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "cache": {
+      "requests": 50,
+      "wall_p50_ms": 12.7675,
+      "cpu_p50_ms": 56.1771,
+      "paired_change_pct": 21.551,
+      "paired_change_by_round_pct": [
+        19.98,
+        22.789,
+        -2.49,
+        20.925,
+        37.736
+      ]
+    },
+    "gate16": {
+      "requests": 50,
+      "wall_p50_ms": 10.5249,
+      "cpu_p50_ms": 47.3373,
+      "paired_change_pct": 2.04,
+      "paired_change_by_round_pct": [
+        15.418,
+        2.024,
+        -2.035,
+        1.302,
+        0.731
+      ]
+    },
+    "gate24": {
+      "requests": 50,
+      "wall_p50_ms": 11.2771,
+      "cpu_p50_ms": 51.0313,
+      "paired_change_pct": 8.308,
+      "paired_change_by_round_pct": [
+        20.961,
+        8.694,
+        -5.14,
+        7.729,
+        8.412
+      ]
+    },
+    "gate48": {
+      "requests": 50,
+      "wall_p50_ms": 12.1558,
+      "cpu_p50_ms": 53.1992,
+      "paired_change_pct": 16.045,
+      "paired_change_by_round_pct": [
+        22.009,
+        15.435,
+        -6.068,
+        15.62,
+        17.119
+      ]
+    },
+    "gate8": {
+      "requests": 50,
+      "wall_p50_ms": 10.3291,
+      "cpu_p50_ms": 43.9592,
+      "paired_change_pct": 0.904,
+      "paired_change_by_round_pct": [
+        4.916,
+        32.319,
+        -0.907,
+        -1.733,
+        -0.639
+      ]
+    },
+    "gate96": {
+      "requests": 50,
+      "wall_p50_ms": 12.2967,
+      "cpu_p50_ms": 52.8299,
+      "paired_change_pct": 18.606,
+      "paired_change_by_round_pct": [
+        19.973,
+        17.617,
+        -11.497,
+        21.928,
+        19.34
+      ]
+    }
+  }
+}

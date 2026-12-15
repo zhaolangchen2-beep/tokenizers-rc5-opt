@@ -1,0 +1,35 @@
+{
+  "rounds": 8,
+  "cases": {
+    "carry-ascii": {
+      "control": "splitmix-filter",
+      "requests": 1024,
+      "paired_ms_change_pct": -19.533,
+      "p50_ms": 0.01626,
+      "p95_ms": 0.03039,
+      "control_p95_ms": 0.04084,
+      "cpu_p50_ms": 0.0169805,
+      "compile_p50_ms": 334.943475,
+      "peak_rss_p50_mib": 142.685546875,
+      "p95_change_pct_bootstrap95": [
+        -27.38,
+        -23.088
+      ]
+    },
+    "splitmix-filter": {
+      "control": "splitmix-filter",
+      "requests": 1024,
+      "paired_ms_change_pct": 0.0,
+      "p50_ms": 0.02221,
+      "p95_ms": 0.04084,
+      "control_p95_ms": 0.04084,
+      "cpu_p50_ms": 0.02291,
+      "compile_p50_ms": 334.5277145,
+      "peak_rss_p50_mib": 142.619140625,
+      "p95_change_pct_bootstrap95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

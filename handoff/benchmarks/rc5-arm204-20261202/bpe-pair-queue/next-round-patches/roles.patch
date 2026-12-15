@@ -1,0 +1,126 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/convert.rs b/tokenizers/tk-encode/src/models/bpe/convert.rs
+index a089855..2caeebc 100644
+--- a/tokenizers/tk-encode/src/models/bpe/convert.rs
++++ b/tokenizers/tk-encode/src/models/bpe/convert.rs
+@@ -74,6 +74,7 @@ impl SinkMode for MultipassSink<'_> {
+ /// The pair entries and cold queue keys, built as the symbols are produced, so the hot/cold queue
+ /// needs no intermediate array to read back.
+ struct QueueSink<'a> {
++    tables: &'a BpeTables,
+     entries: &'a mut Vec<Entry>,
+     queue: &'a mut MergeQueue,
+ }
+@@ -84,9 +85,9 @@ impl SinkMode for QueueSink<'_> {
+         let index = self.entries.len() as u32;
+         self.entries.push(Entry {
+             rank: (merge >> 32) as u32,
+-            merged_symbol: (merge & ID_MASK) as u32,
+-            left_symbol: previous,
+-            right_symbol: symbol,
++            merged_symbol: self.tables.role_symbol((merge & ID_MASK) as u32),
++            left_symbol: self.tables.role_symbol(previous),
++            right_symbol: self.tables.role_symbol(symbol),
+             left_pair_index: index.wrapping_sub(1), // u32::MAX at index 0, which is NONE
+             right_pair_index: index + 1,            // the final entry is patched in `convert_queue`
+         });
+@@ -166,7 +167,7 @@ impl BPE {
+         entries.reserve(sequence.len());
+         queue.clear(sequence.len());
+         let mut sink = SymbolSink {
+-            mode: QueueSink { entries, queue },
++            mode: QueueSink { entries, queue, tables: &self.tables },
+             previous_symbol: NO_SYMBOL,
+         };
+         self.convert(sequence, &mut sink);
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..5b359e4 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -63,13 +63,13 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+ 
+     symbols.clear();
+     if leftmost == NONE {
+-        symbols.push(collapsed_symbol);
++        symbols.push(collapsed_symbol & ID_MASK as u32);
+         return;
+     }
+     let mut index = leftmost as usize;
+-    symbols.push(entries[index].left_symbol);
++    symbols.push(entries[index].left_symbol & ID_MASK as u32);
+     loop {
+-        symbols.push(entries[index].right_symbol);
++        symbols.push(entries[index].right_symbol & ID_MASK as u32);
+         match entries[index].right_pair_index {
+             NONE => break,
+             next => index = next as usize,
+@@ -224,10 +224,10 @@ impl Entry {
+         if self.left_pair_index != NONE {
+             // the pair to the left becomes (its own left symbol, merged_symbol)
+             let left_pair = &mut entries[self.left_pair_index as usize];
+-            let merge = tables.get_value(&left_pair.left_symbol, &self.merged_symbol);
++            let merge = tables.lookup_roles(left_pair.left_symbol, self.merged_symbol);
+             left_pair.right_symbol = self.merged_symbol;
+             left_pair.rank = (merge >> 32) as u32;
+-            left_pair.merged_symbol = (merge & ID_MASK) as u32;
++            left_pair.merged_symbol = tables.role_symbol((merge & ID_MASK) as u32);
+             left_pair.right_pair_index = self.right_pair_index;
+             if merge != NO_MERGE {
+                 queue.push((merge & RANK_MASK) | self.left_pair_index as u64)
+@@ -237,10 +237,10 @@ impl Entry {
+         if self.right_pair_index != NONE {
+             // the pair to the right becomes (merged_symbol, its own right symbol)
+             let right_pair = &mut entries[self.right_pair_index as usize];
+-            let merge = tables.get_value(&self.merged_symbol, &right_pair.right_symbol);
++            let merge = tables.lookup_roles(self.merged_symbol, right_pair.right_symbol);
+             right_pair.left_symbol = self.merged_symbol;
+             right_pair.rank = (merge >> 32) as u32;
+-            right_pair.merged_symbol = (merge & ID_MASK) as u32;
++            right_pair.merged_symbol = tables.role_symbol((merge & ID_MASK) as u32);
+             right_pair.left_pair_index = self.left_pair_index;
+             if merge != NO_MERGE {
+                 queue.push((merge & RANK_MASK) | self.right_pair_index as u64)
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..f9c853f 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    roles: Box<[u8]>,
+ }
+ 
+ impl BpeTables {
+@@ -220,6 +221,9 @@ impl BpeTables {
+                 fold,
+                 byte_internal,
+                 any_unsafe: unsafe_merges > 0,
++                roles: min_rank_left.iter().zip(&min_rank_right).map(|(&left, &right)| {
++                    u8::from(left != u32::MAX) | (u8::from(right != u32::MAX) << 1)
++                }).collect(),
+             },
+             internal_id_map,
+         )
+@@ -259,6 +263,22 @@ impl BpeTables {
+         self.unmap.get(internal as usize).copied()
+     }
+ 
++    #[inline(always)]
++    pub(super) fn role_symbol(&self, id: u32) -> u32 {
++        id | ((self.roles.get(id as usize).copied().unwrap_or(0) as u32) << 30)
++    }
++
++    #[inline(always)]
++    pub(super) fn lookup_roles(&self, left: u32, right: u32) -> u64 {
++        let a = left & ID_MASK as u32;
++        let b = right & ID_MASK as u32;
++        if (a | b) >= 512 && (left & (1 << 30) == 0 || right & (1 << 31) == 0) {
++            debug_assert_eq!(self.get_value(&a, &b), u64::MAX);
++            return u64::MAX;
++        }
++        self.get_value(&a, &b)
++    }
++
+     #[inline(always)]
+     pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+         if (a | b) < 512 {

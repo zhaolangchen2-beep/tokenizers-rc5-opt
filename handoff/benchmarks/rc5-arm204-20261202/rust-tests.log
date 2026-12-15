@@ -1,0 +1,60 @@
+VL=128 bitcannon
+
+running 1 test
+test models::qwen_fused::tests::fused_planes_and_qwen_boundaries_match_rc5 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.04s
+
+
+VL=128 tk-encode
+
+running 2 tests
+test normalizers::unicode::nfc_simd::tests::simd_nfc_falls_back_for_composition_and_nonstarters_at_block_edges ... ok
+test normalizers::unicode::nfc_simd::tests::simd_nfc_prefix_agrees_with_the_pinned_unicode_tables ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.42s
+
+
+VL=256 bitcannon
+
+running 1 test
+test models::qwen_fused::tests::fused_planes_and_qwen_boundaries_match_rc5 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.04s
+
+
+VL=256 tk-encode
+
+running 2 tests
+test normalizers::unicode::nfc_simd::tests::simd_nfc_falls_back_for_composition_and_nonstarters_at_block_edges ... ok
+test normalizers::unicode::nfc_simd::tests::simd_nfc_prefix_agrees_with_the_pinned_unicode_tables ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.38s
+
+
+parity-release
+
+running 11 tests
+test byte_level_parity ... ok
+test cl100k_parity ... ok
+test classifier_matches_onig_categories ... ok
+test deepseek_parity ... ok
+test harness_discriminates - should panic ... ok
+test kimi_han_category_parity ... ok
+test kimi_parity ... ok
+test numeric_mask_matches_std_is_numeric ... ok
+test o200k_parity ... ok
+test qwen_parity ... ok
+test tekken_parity ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.71s
+
+
+tk-encode
+
+running 1 test
+test tokenizer::pipeline::tests::bpe_shards_keep_token_order_and_skip_an_unsplittable_span ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 224 filtered out; finished in 0.09s
+
+

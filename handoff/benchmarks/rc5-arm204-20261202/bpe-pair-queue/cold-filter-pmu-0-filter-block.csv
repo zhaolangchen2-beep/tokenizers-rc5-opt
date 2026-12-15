@@ -1,0 +1,7 @@
+# started on Wed Dec  2 14:27:39 2026
+
+2722329447;;cycles:u;1050807730;100.00;;
+6777549390;;instructions:u;1050807730;100.00;2.49;insn per cycle
+44974435;;branch-misses:u;1050807730;100.00;;
+80662291;;armv8_pmuv3_0/l1d_cache_refill/u;1050807730;100.00;;
+110044503;;armv8_pmuv3_0/l2d_cache_refill/u;1050807730;100.00;;

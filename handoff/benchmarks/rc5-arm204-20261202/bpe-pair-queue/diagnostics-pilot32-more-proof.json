@@ -1,0 +1,39 @@
+{
+  "case": "diagnostics-pilot32-more",
+  "cores": 1,
+  "elf_sha256": "8d6be3df59f6492a8415d3e46de5b429c79cff2176fabaf7d4fee91570287dbc",
+  "measurements": [
+    {
+      "block": 0,
+      "request": "jin-0",
+      "wall_ns": 128758550,
+      "cpu_ns": 128387610
+    },
+    {
+      "block": 0,
+      "request": "four-3",
+      "wall_ns": 145080040,
+      "cpu_ns": 144654440
+    },
+    {
+      "block": 0,
+      "request": "four-2",
+      "wall_ns": 144896960,
+      "cpu_ns": 144484030
+    },
+    {
+      "block": 0,
+      "request": "four-0",
+      "wall_ns": 132915160,
+      "cpu_ns": 132575990
+    },
+    {
+      "block": 0,
+      "request": "four-1",
+      "wall_ns": 142956050,
+      "cpu_ns": 142639550
+    }
+  ],
+  "compile_ns": 394895470,
+  "peak_rss_kib": 163496
+}

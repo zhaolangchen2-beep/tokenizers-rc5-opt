@@ -1,0 +1,18 @@
+{
+  "phase": "encode",
+  "repeats": 5,
+  "cases": 5,
+  "tokens": 13107200,
+  "full_ids_checked_before_roi": 5,
+  "affinity": [
+    256
+  ],
+  "library": "/tmp/tok-rc5-sve2.Uci20nvR/encode-output-s8FX8NjH/overlay/tokenizers/tokenizers.abi3.so",
+  "block_durations_ns": [
+    224200340,
+    222703080,
+    222515560,
+    225072690,
+    223041820
+  ]
+}

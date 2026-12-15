@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "full": 5,
+    "generated": 234
+  },
+  "filter-block": {
+    "full": 5,
+    "generated": 234
+  },
+  "pilot64": {
+    "full": 5,
+    "generated": 234
+  },
+  "pilot32": {
+    "full": 5,
+    "generated": 234
+  },
+  "pilot32-more": {
+    "full": 5,
+    "generated": 234
+  }
+}

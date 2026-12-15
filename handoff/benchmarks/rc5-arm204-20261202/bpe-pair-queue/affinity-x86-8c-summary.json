@@ -1,0 +1,63 @@
+{
+  "rounds": 8,
+  "arms": {
+    "combined-bpe": {
+      "affinity": [
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87
+      ],
+      "elf_sha256": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+      "numpy": "2.4.6",
+      "modes": {
+        "encode": {
+          "requests": 40,
+          "p50_ms": 8.044769,
+          "p95_ms": 9.448034,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        },
+        "list": {
+          "requests": 40,
+          "p50_ms": 13.3233865,
+          "p95_ms": 17.438028,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        },
+        "numpy": {
+          "requests": 40,
+          "p50_ms": 8.166279,
+          "p95_ms": 11.374265,
+          "paired_change_pct": 0.0,
+          "paired_change_ci_pct": [
+            0.0,
+            0.0
+          ],
+          "p95_change_ci_pct": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

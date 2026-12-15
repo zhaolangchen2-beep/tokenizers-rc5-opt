@@ -1,0 +1,131 @@
+{
+  "rounds": 8,
+  "modes": {
+    "encode": {
+      "splitmix-filter": {
+        "requests": 40,
+        "p50_ms": 10.23524,
+        "p95_ms": 13.10504,
+        "combined_paired_change_pct": -0.34858367122071465,
+        "combined_p95_change_interval_pct": [
+          -12.18074267382896,
+          9.745725864639398
+        ]
+      },
+      "stock": {
+        "requests": 40,
+        "p50_ms": 43.07911,
+        "p95_ms": 54.26302,
+        "combined_paired_change_pct": -74.20323696746723,
+        "combined_p95_change_interval_pct": [
+          -76.90542648599127,
+          -72.58877395272437
+        ]
+      },
+      "branch": {
+        "requests": 40,
+        "p50_ms": 10.602245,
+        "p95_ms": 13.43694,
+        "combined_paired_change_pct": -4.646918515302339,
+        "combined_p95_change_interval_pct": [
+          -7.448783227984501,
+          8.316407385163792
+        ]
+      },
+      "combined-bpe": {
+        "requests": 40,
+        "p50_ms": 10.424945,
+        "p95_ms": 13.38591,
+        "combined_paired_change_pct": 0.0,
+        "combined_p95_change_interval_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "list": {
+      "splitmix-filter": {
+        "requests": 40,
+        "p50_ms": 16.733315,
+        "p95_ms": 21.35303,
+        "combined_paired_change_pct": -0.8324117064667458,
+        "combined_p95_change_interval_pct": [
+          -10.543716353911936,
+          0.508750410583203
+        ]
+      },
+      "stock": {
+        "requests": 40,
+        "p50_ms": 48.73892,
+        "p95_ms": 62.25633,
+        "combined_paired_change_pct": -66.63984543477243,
+        "combined_p95_change_interval_pct": [
+          -70.00914533895417,
+          -65.41633595388632
+        ]
+      },
+      "branch": {
+        "requests": 40,
+        "p50_ms": 17.57165,
+        "p95_ms": 19.9556,
+        "combined_paired_change_pct": -3.615880061900273,
+        "combined_p95_change_interval_pct": [
+          -7.67286478239233,
+          11.894642341783012
+        ]
+      },
+      "combined-bpe": {
+        "requests": 40,
+        "p50_ms": 16.911125,
+        "p95_ms": 21.01406,
+        "combined_paired_change_pct": 0.0,
+        "combined_p95_change_interval_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "numpy": {
+      "splitmix-filter": {
+        "requests": 40,
+        "p50_ms": 10.383735,
+        "p95_ms": 16.28075,
+        "combined_paired_change_pct": -0.2786635969828921,
+        "combined_p95_change_interval_pct": [
+          -17.228686155877615,
+          29.118998523453634
+        ]
+      },
+      "stock": {
+        "requests": 40,
+        "p50_ms": 41.642475,
+        "p95_ms": 58.01627,
+        "combined_paired_change_pct": -75.25099731582299,
+        "combined_p95_change_interval_pct": [
+          -76.11139124759278,
+          -65.55136808360544
+        ]
+      },
+      "branch": {
+        "requests": 40,
+        "p50_ms": 10.784065,
+        "p95_ms": 15.45334,
+        "combined_paired_change_pct": -5.17896002443018,
+        "combined_p95_change_interval_pct": [
+          -18.82735221603764,
+          23.304217728982856
+        ]
+      },
+      "combined-bpe": {
+        "requests": 40,
+        "p50_ms": 10.414945,
+        "p95_ms": 15.0281,
+        "combined_paired_change_pct": 0.0,
+        "combined_p95_change_interval_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

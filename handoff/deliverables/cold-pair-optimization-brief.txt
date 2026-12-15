@@ -1,0 +1,2007 @@
+# 为 RC5 BPE 冷 pair 瓶颈寻找新优化方向
+
+请为 Tokenizers RC5 的 BPE 冷 pair 路径做一次独立性能探索。目标是
+找到当前思路之外的新机制，降低 AArch64 上的整条 encode 延迟与 CPU
+开销，同时保持 token ID、offset、合并 rank 和同优先级顺序完全一致。
+请按可验证的收益假设给出方案。附录中的源码用于定位切入点。
+
+## 公开基线
+
+- 仓库 https://github.com/huggingface/tokenizers
+- 版本 v1.0.0-rc.5，提交 1915b16c31697df364a757bfddb6841012e8f4eb
+- 当两个内部 token ID 都小于 512 时，使用 dense grid。其余 pair
+  走冷表，依次计算 AHash、通过 PtrHash 找槽、载入槽位并比较完整 key。
+- 队列初始化会查初始相邻 pair，每次有效合并又可能重算左右邻居。
+  请分别讨论初始化、邻居重写、冷表真实命中和未命中。小 span 的
+  multipass 也会查表，需要考虑它对设计收益的影响。
+
+## 已考虑的方向
+
+线程本地负缓存、分块双比特拒绝过滤、同容量单比特过滤、双比特首位
+提前返回、调整 queue/multipass 切换阈值，以及让左右邻居查表交错
+执行。可把它们当成基线、对照或可组合的方向。若沿用其中一个，写清
+新增机制和它能消除的成本。
+
+请分别考虑两类合成负载。第一类让大多数冷查询未命中。第二类模拟
+已有廉价过滤器挡住大多数未命中，剩余成本更多落在真实命中。考察
+高频 pair 集中与访问均匀两类分布，避免把重复度当作固定条件。
+
+## 希望得到的结果
+
+1. 给出至少三项机制不同的新优化方向，并按优先级排序。至少一项
+   要针对过滤后的真实命中。可从减少查表次数、降低单次查询的访存
+   深度、缩小表的工作集或改变数据布局等角度推导。
+2. 每项说明具体改动位置、能减少的指令或依赖访存、成立所需的负载
+   条件、额外空间或构建成本，以及最可能引发的回归。未测收益请以
+   条件或上界表达。若引用其他实现，给出可核对的公开源码或论文。
+3. 选出一个最值得先做的最小原型，描述数据结构、查表步骤、回退条件
+   和适用范围。说明哪些计数能支持或证伪它，例如按调用点统计的
+   查询次数、cycles、retired instructions、分支未命中或缓存 refill。
+4. 给出可复现的 A/B 设计。用固定种子的合成词表和文本，从短请求
+   到长请求，单线程和多线程都覆盖。比较公开 RC5 与优化版的端到端
+   P50/P95，也测冷表微基准。若方案建立在过滤后路径上，再加一个
+   过滤器相同的对照。要求逐 ID 和 offset 一致，覆盖空或小模型、
+   span 边界和 rank 相同的情况。给出收益判定、性能不劣化门槛和
+   样本噪声大时的复验方式。
+
+请用中文输出，优先给出可落地的下一轮实验。
+
+以下是用于定位的公开 RC5 源码与 Apache-2.0 许可证。
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/pair_map.rs =====
+//! Merge lookup for pairs outside the dense grid: a perfect-hash map from a packed
+//! `(left, right)` pair of internal ids to the pair's packed merge value. The `tables` module
+//! documents the value layout.
+use crate::utils::perfect_hash::Mphf;
+use ahash::RandomState;
+use ptr_hash::PtrHashParams;
+use std::cmp;
+
+// Fixed seeds so a given vocab always hashes identically (the hasher is also stored on the struct,
+// so build and query are guaranteed consistent regardless).
+const SEEDS: [u64; 4] = [
+    0x243F_6A88_85A3_08D3,
+    0x1319_8A2E_0370_7344,
+    0xA409_3822_299F_31D0,
+    0x082E_FA98_EC4E_6C89,
+];
+
+#[derive(Clone)]
+#[repr(C, align(16))]
+struct Slot {
+    key: u64, // holds (a << 32 | b), u64::MAX when the slot is empty
+    val: u64, // the pair's packed merge value
+}
+
+pub struct MphfMap {
+    mphf: Mphf,
+    hasher: RandomState,
+    entries: Box<[Slot]>,
+}
+
+impl MphfMap {
+    pub fn build(keys: Vec<(u32, u32)>, values: Vec<u64>) -> Self {
+        assert!(
+            keys.len() == values.len(),
+            "Keys and values must be of same lengths"
+        );
+        let hasher = RandomState::with_seeds(SEEDS[0], SEEDS[1], SEEDS[2], SEEDS[3]);
+
+        // 1. Pre-hash token bytes -> u64 keys using near perfect hash func
+        let h_keys: Vec<u64> = keys
+            .iter()
+            .map(|(a, b)| hasher.hash_one((*a as u64) << 32 | *b as u64))
+            .collect();
+
+        // 2. A perfect hash needs distinct keys. Collisions are astronomically unlikely
+        //    (~n^2/2^65); if one ever fires, switch the key type to u128. The byte check below makes
+        //    a collision a correct miss at query time, but it would drop a token at build, so guard.
+        // TODO: check for collisions.
+
+        // 3. Build the (non-minimal) `FastPtrHash` via `PtrHashParams::default_fast()`; query with `.index()`.
+        let params = PtrHashParams::default_fast();
+        let mphf = Mphf::new(&h_keys, params);
+        // At least one slot: a small vocab can have every merge inside the dense grid, and an
+        // empty slab would make `get` index out of bounds. u64::MAX is never a real key (that
+        // needs both operands to be u32::MAX), so the lone slot always misses.
+        let n_slots = cmp::max(mphf.max_index(), 1);
+        // 4. Place each token at its MPHF slot; build the slab and the id->slot reverse table.
+        let mut entries = vec![
+            Slot {
+                key: u64::MAX,
+                val: u64::MAX
+            };
+            n_slots
+        ];
+        for (pos, (a, b)) in keys.iter().enumerate() {
+            let hash = h_keys[pos];
+            let slot = mphf.index(&hash);
+            let val = values[pos];
+            entries[slot] = Slot {
+                key: (*a as u64) << 32 | *b as u64,
+                val,
+            };
+        }
+
+        let new = Self {
+            mphf,
+            hasher,
+            entries: entries.into_boxed_slice(),
+        };
+
+        for (k, v) in keys.iter().zip(values) {
+            // we check that we keys and values were properly sorted
+            assert_eq!(
+                new.get((k.0 as u64) << 32 | k.1 as u64),
+                v,
+                "The values stored for one of the keys is wrong. This probably means a wrong index in values"
+            );
+        }
+        new
+    }
+    /// Every live entry, as `(packed key, packed value)`.
+    ///
+    /// Slot order, which is arbitrary -- a caller that wants the merge list back sorts by the rank
+    /// in the value's high half. Enumerable at all because each slot stores its own key for the
+    /// query-time check, so the perfect hash never has to be inverted.
+    pub(super) fn iter(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
+        // `u64::MAX` needs both operands to be `u32::MAX`, so it is never a real key -- the same
+        // fact `build` relies on to leave unused slots empty.
+        self.entries
+            .iter()
+            .filter(|e| e.key != u64::MAX)
+            .map(|e| (e.key, e.val))
+    }
+
+    #[inline]
+    // from the key pair, returns the rank, the flags and the new id.
+    pub fn get(&self, key: u64) -> u64 {
+        let slot = self.mphf.index(&self.hasher.hash_one(key));
+        let e = &self.entries[slot];
+        if e.key == key { e.val } else { u64::MAX }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use crate::models::bpe::{MergeMap, pair_map::MphfMap};
+
+    #[test]
+    fn test_mphf() {
+        let mut merges = MergeMap::new();
+        merges.insert((1, 2), (1, 5));
+        merges.insert((1, 5), (4, 1));
+
+        let (keys, values): (Vec<(u32, u32)>, Vec<u64>) = merges
+            .iter()
+            .map(|((a, b), (rank, id))| ((*a, *b), (*rank as u64) << 32 | (*id as u64)))
+            .unzip();
+        let pair_table = MphfMap::build(keys, values);
+        let value = 1u64 << 32 | 5_u64;
+        assert_eq!(pair_table.get(1u64 << 32 | 2u64), value);
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/tables.rs =====
+//! The lookup tables the merge engines run on, built once at load time from the vocab and merges.
+//!
+//! # Internal ids
+//!
+//! The vocab's own ids ("external") are remapped to internal ids: first the alphabet (tokens that
+//! no merge produces) in vocab order, then every merge product in rank order. Frequent merges get
+//! small ids, so they land in the dense grid and stay hot in cache, and the engines can compare
+//! ranks without carrying rank and id side by side. `unmap` takes an internal id back to the
+//! external one; the model applies it once, when a word is done merging.
+//!
+//! # The packed merge value
+//!
+//! Every lookup answers the same question, does this pair merge and into what, with one `u64`:
+//!
+//! ```text
+//! bit 63                              32   31     30   29                           0
+//!    ┌──────────────────────────────────┬──────┬────┬──────────────────────────────┐
+//!    │            rank : u32            │unused│SAFE│      product id : 30 bits    │
+//!    │      (merge priority, 0 = best)  │      │    │   (internal id of the token  │
+//!    │                                  │      │    │      this pair merges into)  │
+//!    └──────────────────────────────────┴──────┴────┴──────────────────────────────┘
+//! ```
+//!
+//! `u64::MAX` means the pair does not merge. Rank sits in the high half so comparing two whole
+//! values is a rank comparison without any shifting. The `min_rank_left`/`min_rank_right` arrays
+//! computed below are not part of the value: they are build-time only, consumed by the fold
+//! guard (see `fold::byte_level`) and by the SAFE bit.
+//!
+//! # Where a pair is looked up
+//!
+//! [`BpeTables::get_value`] tries two places: the dense grid (`top_index`/`top_values`) when both
+//! ids are < 512, which holds the most frequent merges thanks to the rank ordering, and the
+//! perfect-hash [`MphfMap`] for every other pair. Text is converted to its first symbols before
+//! any of this, through [`SparseFold`] and `byte_internal` (see the `convert` module).
+use ahash::{AHashMap, HashSet};
+use std::cmp;
+
+use crate::models::bpe::fold::{self, SparseFold};
+use crate::models::bpe::pair_map::MphfMap;
+use crate::models::bpe::{At, MergeMap, Vocab};
+
+/// The rank half of a packed merge value, for reusing a rank as the high half of a queue key.
+/// It keeps the rank alone: everything below bit 32 is dropped, flags and product id together, and
+/// an unmergeable pair (`u64::MAX`) still masks to a rank of `u32::MAX`, the worst possible.
+pub(super) const RANK_MASK: u64 = 0xFFFF_FFFF_0000_0000;
+
+/// The product-id half, which is the low 30 bits: bits 30 and 31 are the flag field, so every read
+/// of a product id masks rather than truncating to `u32`. 2^30 ids is ~1.07 B, far past any vocab.
+pub(super) const ID_MASK: u64 = (1 << 30) - 1;
+
+/// Sentinel value marking the absence of symbol
+pub(super) const NO_SYMBOL: u32 = u32::MAX;
+
+/// Bit 30: batching every occurrence of this pair in one multipass sweep is exact. It is only so
+/// when the product cannot reach a merge cheaper than the one being applied,
+/// `rank < min(min_rank_left[product], min_rank_right[product])` -- otherwise that cheaper merge is
+/// due before the pair's remaining occurrences, and the sweep has to stop at the first one.
+/// gpt2 and deepseek have no unsafe merges at all; llama-2 and llama-3 have ~22%.
+pub(super) const SAFE_MASK: u64 = 1 << 30;
+
+pub(crate) struct BpeTables {
+    pub unmap: Box<[u32]>,   // unmap[internal_id] -> external_id
+    pub pair_table: MphfMap, // MPHF! because memory efficiency + bitwise makes check not costly
+    /// The 512x512 grid of hottest pairs, kept directly indexed so a lookup is one load, but with
+    /// a u16 index per cell instead of the value inline: only 3.5-5.7% of cells hold a merge, so
+    /// 2 MiB of u64s becomes 512 KB of indices plus 8 B per live entry. A miss is still one load, a
+    /// hit is two.
+    pub top_index: Box<[u16]>,
+    pub top_values: Box<[u64]>,
+    pub fold: SparseFold, // codepoint in vocab to internal id, sparse: see SparseFold
+    pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+    /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+    pub any_unsafe: bool,
+}
+
+impl BpeTables {
+    /// Returns the tables plus the dense `external id -> internal id` map built along the way.
+    /// Callers that do not need the map just drop it; it is ~4 bytes per vocab entry.
+    pub(crate) fn build(vocab: &Vocab, merges: MergeMap, byte_level: bool) -> (Self, Vec<u32>) {
+        // 1. We build the internal id map. This sorts the merges by their ranks so frequent pairs
+        //    get a smaller rank.
+        let rev_merge = merges
+            .iter()
+            .map(|(_, (_, id))| *id)
+            .collect::<HashSet<u32>>();
+
+        // vocab tokens that are not obtained by any merge. Held as u64 rather than u32 purely so
+        // that this sort is the same `[u64]` instantiation as every other load-time sort: each
+        // distinct key type costs its own ~2 KB copy of driftsort/ipnsort in the binary.
+        let mut alphabet: Vec<u64> = vocab
+            .values()
+            .copied()
+            .filter(|id| !rev_merge.contains(id))
+            .map(|id| id as u64)
+            .collect();
+        alphabet.sort_unstable();
+        let base: usize = alphabet.len();
+
+        // Products (unique merges result obtainable from potentially many pairs) get one internal id for the LOWEST rank.
+        // llama-3: 280_147 merges -> 127_744 distinct products). The internal ID only account for
+        // them, not the duplicates. We compute the lowest rank of the different merge that give
+        // the same product.
+        let mut lowest_rank: AHashMap<u32, u32> = AHashMap::new();
+        for (rank, merge_id) in merges.values() {
+            let slot = lowest_rank.entry(*merge_id).or_insert(*rank);
+            *slot = cmp::min(*slot, *rank);
+        }
+        // (rank, product) packed rank-high into one u64. Ascending u64 order is exactly the
+        // lexicographic order the `(u32, u32)` tuple sorted by, and it reuses the `[u64]` sort
+        // above instead of monomorphising a second one for the tuple.
+        let mut products: Vec<u64> = lowest_rank
+            .iter()
+            .map(|(p, r)| ((*r as u64) << 32) | *p as u64)
+            .collect();
+        products.sort_unstable();
+
+        // this one is destroyed afterwards, does not matter if its big.
+        let mut internal_id_map =
+            vec![NO_SYMBOL; *vocab.values().max().unwrap_or(&0u32) as usize + 1];
+        let mut unmap = vec![u32::MAX; base + products.len()];
+        // fill the first 0->base with the alphabet sorted by rank.
+        for (internal, external) in alphabet.iter().enumerate() {
+            let external = *external as u32;
+            unmap[internal] = external;
+            internal_id_map[external as usize] = internal as u32;
+        }
+        // now fill the rest of the tables with products sorted by rank.
+        for (pos, packed) in products.iter().enumerate() {
+            let internal = (base + pos) as u32;
+            let product = *packed as u32;
+            unmap[internal as usize] = product;
+            internal_id_map[product as usize] = internal;
+        }
+        let (fold, byte_internal) =
+            fold::build(vocab, &merges, &internal_id_map, &unmap, byte_level);
+
+        // For the SAFE flag: the cheapest rank at which a token appears as the left member of some
+        // merge, and as the right member. A merge is safe to batch when its product cannot reach a
+        // cheaper merge than the one being applied, on either side.
+        let mut min_rank_left = vec![u32::MAX; unmap.len()];
+        let mut min_rank_right = vec![u32::MAX; unmap.len()];
+        for ((a, b), (rank, _)) in merges.iter() {
+            if let Some(&ia) = internal_id_map.get(*a as usize)
+                && (ia as usize) < min_rank_left.len()
+            {
+                min_rank_left[ia as usize] = min_rank_left[ia as usize].min(*rank);
+            }
+            if let Some(&ib) = internal_id_map.get(*b as usize)
+                && (ib as usize) < min_rank_right.len()
+            {
+                min_rank_right[ib as usize] = min_rank_right[ib as usize].min(*rank);
+            }
+        }
+
+        let mut top_merges = vec![u64::MAX; 512 * 512];
+        let mut values = Vec::new();
+        let mut keys = Vec::new();
+        let mut dropped = 0usize;
+        let mut unsafe_merges = 0usize;
+        for ((a, b), (rank, product)) in merges.iter() {
+            let ia = internal_id_map
+                .get(*a as usize)
+                .copied()
+                .unwrap_or(NO_SYMBOL);
+            let ib = internal_id_map
+                .get(*b as usize)
+                .copied()
+                .unwrap_or(NO_SYMBOL);
+            if ia == NO_SYMBOL || ib == NO_SYMBOL {
+                dropped += 1; // merge over a token that is not in the vocab: malformed file
+                continue;
+            }
+            let internal = internal_id_map[*product as usize] as u64;
+            assert!(
+                internal <= ID_MASK,
+                "product id {internal} overflows the 30-bit id field"
+            );
+            let safe =
+                *rank < min_rank_left[internal as usize].min(min_rank_right[internal as usize]);
+            unsafe_merges += usize::from(!safe);
+            let value = (*rank as u64) << 32 | if safe { SAFE_MASK } else { 0 } | internal;
+            // if a and b < 512 -> Dense grid
+            if (ia | ib) < 512 {
+                top_merges[(ia << 9 | ib) as usize] = value;
+            } else {
+                keys.push((ia, ib));
+                values.push(value);
+            }
+        }
+        let unmap = unmap.into_boxed_slice();
+        // compact: cells keep a u16 index into the live values
+        let live = 512 * 512 - top_merges.iter().filter(|c| **c == u64::MAX).count();
+        assert!(
+            live < u16::MAX as usize,
+            "{live} live grid entries exceed a u16 index; widen top_index to u32"
+        );
+        let mut top_index = vec![u16::MAX; 512 * 512];
+        let mut top_values = Vec::with_capacity(live);
+        for (slot, &value) in top_merges.iter().enumerate() {
+            if value != u64::MAX {
+                top_index[slot] = top_values.len() as u16;
+                top_values.push(value);
+            }
+        }
+        drop(top_merges);
+        let top_index = top_index.into_boxed_slice();
+        let top_values = top_values.into_boxed_slice();
+        let pair_table = MphfMap::build(keys, values);
+        info!(
+            "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+            products.len(),
+            top_values.len()
+        );
+        (
+            Self {
+                unmap,
+                pair_table,
+                top_index,
+                top_values,
+                fold,
+                byte_internal,
+                any_unsafe: unsafe_merges > 0,
+            },
+            internal_id_map,
+        )
+    }
+    /// Every merge these tables hold, as `(rank, left internal id, right internal id)`, in rank
+    /// order.
+    ///
+    /// The inverse of the loop in [`Self::build`], and it is exact rather than a reconstruction:
+    /// the dense grid encodes the pair in the slot index (`ia << 9 | ib`) and the perfect-hash map
+    /// stores each key beside its value, so both halves of the split can be walked. Ranks are the
+    /// positions the merge list was read in, so sorting by rank returns that list.
+    ///
+    /// Merges the build dropped -- a pair naming a token outside the vocabulary -- stay dropped,
+    /// and a pair repeated in the source collapsed to one entry on the way in. Neither can change
+    /// what the rebuilt tables do.
+    pub(crate) fn merge_list(&self) -> Vec<(u32, u32, u32)> {
+        let mut out = Vec::with_capacity(self.top_values.len() + self.pair_table.iter().count());
+        for (slot, &index) in self.top_index.iter().enumerate() {
+            if index != u16::MAX {
+                let value = self.top_values[index as usize];
+                out.push((
+                    (value >> 32) as u32,
+                    (slot >> 9) as u32,
+                    (slot & 511) as u32,
+                ));
+            }
+        }
+        for (key, value) in self.pair_table.iter() {
+            out.push(((value >> 32) as u32, (key >> 32) as u32, key as u32));
+        }
+        out.sort_unstable();
+        out
+    }
+
+    /// `internal id -> external vocabulary id`.
+    pub(crate) fn external(&self, internal: u32) -> Option<u32> {
+        self.unmap.get(internal as usize).copied()
+    }
+
+    #[inline(always)]
+    pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+        if (a | b) < 512 {
+            let slot = self.top_index.at((a << 9 | b) as usize);
+            if slot == u16::MAX {
+                u64::MAX
+            } else {
+                self.top_values.at(slot as usize)
+            }
+        } else {
+            self.pair_table.get(((*a as u64) << 32) | *b as u64)
+        }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use ahash::AHashMap;
+
+    use crate::models::bpe::{
+        MergeMap,
+        tables::{BpeTables, SAFE_MASK},
+    };
+
+    #[test]
+    fn test_build() {
+        let vocab = AHashMap::from_iter(vec![
+            ("a".to_string(), 0),
+            ("b".to_string(), 1),
+            ("ab".to_string(), 2),
+            ("aba".to_string(), 3),
+        ]);
+        let mut merges = MergeMap::new();
+        merges.insert((0, 1), (0, 2));
+        merges.insert((3, 0), (1, 3));
+        let (tables, _) = BpeTables::build(&vocab, merges, true);
+        // there are only 4 elements because ab and aba are part of the vocab
+        // so the alphabet is a,b and the ranks are ab and aba.
+        // Both operands are < 512, so the merge lives in the dense grid, not the MPHF.
+        // grid and pair table share the value layout, so both halves have to be right
+        // (a, b) -> ab: rank 0, internal 2, and SAFE because `ab` is in no merge of its own, so
+        // batching every occurrence of (a, b) in one sweep cannot skip a cheaper merge
+        assert_eq!(tables.get_value(&0, &1), SAFE_MASK | 2);
+        // (aba, a) -> aba: rank 1, internal 3, NOT safe: `aba` is the left member of that same
+        // rank-1 merge, so the product can immediately form a pair no dearer than the one applied
+        assert_eq!(tables.get_value(&3, &0), 1u64 << 32 | 3);
+        assert!(tables.any_unsafe);
+        assert_eq!(tables.get_value(&0, &2), u64::MAX); // (a, c) is not a merge
+        assert_eq!(tables.pair_table.get(1u64), u64::MAX); // and nowhere else
+        assert_eq!(&*tables.unmap, &[0, 1, 2, 3]);
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs =====
+//! The hot/cold queue: the merge engine for longer words.
+//!
+//! Multipass (see `merge_multipass`) re-sweeps the whole word once per target merge, which gets
+//! expensive as words grow. This engine instead applies pairs in rank order straight away, from a
+//! priority queue split in two tiers:
+//!
+//! - **cold**: the pairs the word starts with. They are all known before the first merge, so a
+//!   plain vector sorted once and consumed front to back beats a heap.
+//! - **hot**: the pairs each merge creates with its new neighbours. Only these need a live
+//!   priority queue, a small binary min-heap.
+//!
+//! Each step takes the lower of the next cold key and the top hot key. A key packs
+//! `rank << 32 | entry index`, so comparing keys compares ranks first; entries are created in
+//! word order and updated in place, so on equal ranks the smaller index is the leftmost pair,
+//! which is the order BPE prescribes.
+//!
+//! The word itself is the `entries` arena: one [`Entry`] per adjacent pair, doubly linked through
+//! `left_pair_index`/`right_pair_index`. A merge rewrites its neighbour entries in place and pushes
+//! their new keys to hot; the keys already queued for those neighbours go stale, and are recognized
+//! and skipped because their rank half no longer matches the entry's current rank. When the queue
+//! runs dry, the merged word is read back by walking the links from the leftmost live entry.
+use crate::models::bpe::tables::{BpeTables, ID_MASK, RANK_MASK};
+
+/// Rank of an [`Entry`] that will not be merged, either because its pair has no merge at all or
+/// because its merge was applied already.
+const DEAD_RANK: u32 = u32::MAX;
+/// No entry, which is what the links of the pairs at both ends of the word hold.
+const NONE: u32 = u32::MAX;
+/// What [`BpeTables::get_value`] returns for a pair that does not merge.
+const NO_MERGE: u64 = u64::MAX;
+/// Stands in for the next key of a drained tier: above every real key, so the other tier wins.
+const EMPTY_KEY: u64 = u64::MAX;
+
+/// Merges the word whose pair entries and queue keys `scratch` holds (filled by `convert_queue`),
+/// writing the merged word into `symbols` as internal ids.
+pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mut QueueScratch) {
+    let QueueScratch { entries, queue } = scratch;
+    if entries.is_empty() {
+        return;
+    }
+    queue.sort_cold();
+
+    // Entry 0 is the leftmost pair, and only merging the leftmost pair moves it.
+    let mut leftmost = 0u32;
+    // The whole word as one symbol, read back only when `leftmost` ends up `NONE`, which takes the
+    // leftmost pair to have been merged.
+    let mut collapsed_symbol = 0u32;
+
+    while let Some(key) = queue.pop() {
+        let index = key as u32 as usize;
+        let entry = entries[index];
+        // The entry was rewritten after this key was queued, so the key is stale.
+        if entry.rank as u64 != key >> 32 {
+            continue;
+        }
+        entries[index].rank = DEAD_RANK;
+        if entry.left_pair_index == NONE {
+            leftmost = entry.right_pair_index;
+            collapsed_symbol = entry.merged_symbol;
+        }
+        entry.rewrite_neighbours(tables, entries, queue);
+    }
+
+    symbols.clear();
+    if leftmost == NONE {
+        symbols.push(collapsed_symbol);
+        return;
+    }
+    let mut index = leftmost as usize;
+    symbols.push(entries[index].left_symbol);
+    loop {
+        symbols.push(entries[index].right_symbol);
+        match entries[index].right_pair_index {
+            NONE => break,
+            next => index = next as usize,
+        }
+    }
+}
+
+/// The buffers one word's merge needs, reused from word to word so that merging allocates nothing.
+#[derive(Default)]
+pub struct QueueScratch {
+    /// One [`Entry`] per adjacent pair of the word, linked left/right.
+    pub(crate) entries: Vec<Entry>,
+    pub(crate) queue: MergeQueue,
+}
+
+/// The two-tier priority queue over pair keys: a sorted vector for the pairs the word starts with,
+/// a binary min-heap for the pairs merges create. The module docs say why.
+#[derive(Default)]
+pub(crate) struct MergeQueue {
+    /// Keys of the pairs the word starts with, in the order [`MergeQueue::sort_cold`] put them.
+    cold: Vec<u64>,
+    /// Keys of the pairs merges create, as a binary min-heap.
+    hot: Vec<u64>,
+    /// How far into `cold` [`MergeQueue::pop`] has walked.
+    cold_cursor: usize,
+}
+
+impl MergeQueue {
+    /// Empties both tiers for a new word, leaving room for `pairs` cold keys.
+    pub(super) fn clear(&mut self, pairs: usize) {
+        self.cold.clear();
+        self.cold.reserve(pairs);
+        self.hot.clear();
+        self.cold_cursor = 0;
+    }
+
+    /// Queues one of the pairs the word starts with. Every cold key is pushed before the first
+    /// [`MergeQueue::pop`], which is what lets one sort replace a heap.
+    #[inline(always)]
+    pub(super) fn push_cold(&mut self, key: u64) {
+        self.cold.push(key);
+    }
+
+    /// Queues a pair a merge created.
+    #[inline(always)]
+    fn push(&mut self, key: u64) {
+        heappush(&mut self.hot, key);
+    }
+
+    /// Sorts the cold tier, so that [`MergeQueue::pop`] can read it front to back. Called once,
+    /// after the conversion has pushed every cold key.
+    fn sort_cold(&mut self) {
+        self.cold.sort_unstable();
+    }
+
+    /// The lowest key of the two tiers, `None` once both are drained.
+    #[inline(always)]
+    fn pop(&mut self) -> Option<u64> {
+        let cold_key = self
+            .cold
+            .get(self.cold_cursor)
+            .copied()
+            .unwrap_or(EMPTY_KEY);
+        let hot_key = self.hot.first().copied().unwrap_or(EMPTY_KEY);
+        if cold_key <= hot_key {
+            if cold_key == EMPTY_KEY {
+                return None;
+            }
+            self.cold_cursor += 1;
+            Some(cold_key)
+        } else {
+            Some(heappop(&mut self.hot))
+        }
+    }
+}
+
+// Binary heap vendored from `std::collections::BinaryHeap`, in min-order over a raw u64 key (rank
+// in the high bits, entry index in the low): std is a max-heap, and wrapping in Reverse would cost
+// us the packed key. Same algorithm as std -- sift-up on push, sift-down with early exit on pop
+// (`sift_up` / `sift_down_range`) -- and the same "hole" form: the parent or child is shifted into
+// the hole and the key written once at the end, instead of a swap per level.
+#[inline(always)]
+fn heappush(heap: &mut Vec<u64>, key: u64) {
+    heap.push(key);
+    let mut hole = heap.len() - 1;
+    while hole > 0 {
+        let parent = (hole - 1) / 2;
+        if heap[parent] <= key {
+            break;
+        }
+        heap[hole] = heap[parent];
+        hole = parent;
+    }
+    heap[hole] = key;
+}
+
+/// Removes and returns the smallest key. The heap must not be empty.
+#[inline(always)]
+fn heappop(heap: &mut Vec<u64>) -> u64 {
+    let top = heap[0];
+    let tail = heap.pop().unwrap();
+    let len = heap.len();
+    if len == 0 {
+        return top;
+    }
+    let mut hole = 0usize;
+    loop {
+        let left_child = 2 * hole + 1;
+        if left_child >= len {
+            break;
+        }
+        let right_child = left_child + 1;
+        let child = if right_child < len && heap[right_child] < heap[left_child] {
+            right_child
+        } else {
+            left_child
+        };
+        if heap[child] >= tail {
+            break;
+        }
+        heap[hole] = heap[child];
+        hole = child;
+    }
+    heap[hole] = tail;
+    top
+}
+
+/// One adjacent pair of the word: the two symbols, the merge the tables have for them, and the
+/// pairs on either side of it.
+#[derive(Clone, Copy)]
+#[repr(C)]
+pub(crate) struct Entry {
+    /// Rank (priority) of the merge, `DEAD_RANK` when the pair does not merge or was consumed.
+    pub rank: u32,
+    /// The pair's symbols, as internal ids.
+    pub left_symbol: u32,
+    pub right_symbol: u32,
+    /// The symbol (internal id) of the merged pair. Only meaningful while `rank` is not
+    /// `DEAD_RANK`: a pair that does not merge has no merged symbol.
+    pub merged_symbol: u32,
+    /// Arena index of the pair to the left, `NONE` at the word's start.
+    pub left_pair_index: u32,
+    /// Arena index of the pair to the right, `NONE` at the word's end.
+    pub right_pair_index: u32,
+}
+
+impl Entry {
+    /// Applies this entry's merge to the pairs on either side of it: each takes `merged_symbol` for
+    /// the symbol it shared with this pair, links past this entry, and queues the key of the pair
+    /// it has become.
+    fn rewrite_neighbours(self, tables: &BpeTables, entries: &mut [Entry], queue: &mut MergeQueue) {
+        if self.left_pair_index != NONE {
+            // the pair to the left becomes (its own left symbol, merged_symbol)
+            let left_pair = &mut entries[self.left_pair_index as usize];
+            let merge = tables.get_value(&left_pair.left_symbol, &self.merged_symbol);
+            left_pair.right_symbol = self.merged_symbol;
+            left_pair.rank = (merge >> 32) as u32;
+            left_pair.merged_symbol = (merge & ID_MASK) as u32;
+            left_pair.right_pair_index = self.right_pair_index;
+            if merge != NO_MERGE {
+                queue.push((merge & RANK_MASK) | self.left_pair_index as u64)
+            }
+        }
+
+        if self.right_pair_index != NONE {
+            // the pair to the right becomes (merged_symbol, its own right symbol)
+            let right_pair = &mut entries[self.right_pair_index as usize];
+            let merge = tables.get_value(&self.merged_symbol, &right_pair.right_symbol);
+            right_pair.left_symbol = self.merged_symbol;
+            right_pair.rank = (merge >> 32) as u32;
+            right_pair.merged_symbol = (merge & ID_MASK) as u32;
+            right_pair.left_pair_index = self.left_pair_index;
+            if merge != NO_MERGE {
+                queue.push((merge & RANK_MASK) | self.right_pair_index as u64)
+            }
+        }
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/convert.rs =====
+//! Converting a pretoken into internal symbols, in the shape the merge engine that will process
+//! it (`merge_multipass` or `merge_hot_cold_queue`) wants to start from.
+use crate::models::bpe::At;
+use crate::models::bpe::merge_hot_cold_queue::{Entry, MergeQueue, QueueScratch};
+use crate::models::bpe::model::{Atoms, BPE};
+use crate::models::bpe::tables::{BpeTables, ID_MASK, NO_SYMBOL, RANK_MASK};
+use crate::vocab::bucket_vocab_store::BucketVocabStore;
+
+/// Set only for the few models that decorate their atoms: `end_of_word_suffix` (CLIP, openai-gpt,
+/// XLM) and `continuing_subword_prefix`. An atom's symbol then depends on its position in the
+/// word, so those models take a slow path that looks each decorated atom up in the vocab.
+pub(super) struct Affixes {
+    /// `continuing_subword_prefix` mapped to raw bytes
+    pub(super) prefix: Box<[u8]>,
+    /// `end_of_word_suffix` mapped to raw bytes
+    pub(super) suffix: Box<[u8]>,
+    /// Dense `external vocab id -> internal symbol id`, [`NO_SYMBOL`] where there is none. Dense
+    /// beats a hash here because external ids are `0..vocab_size`: 4 bytes a slot and one load,
+    /// against 8-16 for any map. It is the array `BpeTables::build` makes anyway.
+    pub(super) to_internal: Box<[u32]>,
+}
+
+/// Longest `prefix + one character + suffix` the stack buffer holds.
+pub(super) const AFFIX_BUF: usize = 64;
+
+/// UTF-8 sequence length by lead byte.
+const UTF8_LEN: [u8; 256] = {
+    let mut l = [1u8; 256];
+    let mut b = 0xC0usize;
+    while b < 0xE0 {
+        l[b] = 2;
+        b += 1;
+    }
+    while b < 0xF0 {
+        l[b] = 3;
+        b += 1;
+    }
+    while b < 0xF8 {
+        l[b] = 4;
+        b += 1;
+    }
+    l
+};
+
+/// Collects the converted symbols of a sequence into whatever the engine that merges it needs.
+/// The implementing type picks which: [`MultipassSink`] or [`QueueSink`]. The mode is a type
+/// rather than a runtime flag so the conversion loops are compiled once per engine, without a
+/// per-symbol test.
+trait SinkMode {
+    /// Records the looked-up value of the pair the last two symbols form.
+    fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32);
+    /// Records the symbol itself.
+    fn push_symbol(&mut self, symbol: u32);
+}
+
+/// The flat symbol array plus the lowest-ranked adjacent pair, which is the first merge multipass
+/// applies.
+struct MultipassSink<'a> {
+    symbols: &'a mut Vec<u32>,
+    lowest_merge: u64,
+}
+
+impl SinkMode for MultipassSink<'_> {
+    #[inline(always)]
+    fn record_pair(&mut self, merge: u64, _previous: u32, _symbol: u32) {
+        self.lowest_merge = self.lowest_merge.min(merge);
+    }
+    #[inline(always)]
+    fn push_symbol(&mut self, symbol: u32) {
+        self.symbols.push(symbol);
+    }
+}
+
+/// The pair entries and cold queue keys, built as the symbols are produced, so the hot/cold queue
+/// needs no intermediate array to read back.
+struct QueueSink<'a> {
+    entries: &'a mut Vec<Entry>,
+    queue: &'a mut MergeQueue,
+}
+
+impl SinkMode for QueueSink<'_> {
+    #[inline(always)]
+    fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32) {
+        let index = self.entries.len() as u32;
+        self.entries.push(Entry {
+            rank: (merge >> 32) as u32,
+            merged_symbol: (merge & ID_MASK) as u32,
+            left_symbol: previous,
+            right_symbol: symbol,
+            left_pair_index: index.wrapping_sub(1), // u32::MAX at index 0, which is NONE
+            right_pair_index: index + 1,            // the final entry is patched in `convert_queue`
+        });
+        if merge != u64::MAX {
+            self.queue.push_cold((merge & RANK_MASK) | index as u64);
+        }
+    }
+    #[inline(always)]
+    fn push_symbol(&mut self, _symbol: u32) {}
+}
+
+/// Feeds each converted symbol to the [`SinkMode`], with its pair looked up exactly once: both
+/// engines want that same value, multipass for the minimum and the queue for the pair's rank and
+/// product.
+struct SymbolSink<M> {
+    mode: M,
+    previous_symbol: u32,
+}
+
+impl<M: SinkMode> SymbolSink<M> {
+    // inlining here is very important
+    #[inline(always)]
+    fn push(&mut self, tables: &BpeTables, symbol: u32) {
+        // This byte is not in the vocabulary: skip it
+        if symbol == NO_SYMBOL {
+            return;
+        }
+        if self.previous_symbol != NO_SYMBOL {
+            let merge = tables.get_value(&self.previous_symbol, &symbol);
+            self.mode.record_pair(merge, self.previous_symbol, symbol);
+        }
+        self.previous_symbol = symbol;
+        self.mode.push_symbol(symbol);
+    }
+
+    /// Pushes each of `bytes` as the symbol `byte_symbols` maps it to.
+    #[inline(always)]
+    fn push_bytes(&mut self, tables: &BpeTables, byte_symbols: &[u32; 256], bytes: &[u8]) {
+        for &byte in bytes {
+            self.push(tables, byte_symbols.at(byte as usize));
+        }
+    }
+}
+
+impl BPE {
+    /// Converts one pretoken to internal IDs, returning the lowest-ranked adjacent pair,
+    /// `u64::MAX` when no pair merges.
+    pub(super) fn convert_multipass(&self, sequence: &str, symbols: &mut Vec<u32>) -> u64 {
+        symbols.clear();
+        // a word never has more symbols than bytes, so one reserve covers every push
+        symbols.reserve(sequence.len());
+        let mut sink = SymbolSink {
+            mode: MultipassSink {
+                symbols,
+                lowest_merge: u64::MAX,
+            },
+            previous_symbol: NO_SYMBOL,
+        };
+        self.convert(sequence, &mut sink);
+        sink.mode.lowest_merge
+    }
+
+    /// Converts one pretoken to pair entries and cold queue keys for the hot/cold queue.
+    ///
+    /// A pretoken of fewer than two symbols has no pairs and so no entries; its single symbol is
+    /// left in `symbols` instead, and the queue engine sees an empty entry list.
+    pub(super) fn convert_queue(
+        &self,
+        sequence: &str,
+        symbols: &mut Vec<u32>,
+        scratch: &mut QueueScratch,
+    ) {
+        let QueueScratch { entries, queue } = scratch;
+        symbols.clear();
+        entries.clear();
+        // a word never has more symbols than bytes, so one reserve covers every push
+        entries.reserve(sequence.len());
+        queue.clear(sequence.len());
+        let mut sink = SymbolSink {
+            mode: QueueSink { entries, queue },
+            previous_symbol: NO_SYMBOL,
+        };
+        self.convert(sequence, &mut sink);
+        let last = sink.previous_symbol;
+        match entries.last_mut() {
+            Some(entry) => entry.right_pair_index = u32::MAX, // NONE: nothing right of the final pair
+            None if last != NO_SYMBOL => symbols.push(last),
+            None => {}
+        }
+    }
+
+    fn convert<M: SinkMode>(&self, sequence: &str, sink: &mut SymbolSink<M>) {
+        if let Some(affixes) = &self.affixes {
+            convert_affixed(
+                &self.tables,
+                &self.vocab,
+                &self.atoms,
+                affixes,
+                sequence,
+                sink,
+            );
+        } else {
+            match &self.atoms {
+                Atoms::Bytes => convert_bytes(&self.tables, sequence.as_bytes(), sink),
+                Atoms::Chars { .. } => convert_chars(&self.tables, &self.atoms, sequence, sink),
+            }
+        }
+    }
+}
+
+fn convert_bytes<M: SinkMode>(tables: &BpeTables, bytes: &[u8], sink: &mut SymbolSink<M>) {
+    let byte_symbols = &tables.byte_internal[..];
+    let mut pos = 0usize;
+    while pos < bytes.len() {
+        // An ASCII character is exactly one symbol whether or not it folds, so this loop needs
+        // no fold branch. `get` gives the bounds check and the byte in one step.
+        while let Some(&ascii) = bytes.get(pos) {
+            if ascii >= 0x80 {
+                break;
+            }
+            sink.push(tables, tables.fold.get_ascii(ascii));
+            pos += 1;
+        }
+        if pos >= bytes.len() {
+            break; // the run ran to the end rather than stopping on a lead byte
+        }
+        let lead = bytes.at(pos);
+        let char_len = UTF8_LEN[lead as usize] as usize;
+        let folded = tables.fold.get_bytes(bytes, pos, lead, char_len);
+        if folded != NO_SYMBOL {
+            sink.push(tables, folded);
+        } else {
+            for offset in 0..char_len {
+                let byte = bytes.at(pos + offset) as usize;
+                sink.push(tables, byte_symbols.at(byte));
+            }
+        }
+        pos += char_len;
+    }
+}
+
+/// Character-level conversion, for models without a byte-level pretokenizer: every vocab token
+/// of one character has a fold entry, so there is no byte decomposition to do here.
+fn convert_chars<M: SinkMode>(
+    tables: &BpeTables,
+    atoms: &Atoms,
+    sequence: &str,
+    sink: &mut SymbolSink<M>,
+) {
+    let mut in_unk_run = false;
+    let sequence_bytes = sequence.as_bytes();
+    for (start, character) in sequence.char_indices() {
+        let symbol = tables.fold.get_char(character);
+        if symbol != NO_SYMBOL {
+            in_unk_run = false;
+            sink.push(tables, symbol);
+        } else {
+            let atom_bytes = &sequence_bytes[start..start + character.len_utf8()];
+            push_unknown(tables, atoms, &mut in_unk_run, atom_bytes, sink);
+        }
+    }
+}
+
+/// Slow path for models that decorate their atoms: `continuing_subword_prefix` on every atom but
+/// the first, `end_of_word_suffix` on the last. An atom is a byte in a byte-level model, since its
+/// words reach the model spelled one character per byte, and a character otherwise. The decorated
+/// form is assembled in a stack buffer and looked up in the vocab, which costs a hash per atom --
+/// these models are rare enough that it is not worth a second fold table to avoid it.
+fn convert_affixed<M: SinkMode>(
+    tables: &BpeTables,
+    vocab: &BucketVocabStore,
+    atoms: &Atoms,
+    affixes: &Affixes,
+    sequence: &str,
+    sink: &mut SymbolSink<M>,
+) {
+    let sequence_bytes = sequence.as_bytes();
+    let mut buffer = [0u8; AFFIX_BUF];
+    let mut in_unk_run = false;
+    let mut pos = 0;
+    while pos < sequence_bytes.len() {
+        let atom_len = match atoms {
+            Atoms::Bytes => 1,
+            Atoms::Chars { .. } => UTF8_LEN[sequence_bytes[pos] as usize] as usize,
+        };
+        let atom = &sequence_bytes[pos..pos + atom_len];
+        let mut len = 0;
+        if pos > 0 {
+            // Inside the sequence: insert the continuing subword prefix
+            len = affixes.prefix.len();
+            buffer[..len].copy_from_slice(&affixes.prefix);
+        }
+        buffer[len..len + atom_len].copy_from_slice(atom);
+        len += atom_len;
+        pos += atom_len;
+
+        if pos == sequence_bytes.len() {
+            // We've reached the end of the sequence: insert the end of word suffix
+            let suffix = &affixes.suffix;
+            buffer[len..len + suffix.len()].copy_from_slice(suffix);
+            len += suffix.len();
+        }
+
+        let symbol = vocab
+            .get_bytes(&buffer[..len])
+            .and_then(|external| affixes.to_internal.get(external as usize).copied())
+            .filter(|&symbol| symbol != NO_SYMBOL);
+        match symbol {
+            Some(symbol) => {
+                in_unk_run = false;
+                sink.push(tables, symbol);
+            }
+            None => push_unknown(tables, atoms, &mut in_unk_run, atom, sink),
+        }
+    }
+}
+
+/// An atom missing from the vocab: its bytes if the model is byte-level or has `byte_fallback`,
+/// else `unk`. `in_unk_run` is true while the atoms just before were all turned into `unk`.
+#[inline(always)]
+fn push_unknown<M: SinkMode>(
+    tables: &BpeTables,
+    atoms: &Atoms,
+    in_unk_run: &mut bool,
+    atom: &[u8],
+    sink: &mut SymbolSink<M>,
+) {
+    match atoms {
+        Atoms::Bytes => sink.push_bytes(tables, &tables.byte_internal, atom),
+        Atoms::Chars {
+            byte_fallback,
+            unk_token,
+            fuse_unk,
+        } => {
+            if let Some(fallback) = byte_fallback {
+                sink.push_bytes(tables, fallback, atom);
+                *in_unk_run = false;
+            } else if let Some(unk) = unk_token {
+                // with fuse_unk the run already emitted its unk, so this atom adds nothing
+                if !(*fuse_unk && *in_unk_run) {
+                    sink.push(tables, *unk);
+                }
+                *in_unk_run = true;
+            }
+        }
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/merge_multipass.rs =====
+//! Multipass merging, for short words (pretokens)
+//!
+//! For short words, running BPE naively can be faster than using a more complex data structure.
+//!
+//! We iteratively sweep the pre token's pairs of symbols to find the pair with the lowest merge rank,
+//! merge it in-place, and repeat until there is no legal merge left.
+//!
+//! # Example
+//!
+//! Merging the word: "hello".
+//! The internal ids are h=0, e=1, l=2, o=3, ll=4, he=5, llo=6, hello=7
+//! The model has 4 merges, we store them in a lookup table as follows:
+//!
+//! | key (pair) | value                 | rank              | SAFE | merged symbol id |
+//! |------------|-----------------------|-------------------|------|------------------|
+//! | (l,l)      | `0x00000000_40000004` | 0                 | yes  | 4 (ll)           |
+//! | (h,e)      | `0x00000001_40000005` | 1                 | yes  | 5 (he)           |
+//! | (ll,o)     | `0x00000002_40000006` | 2                 | yes  | 6 (llo)          |
+//! | (he,llo)   | `0x00000003_40000007` | 3                 | yes  | 7 (hello)        |
+//! | any other  | `0xFFFFFFFF_FFFFFFFF` | not a legal merge |      |                  |
+//!
+//! The values are `u64`s packed as documented in `tables`: the rank in the high half, the SAFE
+//! bit, and the internal id of the token the pair merges into in the low 30 bits.
+//!
+//! Then we repeatedly merge symbols with "passes", until there is no legal merge left.
+//!
+//! A pass builds the new word in the same array that holds the old one, using two cursors that both start at index 0.
+//! The read cursor marks the start of what is left of the old word.
+//! The write cursor marks the end of the new word built so far.
+//! Every step writes exactly one symbol: a copy (a no merge for a pair just results in copying the id that was just read) moves both cursors by one, and a merge writes one symbol but consumes two, so the read cursor moves by 2.
+//! The pass needs no second array and no allocation, and each merge makes the new word one symbol shorter.
+//!
+//! ## Illustrated
+//!
+//! ```text
+//!   ┌───┬───┬───┬───┬───┐      (h,e) = 0x00000001_40000005
+//!   │ h │ e │ l │ l │ o │      (e,l) = u64::MAX
+//!   └───┴───┴───┴───┴───┘      (l,l) = 0x00000000_40000004  <- lowest: pass 1's target
+//!                              (l,o) = u64::MAX
+//! ```
+//!
+//! Pass 1 then sweeps the array:
+//!
+//! ```text
+//!   ┌───┬───┬───┬───┬───┐
+//!   │ h │ e │ l │ l │ o │
+//!   └───┴───┴───┴───┴───┘
+//!     ^w                    value(h,e) != target: copy h, both cursors move by one.
+//!     ^r                    First write: nothing to its left to rank yet
+//!
+//!   ┌───┬───┬───┬───┬───┐
+//!   │ h │ e │ l │ l │ o │
+//!   └───┴───┴───┴───┴───┘
+//!         ^w                value(e,l) != target: copy e,
+//!         ^r                and rank the newly written pair (h,e): rank 1
+//!
+//!   ┌───┬───┬───┬───┬───┐
+//!   │ h │ e │ l │ l │ o │
+//!   └───┴───┴───┴───┴───┘
+//!             ^w            value(l,l) == target: write its product id, ll, and skip
+//!             ^r            both l; rank the newly written pair (e,ll): not a merge
+//!
+//!   ┌───┬───┬────┬───┬───┐
+//!   │ h │ e │ ll │ l │ o │
+//!   └───┴───┴────┴───┴───┘
+//!                  ^w       read is now ahead of write; the leftover l was already
+//!                      ^r   read, so the next write may overwrite it
+//!
+//!   ┌───┬───┬────┬───┬───┐
+//!   │ h │ e │ ll │ o │ ▒ │
+//!   └───┴───┴────┴───┴───┘
+//!                     ^^^   the last symbol has no pair left: copy it as is,
+//!                           and rank (ll,o): rank 2. 5 symbols in, 4 out, so the
+//!                           5th slot is now dead: it sits past the new length and
+//!                           still holds the stale o the copy read from.
+//!                           The lowest pair ranked during the sweep was (h,e),
+//!                           so (h,e) is pass 2's target
+//! ```
+//!
+//! Each later pass repeats this, merging the target the previous pass found:
+//!
+//! ```text
+//!   pass 2  target (h,e):    [ h  │ e   │ ll │ o │ ▒ ]  ->  [ he    │ ll  │ o │ ▒ │ ▒ ]  lowest written pair: (ll,o)
+//!   pass 3  target (ll,o):   [ he │ ll  │ o  │ ▒ │ ▒ ]  ->  [ he    │ llo │ ▒ │ ▒ │ ▒ ]  lowest written pair: (he,llo)
+//!   pass 4  target (he,llo): [ he │ llo │ ▒  │ ▒ │ ▒ ]  ->  [ hello │ ▒   │ ▒ │ ▒ │ ▒ ]  no pair left to rank: done
+//!
+//!   ▒ = dead slot: past the pass's new length, so the next pass never reads it.
+//!       The array itself never shrinks, only the length does, and the trailing
+//!       dead slots are dropped once by the final truncate.
+//! ```
+//!
+//! Recording the lowest-ranked pair happens while writing the symbols: after each write, we take
+//! the value of the last two written symbols and keep the minimum. When both were copies, that
+//! pair also existed in the old word, and the sweep just looked up its value to decide against
+//! merging it, so the value is reused rather than looked up again. Only pairs involving a merge's
+//! product are new, and looking those up at write time ranks them in the same pass that creates
+//! them. When a pass ends with a minimum of `u64::MAX`, no pair in the word merges anymore, and
+//! the word is done.
+//!
+//! # Batching and the `SAFE` bit
+//!
+//! The target merge can occur several times in the word (for example "hello lots", the pair "lo" appears twice). When its merge is `SAFE`, one pass merges every occurrence.
+//! The merge is safe to batch merge only if the produced id (merged symbol) does not take part in other merges with lower rank (higher priority).
+//! This is enforced when building the lookup table and encoded in the `SAFE` bit.
+//!
+use crate::models::bpe::tables::{BpeTables, ID_MASK, SAFE_MASK};
+use std::cmp;
+
+const NOT_LEGAL: u64 = u64::MAX;
+
+/// Iteratively merges a word in place until it has no legal merge left
+pub(super) fn merge_multipass(tables: &BpeTables, symbols: &mut Vec<u32>, mut target_merge: u64) {
+    let mut len = symbols.len();
+    if len < 2 || target_merge == NOT_LEGAL {
+        return;
+    }
+    loop {
+        let MergeOnceOutput {
+            next_merge,
+            merged_length,
+        } = merge_once(
+            tables,
+            symbols,
+            len,
+            target_merge,
+            batch_merging_is_safe(tables, target_merge),
+        );
+        len = merged_length;
+        if next_merge == NOT_LEGAL {
+            break;
+        }
+        target_merge = next_merge;
+    }
+    symbols.truncate(len);
+}
+
+/// Whether one pass may merge every occurrence of the target, or only the first occurrence.
+#[inline(always)]
+fn batch_merging_is_safe(tables: &BpeTables, target_merge: u64) -> bool {
+    // A NOT_LEGAL merge has the SAFE bit set, it would incorrectly return true here
+    // The caller is responsible for checking NOT_LEGAL does not reach this
+    debug_assert!(target_merge != NOT_LEGAL);
+    !tables.any_unsafe || (target_merge & SAFE_MASK != 0)
+}
+
+/// One pass's cursors and running result.
+///
+/// The read cursor marks the start of what is left of the old word, the write cursor
+/// the end of the new word built so far (see the module docs).
+struct MergeState {
+    read_cursor: usize,
+    write_cursor: usize,
+    target_merge: u64,
+    batched: bool,
+    was_merged: bool,
+    next_merge: u64,
+}
+
+impl MergeState {
+    fn new(target_merge: u64, batched: bool) -> Self {
+        Self {
+            read_cursor: 0,
+            write_cursor: 0,
+            target_merge,
+            batched,
+            was_merged: false,
+            next_merge: NOT_LEGAL,
+        }
+    }
+
+    /// Looks up the pair at the read cursor and writes one symbol: the pair's product id when
+    /// its value equals the target and the pair may still merge, the left symbol otherwise. A
+    /// merge consumes both symbols of the pair, a copy only the left one.
+    ///
+    /// The returned value is the next call's `cached_pair_value`, and it is what keeps a step
+    /// down to a single table lookup. A copy has already paid for the lookup of
+    /// (`left_symbol`, `right_symbol`), and that is exactly the pair the next write has to
+    /// rank, so handing the value forward wins that second lookup back. A merge returns `None`
+    /// instead: it writes a product id that no pair has been looked up against yet, so the
+    /// next write has to pay for its own lookup.
+    #[inline(always)]
+    fn step(
+        &mut self,
+        tables: &BpeTables,
+        symbols: &mut [u32],
+        cached_pair_value: Option<u64>,
+    ) -> Option<u64> {
+        let (left_symbol, right_symbol) =
+            (symbols[self.read_cursor], symbols[self.read_cursor + 1]);
+        let pair_value = tables.get_value(&left_symbol, &right_symbol);
+        let should_merge = pair_value == self.target_merge && (self.batched || !self.was_merged);
+        if should_merge {
+            self.was_merged = true;
+            self.read_cursor += 2;
+            let merged_symbol = (pair_value & ID_MASK) as u32;
+            self.write(tables, symbols, merged_symbol, None);
+            None
+        } else {
+            self.read_cursor += 1;
+            self.write(tables, symbols, left_symbol, cached_pair_value);
+            Some(pair_value)
+        }
+    }
+
+    /// Writes one symbol at the write cursor and ranks the pair it forms with the previously
+    /// written symbol as a candidate for the next pass's target: `next_merge` keeps the lowest
+    /// value seen. `Some` reuses the value the caller already looked up, `None` pays for a
+    /// lookup here. The first written symbol has no left neighbour and nothing to rank.
+    #[inline(always)]
+    fn write(
+        &mut self,
+        tables: &BpeTables,
+        symbols: &mut [u32],
+        symbol: u32,
+        cached_pair_value: Option<u64>,
+    ) {
+        symbols[self.write_cursor] = symbol;
+        if self.write_cursor > 0 {
+            let rank = cached_pair_value
+                .unwrap_or_else(|| tables.get_value(&symbols[self.write_cursor - 1], &symbol));
+            self.next_merge = cmp::min(self.next_merge, rank);
+        }
+        self.write_cursor += 1;
+    }
+}
+
+struct MergeOnceOutput {
+    next_merge: u64,
+    merged_length: usize,
+}
+
+/// One pass: walk the first `len` elements of `symbols` and merge occurrences of `target_merge`.
+///
+/// Returns the next pass's target (`u64::MAX` when no pair in the rewritten word merges), and the number of symbols written.
+/// Symbols past `len` are leftovers of earlier passes and should be truncated.
+fn merge_once(
+    tables: &BpeTables,
+    symbols: &mut [u32],
+    len: usize,
+    target_merge: u64,
+    batched: bool,
+) -> MergeOnceOutput {
+    // Resliced so the loop bound and the slice length are the same value. Without this the
+    // compiler cannot connect `len` to the length of `symbols` and keeps a bounds check on
+    // every read and write of the sweep.
+    let symbols = &mut symbols[..len];
+    let mut state = MergeState::new(target_merge, batched);
+    let mut cached_pair_value = None;
+    while state.read_cursor + 1 < len {
+        cached_pair_value = state.step(tables, symbols, cached_pair_value);
+    }
+    if state.read_cursor < len {
+        // The sweep's final symbol has no right neighbour to pair with, so it is copied as is.
+        let last_symbol = symbols[state.read_cursor];
+        state.write(tables, symbols, last_symbol, cached_pair_value);
+    }
+    MergeOnceOutput {
+        next_merge: state.next_merge,
+        merged_length: state.write_cursor,
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/models/bpe/model.rs =====
+//! The pipeline BPE model: its tables, and how a pretokenized sequence is turned into tokens.
+//! Building it from a vocabulary and a merge list, and recovering the config back out of it, live
+//! in `serialization`. Conversion to symbols lives in `convert`; the merge engines are
+//! `merge_multipass` and `merge_hot_cold_queue`.
+use std::collections::HashMap;
+
+use crate::models::bpe::At;
+use crate::models::bpe::convert::Affixes;
+use crate::models::bpe::merge_hot_cold_queue::{QueueScratch, merge_with_queue};
+use crate::models::bpe::merge_multipass::merge_multipass;
+use crate::models::bpe::tables::BpeTables;
+use crate::pipeline::{self, PreTokens, Token};
+use crate::tokenizer::Result;
+use crate::utils::byte_level::{BYTES_CHAR_LOOKUP, char_to_byte};
+use crate::utils::word_cache::{Lookup, MAX_INLINE_IDS, ProbeEmit, WordCache};
+use crate::vocab::bucket_vocab_store::{BucketVocabStore, key_and_hash, key_and_hash_readable};
+
+const GATE_MULTI: u16 = 8;
+const GATE_ASCII: u16 = 24;
+
+/// The gate, indexed by a word's first content byte: words no longer than their gate go to
+/// multipass, longer ones to the hot/cold queue.
+pub(super) fn build_byte_to_gate() -> [u16; 256] {
+    let mut b2g = [GATE_MULTI; 256];
+    b2g[..0x80].fill(GATE_ASCII);
+    // Kept for a word that is *only* a delimiter (a run of spaces), where there is no content to
+    // classify. Words with content are indexed past their delimiter -- see [`content_start`].
+    for ws in *b" \t\n\r" {
+        b2g[ws as usize] = GATE_MULTI;
+    }
+    b2g
+}
+
+/// ByteLevel produces `" word"` or `"Ġword"`, Metaspace produces `"▁word"`. Indexing byte 0
+/// classifies the delimiter instead of the content.
+#[inline]
+fn content_start(bytes: &[u8]) -> usize {
+    match bytes {
+        // Metaspace `▁` (U+2581).
+        [0xE2, 0x96, 0x81, rest @ ..] if !rest.is_empty() => 3,
+        // ByteLevel `Ġ` (U+0120) -- the byte-level spelling of a leading space.
+        [0xC4, 0xA0, rest @ ..] if !rest.is_empty() => 2,
+        // A literal leading space, which a ByteLevel pre-tokenizer also hands over.
+        [ws, rest @ ..] if ws.is_ascii_whitespace() && !rest.is_empty() => 1,
+        _ => 0,
+    }
+}
+
+// The fused cache probe stores ids straight at a `*mut u32` pointing into the `Vec<Token>`
+// the caller is filling. That is only sound while a token is layout-identical to its id.
+const _: () = assert!(size_of::<Token>() == size_of::<u32>());
+const _: () = assert!(align_of::<Token>() == align_of::<u32>());
+
+pub struct BPE {
+    pub(super) atoms: Atoms,
+    pub(super) tables: BpeTables,
+    pub(super) affixes: Option<Affixes>,
+    pub(super) vocab: BucketVocabStore,
+    pub(super) byte_to_gate: [u16; 256],
+    /// Slots for the per-scratch word cache, from the config. `None` disables it.
+    pub(super) cache_capacity: Option<usize>,
+}
+
+// A `BPE` holds exactly one `Atoms`, so `Chars`' 1 KB byte-fallback table costs nothing.
+#[allow(clippy::large_enum_variant)]
+pub(super) enum Atoms {
+    /// The atoms are the 256 bytes; the symbol for each lives in `BpeTables::byte_internal`.
+    Bytes,
+    Chars {
+        byte_fallback: Option<[u32; 256]>,
+        unk_token: Option<u32>,
+        fuse_unk: bool,
+    },
+}
+
+impl BPE {
+    /// True when this model was built with `byte_level`, which means
+    /// [`byte_level::transform_vocab`] already turned every vocabulary entry into its
+    /// **decoded raw bytes** at load time. Decoding is then a concatenation, and running a
+    /// `ByteLevel` decoder over these entries would decode a second time.
+    pub fn is_byte_level(&self) -> bool {
+        matches!(self.atoms, Atoms::Bytes)
+    }
+
+    /// A token's bytes, borrowed from the vocab store's slab. For a byte-level model these are
+    /// the decoded bytes (see [`Self::is_byte_level`]) and a single entry is not necessarily
+    /// valid UTF-8 on its own -- only the concatenation of a whole id sequence usually is.
+    pub(crate) fn id_to_token_bytes(&self, id: u32) -> Option<&[u8]> {
+        self.vocab.id_to_token_bytes(id)
+    }
+
+    /// The string representation of a token, with printable markers of unprintable bytes
+    pub(crate) fn id_to_token(&self, id: u32) -> Option<String> {
+        if !self.is_byte_level() {
+            return self.vocab.id_to_token(id);
+        }
+        let bytes = self.id_to_token_bytes(id)?;
+        Some(
+            bytes
+                .iter()
+                .map(|&b| BYTES_CHAR_LOOKUP[b as usize])
+                .collect(),
+        )
+    }
+
+    /// The id of a token as [`Self::id_to_token`] spells it.
+    pub(crate) fn token_to_id(&self, token: &str) -> Option<u32> {
+        if !self.is_byte_level() {
+            return self.vocab.token_to_id(token);
+        }
+        let bytes: Vec<u8> = token.chars().map(char_to_byte).collect::<Option<_>>()?;
+        self.vocab.get_bytes(&bytes)
+    }
+
+    /// `{token: id}`, with each token as [`Self::id_to_token`] spells it.
+    pub(crate) fn get_vocab(&self) -> HashMap<String, u32> {
+        let ids = 0..self.vocab.id_space() as u32;
+        ids.filter_map(|id| Some((self.id_to_token(id)?, id)))
+            .collect()
+    }
+
+    pub(crate) fn get_vocab_size(&self) -> usize {
+        self.vocab.len()
+    }
+
+    /// One bit per vocabulary id: can a pretoken equal to this entry be emitted as this entry,
+    /// without running the merge loop?
+    ///
+    /// We replace the old "ignore_merges" with something that actually ignores whether or not the flag was set.
+    pub(super) fn prove_fold(&self) -> Vec<bool> {
+        // The id space, not the entry count: ids may be sparse, and bounding the walk by
+        // `vocab.len()` would leave every entry above it unproven.
+        let len = self.vocab.id_space();
+        let mut proven = vec![false; len];
+        let mut symbols = Vec::with_capacity(64);
+        let mut scratch = QueueScratch::default();
+        // With an `end_of_word_suffix`, a one-character word is looked up as `char + suffix`, so
+        // a bare single-character entry is not its own encoding.
+        let has_suffix = self.affixes.as_ref().is_some_and(|a| !a.suffix.is_empty());
+        for id in 0..len as u32 {
+            let Some(bytes) = self.vocab.id_to_token_bytes(id) else {
+                continue;
+            };
+            // An entry that is not valid UTF-8 can never equal a pretoken, which is always a
+            // `&str` slice, so it can never be folded and needs no proof.
+            let Ok(text) = std::str::from_utf8(bytes) else {
+                continue;
+            };
+            let chars = text.chars().count();
+            let foldable = if chars == 0 || (chars == 1 && !has_suffix) {
+                // A single atom has no pair to merge and is trivially its own encoding.
+                true
+            } else {
+                self.merge_word(text, &mut symbols, &mut scratch);
+                symbols.len() == 1 && self.tables.unmap.at(symbols[0] as usize) == id
+            };
+            proven[id as usize] = foldable;
+        }
+        proven
+    }
+
+    #[inline(always)]
+    fn fold_id_keyed(&self, key: u64, hash: u64) -> Option<u32> {
+        // One probe; the foldable bit is part of the id that probe already returned. Which entries
+        // carry it was settled at load -- see `from_merge_map`.
+        let (id, foldable) = self.vocab.get_keyed_foldable(key, hash)?;
+        foldable.then_some(id)
+    }
+
+    /// Converts a word to symbols and merges it. The gate, indexed by the word's first *content*
+    /// byte (past any delimiter the pre-tokenizer prepended -- see [`content_start`]), says
+    /// which engine gets it: short words go to multipass, longer ones to the hot/cold queue.
+    /// `symbols` is the caller's reusable symbol buffer -- it lives in the scratch so that a word
+    /// costs no allocation. On return it holds the merged word as internal ids, which the caller
+    /// maps to external ids through `unmap`.
+    pub(super) fn merge_word(
+        &self,
+        sequence: &str,
+        symbols: &mut Vec<u32>,
+        queue_scratch: &mut QueueScratch,
+    ) {
+        let bytes = sequence.as_bytes();
+        // Classify on the first content byte, not on the delimiter the pre-tokenizer prepended.
+        let gate: u16 = self.byte_to_gate[bytes[content_start(bytes)] as usize];
+
+        if sequence.len() > gate as usize {
+            // conversion writes the entries and cold keys directly: no intermediate symbol array
+            self.convert_queue(sequence, symbols, queue_scratch);
+            merge_with_queue(&self.tables, symbols, queue_scratch);
+        } else {
+            let first_merge = self.convert_multipass(sequence, symbols);
+            merge_multipass(&self.tables, symbols, first_merge);
+        }
+    }
+}
+
+/// Per-thread scratch for BPE. Every buffer here is cleared, never reallocated, so tokenizing a
+/// sequence does not allocate.
+pub struct BpeScratch {
+    /// Symbols of the word being merged.
+    pub(crate) symbols: Vec<u32>,
+    /// Entry arena and the two queue tiers.
+    pub(crate) queue: QueueScratch,
+    /// Words already seen, so a repeat costs a probe instead of a merge. It lives in the scratch
+    /// so it outlives the encode call that fills it -- otherwise it would never see a word twice.
+    pub(crate) word_cache: Option<WordCache>,
+}
+
+impl pipeline::Tokenize for BPE {
+    type Scratch = BpeScratch;
+
+    fn tokenize(
+        &self,
+        sequence: &str,
+        scratch: &mut Self::Scratch,
+        output: &mut Vec<Token>,
+    ) -> Result<()> {
+        if sequence.is_empty() {
+            return Ok(());
+        }
+
+        let bytes = sequence.as_bytes();
+        let (key, hash) = key_and_hash(bytes);
+
+        let BpeScratch {
+            symbols,
+            queue,
+            word_cache,
+        } = scratch;
+
+        // Cache before fold, for the reason given in `tokenize_spans`: the cache is one load and
+        // the fold is an MPHF probe, so the fold must not run ahead of it.
+        let insert_at = if let Some(cache) = word_cache.as_mut() {
+            match cache.lookup_keyed(key, hash) {
+                Lookup::Hit(ids) => {
+                    output.extend(ids.iter().copied().map(Token::from));
+                    return Ok(());
+                }
+                Lookup::Miss(at) => Some(at),
+            }
+        } else {
+            None
+        };
+
+        if let Some(id) = self.fold_id_keyed(key, hash) {
+            output.push(Token::from(id));
+            if let Some(cache) = word_cache.as_mut()
+                && let Some(at) = insert_at
+            {
+                cache.insert(at, std::iter::once(id));
+            }
+            return Ok(());
+        }
+
+        let start = output.len();
+        self.merge_word(sequence, symbols, queue);
+        // the merge engines work in internal ids; `unmap` takes them back to the vocab's own ids
+        output.extend(
+            symbols
+                .iter()
+                .map(|&symbol| Token::from(self.tables.unmap.at(symbol as usize))),
+        );
+        if let Some(cache) = word_cache.as_mut()
+            && let Some(at) = insert_at
+        {
+            cache.insert(at, output[start..].iter().map(|token| token.id()));
+        }
+
+        Ok(())
+    }
+
+    /// Every pre-token of a chunk in one call.
+    ///
+    /// Same work per word as [`Self::tokenize`]; what changes is what is *not* repeated.
+    /// The scratch is destructured once instead of once per word, the output is grown once for the
+    /// whole batch instead of being capacity-checked on every push, and the virtual call, the
+    /// slice and the `Result` happen once per chunk rather than once per pre-token.
+    // Inlining measure faster on x86
+    #[inline(always)]
+    fn tokenize_spans(
+        &self,
+        pre_tokens: PreTokens<'_>,
+        scratch: &mut Self::Scratch,
+        output: &mut Vec<Token>,
+    ) -> Result<()> {
+        let BpeScratch {
+            symbols,
+            queue,
+            word_cache,
+        } = scratch;
+        let chunk = pre_tokens.chunk();
+        let spans = pre_tokens.spans();
+
+        output.reserve(spans.len() + MAX_INLINE_IDS);
+        let mut capacity = output.capacity();
+        let mut cursor = output.len();
+        // A raw write cursor held across the whole chunk. `output.as_mut_ptr()` inside the loop had
+        // to be *reloaded from memory every span*: the loop also calls `set_len`, `reserve` and
+        // `extend` on `output`, so the optimiser cannot assume the buffer stayed where it was. That
+        // reload, the capacity test and the cursor arithmetic were a quarter of encode time in
+        // `tokenize_spans` itself, with nothing of the model in it. Now the fast path -- a cache hit
+        // writing inline ids -- touches only these two registers, and `dst` is refreshed solely on
+        // the paths that can actually move the buffer. This is the other half of gigatoken's
+        // `probe_emit_chunk`: loop-invariant cursors, refreshed only in the slow path.
+        // SAFETY: `cursor <= output.len() <= capacity`, so this is inside the allocation.
+        let mut dst = unsafe { output.as_mut_ptr().add(cursor) };
+
+        // Unwrapped once for the whole chunk. `word_cache` is an `Option<WordCache>` living in the
+        // scratch, so every `as_mut()` re-read its discriminant out of memory -- three times per
+        // span, on a table that is either there for the entire call or not at all. Holding
+        // `Option<&mut WordCache>` in a local keeps that test in a register, which is the cheap half
+        // of what gigatoken's `ProbeView` does by carrying the table base and mask across a chunk.
+        let mut cache_slot = word_cache.as_mut();
+
+        for (span, sequence) in pre_tokens.iter() {
+            if sequence.is_empty() {
+                continue;
+            }
+
+            if cursor + MAX_INLINE_IDS > capacity {
+                // SAFETY: `cursor` counts what has been written so far.
+                unsafe { output.set_len(cursor) };
+                output.reserve(spans.len() + MAX_INLINE_IDS);
+                capacity = output.capacity();
+                // `reserve` may have moved the buffer.
+                // SAFETY: `cursor` is what was written so far, so it is within the new allocation.
+                dst = unsafe { output.as_mut_ptr().add(cursor) };
+            }
+
+            // The cache goes first. It is one direct-mapped load; the fold is an MPHF probe, which
+            // is a pilot load plus a dependent entry load into the whole vocabulary. Running the
+            // fold ahead of the cache paid that on every pre-token including the ones the cache
+            // was about to answer, and on a warm cache that is nearly all of them.
+            //
+            // The two still agree on ids: `prove_fold` only sets the bit for an entry that merging
+            // its own text reproduces, so a folded word and a merged word give the same answer.
+            // What changes is that a foldable word now gets *inserted*, so its second and later
+            // occurrences come off the cache instead of re-probing the vocabulary.
+            let (key, hash) =
+                key_and_hash_readable(sequence.as_bytes(), chunk.len() - span.start as usize);
+
+            let mut placement = None;
+            if let Some(cache) = cache_slot.as_deref_mut() {
+                // SAFETY: the capacity check above leaves `MAX_INLINE_IDS` slots past `cursor`, and
+                // `Token` is a transparent `u32`.
+                let found = unsafe { cache.probe_emit_keyed(key, hash, dst.cast::<u32>()) };
+                match found {
+                    ProbeEmit::Wrote(n) => {
+                        cursor += n;
+                        // SAFETY: the probe wrote `n <= MAX_INLINE_IDS` ids, which the capacity
+                        // check above reserved room for.
+                        dst = unsafe { dst.add(n) };
+                        continue;
+                    }
+                    ProbeEmit::Hit(ids) => {
+                        // SAFETY: `cursor` counts what has been written so far.
+                        unsafe { output.set_len(cursor) };
+                        output.extend(ids.iter().map(|&id| Token::from(id)));
+                        cursor = output.len();
+                        capacity = output.capacity();
+                        // SAFETY: `cursor == output.len()`, inside the (possibly moved) allocation.
+                        dst = unsafe { output.as_mut_ptr().add(cursor) };
+                        continue;
+                    }
+                    ProbeEmit::Miss(at) => placement = Some(at),
+                }
+            }
+
+            // Cache miss. The fold still answers a word that is its own vocabulary entry in one
+            // probe, which beats running the merge engine for it.
+            if let Some(id) = self.fold_id_keyed(key, hash) {
+                // SAFETY: the check above leaves at least `MAX_INLINE_IDS >= 1` slots past `cursor`.
+                unsafe { dst.write(Token::from(id)) };
+                cursor += 1;
+                // SAFETY: one id written, and the capacity check reserved MAX_INLINE_IDS >= 1.
+                dst = unsafe { dst.add(1) };
+                if let Some(cache) = cache_slot.as_deref_mut()
+                    && let Some(at) = placement
+                {
+                    cache.insert(at, std::iter::once(id));
+                }
+                continue;
+            }
+
+            // SAFETY: `cursor` counts what the fast paths wrote.
+            unsafe { output.set_len(cursor) };
+            let start = output.len();
+            self.merge_word(sequence, symbols, queue);
+            // the merge engines work in internal ids; `unmap` takes them back to the vocab's own ids
+            output.extend(
+                symbols
+                    .iter()
+                    .map(|&symbol| Token::from(self.tables.unmap.at(symbol as usize))),
+            );
+            if let Some(cache) = cache_slot.as_deref_mut()
+                && let Some(at) = placement
+            {
+                cache.insert(at, output[start..].iter().map(|token| token.id()));
+            }
+            cursor = output.len();
+            capacity = output.capacity();
+            // SAFETY: `cursor == output.len()`; `extend` above may have moved the buffer.
+            dst = unsafe { output.as_mut_ptr().add(cursor) };
+        }
+        // SAFETY: `cursor` counts every token written, by the fast paths and the slow one alike.
+        unsafe { output.set_len(cursor) };
+        Ok(())
+    }
+
+    fn init_scratch(&self) -> Self::Scratch {
+        Self::Scratch {
+            symbols: Vec::with_capacity(64),
+            queue: QueueScratch::default(),
+            word_cache: self.cache_capacity.map(WordCache::new),
+        }
+    }
+}
+
+===== PUBLIC SOURCE: tokenizers/tk-encode/src/utils/perfect_hash.rs =====
+//! The perfect hash behind the vocabulary, the BPE merge table and the other fixed lookup tables.
+//!
+//! A perfect hash is built once from a fixed set of keys and sends each of them to its own slot, so
+//! there are no collisions to resolve. A key outside the set still lands on some slot, so a table
+//! keeps the key (or something derived from it) in the slot and compares it on lookup.
+//!
+//! [`Mphf`] takes keys that are already hashed. Integer keys go through [`mix`] first, or
+//! [`splitmix64`] for dense runs such as token ids.
+
+use ptr_hash::{FastPtrHash, hash::NoHash};
+
+/// The one perfect-hash type in the crate. `FastPtrHash` is generic, so each other instantiation
+/// would add another copy of its code to the binary.
+pub(crate) type Mphf = FastPtrHash<NoHash, u64>;
+
+/// Spreads an integer key over all 64 bits, for use as an [`Mphf`] key.
+///
+/// `mix` is a bijection, so distinct integers stay distinct keys.
+#[inline(always)]
+pub(crate) fn mix(z: u64) -> u64 {
+    let z = z.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    z ^ (z >> 29)
+}
+
+/// The splitmix64 finalizer, a bijection like [`mix`]. On dense runs of integers, [`Mphf`] can fail
+/// to build with [`mix`] keys (<https://github.com/huggingface/tokenizers/issues/2665>).
+#[inline(always)]
+pub(crate) fn splitmix64(z: u64) -> u64 {
+    let z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    let z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+===== PUBLIC SOURCE: LICENSE =====
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.

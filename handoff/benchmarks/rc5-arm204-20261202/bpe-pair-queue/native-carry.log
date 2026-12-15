@@ -1,0 +1,47 @@
+   Compiling tk-encode v0.1.0-rc.5 (/tmp/tok-rc5-bpe-exp.1nIJs2A3/carry/tokenizers/tk-encode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.95s
+     Running unittests src/lib.rs (/tmp/tok-rc5-rust11001-6b6c57c5/target/debug/build/tk-encode/3fd0d497e6f3183b/out/tk_encode-3fd0d497e6f3183b)
+
+running 39 tests
+test models::bpe::fold::byte_level::test::refuses_the_same_char_once_a_lead_byte_can_steal ... ok
+test models::bpe::fold::byte_level::test::folds_when_nothing_can_steal_an_edge ... ok
+test models::bpe::fold::byte_level::test::a_continuation_byte_cannot_steal_so_it_still_folds ... ok
+test models::bpe::fold::byte_level::test::folds_a_cjk_char_when_no_neighbour_can_steal ... ok
+test models::bpe::fold::byte_level::test::rejects_a_boundary_steal ... ok
+test models::bpe::fold::byte_level::test::skips_what_is_not_one_character ... ok
+test models::bpe::pair_map::test::test_mphf ... ok
+test models::bpe::tests::rejects_merge_token_out_of_vocabulary ... ok
+test models::bpe::tests::rejects_merge_token_without_prefix ... ok
+test models::bpe::tables::test::test_build ... ok
+test models::bpe::tests::byte_fallback_lists_every_missing_code ... ok
+test models::bpe::tests::byte_fallback_missing_code_with_affixes_errors ... ok
+test models::bpe::tests::byte_fallback_missing_code_with_prefix_errors ... ok
+test models::bpe::tests::byte_fallback_missing_non_ascii_code_errors ... ok
+test models::bpe::tests::applies_merges ... ok
+test models::bpe::tests::rejects_unk_token_missing_from_vocab ... ok
+test models::bpe::tests::byte_fallback_without_any_byte_token_falls_back_to_unk ... ok
+test models::bpe::tests::byte_level_token_to_id_reads_the_projected_alphabet ... ok
+test models::bpe::tests::byte_level_id_to_token_spells_the_projected_alphabet ... ok
+test models::bpe::tests::ignore_merges_prefers_whole_word ... ok
+test models::bpe::tests::byte_fallback_encodes_missing_chars_as_byte_tokens ... ok
+test models::bpe::tests::byte_fallback_loads_vocab_missing_an_ascii_code_it_holds_literally ... ok
+test models::bpe::tests::unknown_char_without_unk_is_dropped ... ok
+test models::bpe::tests::byte_fallback_wins_over_unk ... ok
+test models::bpe::tests::merges_a_right_token_carrying_the_prefix ... ok
+test models::bpe::tests::empty_input_yields_no_tokens ... ok
+test models::bpe::tests::fused_unk_collapses_runs ... ok
+test models::bpe::tests::end_of_word_suffix_applies_to_single_char_words ... ok
+test models::bpe::tests::byte_level_drops_bytes_real_text_can_contain ... ok
+test models::bpe::tests::unk_replaces_unknown_chars ... ok
+test models::bpe::tests::byte_level_ignore_merges_whole_word ... ok
+test models::bpe::tests::reused_scratch_matches_fresh ... ok
+test models::bpe::tests::byte_level_merges_across_a_dropped_byte ... ok
+test models::bpe::tests::byte_level_merges_raw_bytes ... ok
+test models::bpe::tests::byte_level_end_of_word_suffix_decorates_the_last_byte ... ok
+test models::bpe::tests::cached_ids_match_uncached ... ok
+test models::bpe::tests::fuse_unk_applies_to_models_with_affixes ... ok
+test models::bpe::tests::rejects_unsupported_configs ... ok
+test models::bpe::tests::encodes_a_vocab_holding_every_utf8_byte ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.17s
+

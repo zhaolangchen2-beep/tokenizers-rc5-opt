@@ -1,0 +1,37 @@
+{
+  "case": "diagnostics",
+  "cores": 1,
+  "elf_sha256": "af5e9e1e9b4a60d6b6c5b584b803c29192852b122d19731ec88fdbe290874a2f",
+  "measurements": [
+    {
+      "block": 0,
+      "request": "jin-0",
+      "wall_ns": 125628190,
+      "cpu_ns": 125436240
+    },
+    {
+      "block": 0,
+      "request": "four-3",
+      "wall_ns": 139081690,
+      "cpu_ns": 138826900
+    },
+    {
+      "block": 0,
+      "request": "four-2",
+      "wall_ns": 139803360,
+      "cpu_ns": 139551730
+    },
+    {
+      "block": 0,
+      "request": "four-0",
+      "wall_ns": 125684950,
+      "cpu_ns": 125494140
+    },
+    {
+      "block": 0,
+      "request": "four-1",
+      "wall_ns": 133559750,
+      "cpu_ns": 133343160
+    }
+  ]
+}

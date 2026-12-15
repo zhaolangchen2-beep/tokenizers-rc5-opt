@@ -1,0 +1,41 @@
+--- a/tokenizers/tk-encode/src/models/bpe/pair_map.rs
++++ b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+@@ -23,6 +23,7 @@
+ }
+ 
+ pub struct MphfMap {
++    reject: Box<[u64]>,
+     mphf: Mphf,
+     hasher: RandomState,
+     entries: Box<[Slot]>,
+@@ -72,7 +73,15 @@
+             };
+         }
+ 
++        let words = keys.len().div_ceil(8).max(1).next_power_of_two();
++        let mut reject = vec![0u64; words];
++        for &hash in &h_keys {
++            let slot = (hash >> 12) as usize & (words - 1);
++            let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++            reject[slot] |= bits;
++        }
+         let new = Self {
++            reject: reject.into_boxed_slice(),
+             mphf,
+             hasher,
+             entries: entries.into_boxed_slice(),
+@@ -105,7 +114,13 @@
+     #[inline]
+     // from the key pair, returns the rank, the flags and the new id.
+     pub fn get(&self, key: u64) -> u64 {
+-        let slot = self.mphf.index(&self.hasher.hash_one(key));
++        let hash = self.hasher.hash_one(key);
++        let filter_slot = (hash >> 12) as usize & (self.reject.len() - 1);
++        let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++        if self.reject[filter_slot] & bits != bits {
++            return u64::MAX;
++        }
++        let slot = self.mphf.index(&hash);
+         let e = &self.entries[slot];
+         if e.key == key { e.val } else { u64::MAX }
+     }

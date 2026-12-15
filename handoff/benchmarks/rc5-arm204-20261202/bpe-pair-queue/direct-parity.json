@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "full": 5,
+    "generated": 234
+  },
+  "filter-block": {
+    "full": 5,
+    "generated": 234
+  },
+  "direct-left": {
+    "full": 5,
+    "generated": 234
+  },
+  "direct-right": {
+    "full": 5,
+    "generated": 234
+  }
+}

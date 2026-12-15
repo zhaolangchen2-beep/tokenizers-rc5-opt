@@ -1,0 +1,98 @@
+{
+  "same_ids": true,
+  "blocks": 12,
+  "physical_cores": 8,
+  "workers": 16,
+  "words_main_cache_slots": 65536,
+  "hot_slots": 1024,
+  "hot_bytes_per_worker": 16384,
+  "hosts": {
+    "x86": {
+      "512k": {
+        "baseline": {
+          "n": 60,
+          "p50_ms": 4.4913225,
+          "p95_ms": 5.06172045,
+          "elf_sha256": "cd767ca7dd08def9a72081130662c9ec1caf61ccb7934b4743cd538624436d7e"
+        },
+        "hot": {
+          "n": 60,
+          "p50_ms": 4.578777,
+          "p95_ms": 5.070216,
+          "elf_sha256": "5d441578e507159d44f5fe55e150e29ef3eac964b19ba164474b7947fe034ff3"
+        },
+        "p50_improvement_pct": -1.9471881611707875,
+        "paired_improvement_pct": -0.42855024795829255,
+        "paired_improvement_ci_pct": [
+          -1.995658757942631,
+          2.1300875894494418
+        ]
+      },
+      "ascii": {
+        "baseline": {
+          "n": 1536,
+          "p50_ms": 0.021355,
+          "p95_ms": 0.040415,
+          "elf_sha256": "cd767ca7dd08def9a72081130662c9ec1caf61ccb7934b4743cd538624436d7e"
+        },
+        "hot": {
+          "n": 1536,
+          "p50_ms": 0.021725,
+          "p95_ms": 0.0395225,
+          "elf_sha256": "5d441578e507159d44f5fe55e150e29ef3eac964b19ba164474b7947fe034ff3"
+        },
+        "p50_improvement_pct": -1.7326153125731825,
+        "paired_improvement_pct": 0.40118073791721165,
+        "paired_improvement_ci_pct": [
+          -0.25177744416401415,
+          0.8822387543861776
+        ]
+      }
+    },
+    "arm": {
+      "512k": {
+        "baseline": {
+          "n": 60,
+          "p50_ms": 5.459155,
+          "p95_ms": 5.923949,
+          "elf_sha256": "98d939229817aff01a7fadcdb6b09e5b45c219102ff225d92229f007e15c1358"
+        },
+        "hot": {
+          "n": 60,
+          "p50_ms": 5.491545,
+          "p95_ms": 6.022261,
+          "elf_sha256": "add6784cc98d9ae634e8a53903eed12f8bd280e9b1a30e46be2e3846a25d19a5"
+        },
+        "p50_improvement_pct": -0.5933152658241125,
+        "paired_improvement_pct": -1.9096390946883757,
+        "paired_improvement_ci_pct": [
+          -2.5201001666288136,
+          -1.2855515911266213
+        ]
+      },
+      "ascii": {
+        "baseline": {
+          "n": 1536,
+          "p50_ms": 0.02039,
+          "p95_ms": 0.040415,
+          "elf_sha256": "98d939229817aff01a7fadcdb6b09e5b45c219102ff225d92229f007e15c1358"
+        },
+        "hot": {
+          "n": 1536,
+          "p50_ms": 0.02076,
+          "p95_ms": 0.040775,
+          "elf_sha256": "add6784cc98d9ae634e8a53903eed12f8bd280e9b1a30e46be2e3846a25d19a5"
+        },
+        "p50_improvement_pct": -1.814615007356557,
+        "paired_improvement_pct": 0.21186440677966045,
+        "paired_improvement_ci_pct": [
+          -0.5829327529525807,
+          0.9062708566703714
+        ]
+      }
+    }
+  },
+  "native_word_cache_tests": 22,
+  "arm_rejected_attempts": 1,
+  "arm_docker_die_restart_oom_events": 0
+}

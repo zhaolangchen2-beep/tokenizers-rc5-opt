@@ -1,0 +1,142 @@
+{
+  "requests": 5,
+  "sites": {
+    "multi-init": {
+      "dense_hits": 8895,
+      "dense_misses": 13044,
+      "cold_hits": 52,
+      "cold_misses": 3174,
+      "filter_rejects": 3130,
+      "role_rejects": 551,
+      "overlap": 546
+    },
+    "multi-step": {
+      "dense_hits": 16810,
+      "dense_misses": 17887,
+      "cold_hits": 18555,
+      "cold_misses": 26150,
+      "filter_rejects": 25639,
+      "role_rejects": 14536,
+      "overlap": 14260
+    },
+    "multi-write": {
+      "dense_hits": 109,
+      "dense_misses": 17,
+      "cold_hits": 8173,
+      "cold_misses": 17530,
+      "filter_rejects": 17176,
+      "role_rejects": 11561,
+      "overlap": 11336
+    },
+    "queue-init": {
+      "dense_hits": 1828338,
+      "dense_misses": 2845615,
+      "cold_hits": 22723,
+      "cold_misses": 882407,
+      "filter_rejects": 873435,
+      "role_rejects": 109064,
+      "overlap": 108356
+    },
+    "queue-left": {
+      "dense_hits": 848,
+      "dense_misses": 145,
+      "cold_hits": 164154,
+      "cold_misses": 3327651,
+      "filter_rejects": 3258756,
+      "role_rejects": 2158813,
+      "overlap": 2107225
+    },
+    "queue-right": {
+      "dense_hits": 1273,
+      "dense_misses": 0,
+      "cold_hits": 1704420,
+      "cold_misses": 1601420,
+      "filter_rejects": 1571827,
+      "role_rejects": 924153,
+      "overlap": 906741
+    }
+  },
+  "band_keys": [
+    10652,
+    12429,
+    15207,
+    16312,
+    16271,
+    15618,
+    13181,
+    37151
+  ],
+  "band_calls": [
+    [
+      331,
+      150,
+      148
+    ],
+    [
+      477,
+      45731,
+      45718
+    ],
+    [
+      6988,
+      156437,
+      156123
+    ],
+    [
+      274774,
+      235391,
+      219049
+    ],
+    [
+      371424,
+      456854,
+      449221
+    ],
+    [
+      562537,
+      1008569,
+      991783
+    ],
+    [
+      274202,
+      908108,
+      892020
+    ],
+    [
+      427344,
+      3047092,
+      2995901
+    ]
+  ],
+  "lazy": {
+    "cold_rewrites": 6797645,
+    "role_rejects": 3082966,
+    "superseded_before_bound": 570805,
+    "finite_bound_misses": 1846105,
+    "hits_above_bound": 1489177
+  },
+  "band_upper_exclusive": [
+    1024,
+    2048,
+    4096,
+    8192,
+    16384,
+    32768,
+    65536,
+    null
+  ],
+  "band_call_columns": [
+    "cold_hits",
+    "cold_misses",
+    "filter_rejects"
+  ],
+  "totals": {
+    "dense_hits": 1856273,
+    "dense_misses": 2876708,
+    "cold_hits": 1918077,
+    "cold_misses": 5858332,
+    "filter_rejects": 5749963,
+    "role_rejects": 3218678,
+    "overlap": 3148464
+  }
+}

@@ -1,0 +1,580 @@
+[
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 47460583,
+        "ids_ns": 8620144,
+        "total_ns": 56080727,
+        "cpu_ns": 55910153
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 50573124,
+        "ids_ns": 8126174,
+        "total_ns": 58699298,
+        "cpu_ns": 58520545
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 46265962,
+        "ids_ns": 7996393,
+        "total_ns": 54262355,
+        "cpu_ns": 54103853
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 45027242,
+        "ids_ns": 7487193,
+        "total_ns": 52514435,
+        "cpu_ns": 52361842
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 47128582,
+        "ids_ns": 7307544,
+        "total_ns": 54436126,
+        "cpu_ns": 54262222
+      }
+    ],
+    "count": 1,
+    "cpus": [
+      80
+    ],
+    "mode": "off",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-3": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-2": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-0": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-1": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      }
+    }
+  },
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 44889291,
+        "ids_ns": 8580504,
+        "total_ns": 53469795,
+        "cpu_ns": 53274052
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 48243253,
+        "ids_ns": 8296264,
+        "total_ns": 56539517,
+        "cpu_ns": 56324093
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 44096751,
+        "ids_ns": 7956774,
+        "total_ns": 52053525,
+        "cpu_ns": 51813612
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 43120921,
+        "ids_ns": 7592753,
+        "total_ns": 50713674,
+        "cpu_ns": 50515641
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 45635402,
+        "ids_ns": 7331553,
+        "total_ns": 52966955,
+        "cpu_ns": 52739392
+      }
+    ],
+    "count": 1,
+    "cpus": [
+      80
+    ],
+    "mode": "pretoken",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [
+          "1722974 26700 222"
+        ],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-3": {
+        "FUSED_QWEN": [
+          "1730024 26759 273"
+        ],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-2": {
+        "FUSED_QWEN": [
+          "1658149 25166 743"
+        ],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-0": {
+        "FUSED_QWEN": [
+          "1611279 24910 267"
+        ],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      },
+      "four-1": {
+        "FUSED_QWEN": [
+          "1665664 25904 122"
+        ],
+        "NFC_AVX512": [],
+        "PAR_BPE": []
+      }
+    }
+  },
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 42302080,
+        "ids_ns": 8601115,
+        "total_ns": 50903195,
+        "cpu_ns": 50745521
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 45582242,
+        "ids_ns": 7977384,
+        "total_ns": 53559626,
+        "cpu_ns": 53384503
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 40562489,
+        "ids_ns": 7690854,
+        "total_ns": 48253343,
+        "cpu_ns": 48094160
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 38442279,
+        "ids_ns": 7337233,
+        "total_ns": 45779512,
+        "cpu_ns": 45637059
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 40591799,
+        "ids_ns": 7024174,
+        "total_ns": 47615973,
+        "cpu_ns": 47452060
+      }
+    ],
+    "count": 1,
+    "cpus": [
+      80
+    ],
+    "mode": "nfc",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [
+          "1722974 accept 1721654"
+        ],
+        "PAR_BPE": []
+      },
+      "four-3": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [
+          "1730024 accept 1729091"
+        ],
+        "PAR_BPE": []
+      },
+      "four-2": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [
+          "1658149 accept 1655653"
+        ],
+        "PAR_BPE": []
+      },
+      "four-0": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [
+          "1611279 accept 1610298"
+        ],
+        "PAR_BPE": []
+      },
+      "four-1": {
+        "FUSED_QWEN": [],
+        "NFC_AVX512": [
+          "1665664 accept 1664959"
+        ],
+        "PAR_BPE": []
+      }
+    }
+  },
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 39929419,
+        "ids_ns": 8570114,
+        "total_ns": 48499533,
+        "cpu_ns": 48322610
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 42939361,
+        "ids_ns": 8316204,
+        "total_ns": 51255565,
+        "cpu_ns": 51085361
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 38162288,
+        "ids_ns": 7991374,
+        "total_ns": 46153662,
+        "cpu_ns": 46006449
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 36531077,
+        "ids_ns": 7636844,
+        "total_ns": 44167921,
+        "cpu_ns": 44037469
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 38672418,
+        "ids_ns": 7310464,
+        "total_ns": 45982882,
+        "cpu_ns": 45833809
+      }
+    ],
+    "count": 1,
+    "cpus": [
+      80
+    ],
+    "mode": "both",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [
+          "1722974 26700 222"
+        ],
+        "NFC_AVX512": [
+          "1722974 accept 1721654"
+        ],
+        "PAR_BPE": []
+      },
+      "four-3": {
+        "FUSED_QWEN": [
+          "1730024 26759 273"
+        ],
+        "NFC_AVX512": [
+          "1730024 accept 1729091"
+        ],
+        "PAR_BPE": []
+      },
+      "four-2": {
+        "FUSED_QWEN": [
+          "1658149 25166 743"
+        ],
+        "NFC_AVX512": [
+          "1658149 accept 1655653"
+        ],
+        "PAR_BPE": []
+      },
+      "four-0": {
+        "FUSED_QWEN": [
+          "1611279 24910 267"
+        ],
+        "NFC_AVX512": [
+          "1611279 accept 1610298"
+        ],
+        "PAR_BPE": []
+      },
+      "four-1": {
+        "FUSED_QWEN": [
+          "1665664 25904 122"
+        ],
+        "NFC_AVX512": [
+          "1665664 accept 1664959"
+        ],
+        "PAR_BPE": []
+      }
+    }
+  },
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 14251217,
+        "ids_ns": 8524564,
+        "total_ns": 22775781,
+        "cpu_ns": 55792413
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 14457127,
+        "ids_ns": 8133674,
+        "total_ns": 22590801,
+        "cpu_ns": 53865777
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 11988035,
+        "ids_ns": 8004264,
+        "total_ns": 19992299,
+        "cpu_ns": 48293071
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 11609365,
+        "ids_ns": 7517634,
+        "total_ns": 19126999,
+        "cpu_ns": 46729378
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 11964366,
+        "ids_ns": 7259273,
+        "total_ns": 19223639,
+        "cpu_ns": 47113930
+      }
+    ],
+    "count": 4,
+    "cpus": [
+      80,
+      81,
+      82,
+      83
+    ],
+    "mode": "both",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [
+          "1722974 26700 222"
+        ],
+        "NFC_AVX512": [
+          "1722974 accept 1721654"
+        ],
+        "PAR_BPE": [
+          "1722974 95995 4 8"
+        ]
+      },
+      "four-3": {
+        "FUSED_QWEN": [
+          "1730024 26759 273"
+        ],
+        "NFC_AVX512": [
+          "1730024 accept 1729091"
+        ],
+        "PAR_BPE": [
+          "1730024 97523 4 8"
+        ]
+      },
+      "four-2": {
+        "FUSED_QWEN": [
+          "1658149 25166 743"
+        ],
+        "NFC_AVX512": [
+          "1658149 accept 1655653"
+        ],
+        "PAR_BPE": [
+          "1658149 99322 4 8"
+        ]
+      },
+      "four-0": {
+        "FUSED_QWEN": [
+          "1611279 24910 267"
+        ],
+        "NFC_AVX512": [
+          "1611279 accept 1610298"
+        ],
+        "PAR_BPE": [
+          "1611279 100462 4 8"
+        ]
+      },
+      "four-1": {
+        "FUSED_QWEN": [
+          "1665664 25904 122"
+        ],
+        "NFC_AVX512": [
+          "1665664 accept 1664959"
+        ],
+        "PAR_BPE": [
+          "1665664 92016 4 8"
+        ]
+      }
+    }
+  },
+  {
+    "elf_sha256": "21a139e910055c6b804ed733a6c24d8141756b390cfb4fef77a47b824e0cb949",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 9907235,
+        "ids_ns": 8633534,
+        "total_ns": 18540769,
+        "cpu_ns": 61357767
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 9996655,
+        "ids_ns": 8448954,
+        "total_ns": 18445609,
+        "cpu_ns": 55988844
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 8680494,
+        "ids_ns": 8089704,
+        "total_ns": 16770198,
+        "cpu_ns": 51191188
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 8490474,
+        "ids_ns": 7851323,
+        "total_ns": 16341797,
+        "cpu_ns": 49511368
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 8516254,
+        "ids_ns": 7423634,
+        "total_ns": 15939888,
+        "cpu_ns": 50355617
+      }
+    ],
+    "count": 8,
+    "cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ],
+    "mode": "both",
+    "block": 0,
+    "routes": {
+      "jin-0": {
+        "FUSED_QWEN": [
+          "1722974 26700 222"
+        ],
+        "NFC_AVX512": [
+          "1722974 accept 1721654"
+        ],
+        "PAR_BPE": [
+          "1722974 95995 8 14"
+        ]
+      },
+      "four-3": {
+        "FUSED_QWEN": [
+          "1730024 26759 273"
+        ],
+        "NFC_AVX512": [
+          "1730024 accept 1729091"
+        ],
+        "PAR_BPE": [
+          "1730024 97523 8 14"
+        ]
+      },
+      "four-2": {
+        "FUSED_QWEN": [
+          "1658149 25166 743"
+        ],
+        "NFC_AVX512": [
+          "1658149 accept 1655653"
+        ],
+        "PAR_BPE": [
+          "1658149 99322 8 13"
+        ]
+      },
+      "four-0": {
+        "FUSED_QWEN": [
+          "1611279 24910 267"
+        ],
+        "NFC_AVX512": [
+          "1611279 accept 1610298"
+        ],
+        "PAR_BPE": [
+          "1611279 100462 8 13"
+        ]
+      },
+      "four-1": {
+        "FUSED_QWEN": [
+          "1665664 25904 122"
+        ],
+        "NFC_AVX512": [
+          "1665664 accept 1664959"
+        ],
+        "PAR_BPE": [
+          "1665664 92016 8 13"
+        ]
+      }
+    }
+  }
+]

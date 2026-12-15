@@ -1,0 +1,35 @@
+{
+  "rounds": 12,
+  "cases": {
+    "filter-block": {
+      "control": "filter-block",
+      "requests": 120,
+      "paired_ms_change_pct": 0.0,
+      "p50_ms": 10.02798,
+      "p95_ms": 14.60298,
+      "control_p95_ms": 14.60298,
+      "cpu_p50_ms": 43.04666,
+      "compile_p50_ms": 383.65161,
+      "peak_rss_p50_mib": 174.181640625,
+      "p95_change_pct_bootstrap95": [
+        0.0,
+        0.0
+      ]
+    },
+    "splitmix-filter": {
+      "control": "filter-block",
+      "requests": 120,
+      "paired_ms_change_pct": -3.451,
+      "p50_ms": 9.845605,
+      "p95_ms": 12.01693,
+      "control_p95_ms": 14.60298,
+      "cpu_p50_ms": 40.47337,
+      "compile_p50_ms": 381.27982,
+      "peak_rss_p50_mib": 180.83203125,
+      "p95_change_pct_bootstrap95": [
+        -19.687,
+        -10.193
+      ]
+    }
+  }
+}

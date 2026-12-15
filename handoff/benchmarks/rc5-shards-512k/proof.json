@@ -1,0 +1,289 @@
+[
+  {
+    "elf_sha256": "bbad2028ced5f41e079a0f8bc76760d0ab819c45175a66292b27bff4bd6db2e8",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 30993064,
+        "ids_ns": 8796665,
+        "total_ns": 39789729,
+        "cpu_ns": 60441924
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 32028566,
+        "ids_ns": 8154483,
+        "total_ns": 40183049,
+        "cpu_ns": 60132775
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 28419974,
+        "ids_ns": 7831594,
+        "total_ns": 36251568,
+        "cpu_ns": 54538973
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 27328643,
+        "ids_ns": 7470414,
+        "total_ns": 34799057,
+        "cpu_ns": 52259622
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 28497323,
+        "ids_ns": 7148374,
+        "total_ns": 35645697,
+        "cpu_ns": 54155013
+      }
+    ],
+    "shards": {
+      "jin-0": [
+        [
+          1722974,
+          95995,
+          2,
+          4
+        ]
+      ],
+      "four-3": [
+        [
+          1730024,
+          97523,
+          2,
+          4
+        ]
+      ],
+      "four-2": [
+        [
+          1658149,
+          99322,
+          2,
+          4
+        ]
+      ],
+      "four-0": [
+        [
+          1611279,
+          100462,
+          2,
+          4
+        ]
+      ],
+      "four-1": [
+        [
+          1665664,
+          92016,
+          2,
+          4
+        ]
+      ]
+    },
+    "mode": "shards-on",
+    "cpus": [
+      80,
+      81
+    ],
+    "block": 0
+  },
+  {
+    "elf_sha256": "bbad2028ced5f41e079a0f8bc76760d0ab819c45175a66292b27bff4bd6db2e8",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 21416571,
+        "ids_ns": 8890334,
+        "total_ns": 30306905,
+        "cpu_ns": 64517987
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 21797380,
+        "ids_ns": 8561834,
+        "total_ns": 30359214,
+        "cpu_ns": 62471136
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 19182969,
+        "ids_ns": 8218234,
+        "total_ns": 27401203,
+        "cpu_ns": 57161094
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 18768839,
+        "ids_ns": 7911004,
+        "total_ns": 26679843,
+        "cpu_ns": 55547363
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 19319820,
+        "ids_ns": 7516573,
+        "total_ns": 26836393,
+        "cpu_ns": 56698404
+      }
+    ],
+    "shards": {
+      "jin-0": [
+        [
+          1722974,
+          95995,
+          4,
+          8
+        ]
+      ],
+      "four-3": [
+        [
+          1730024,
+          97523,
+          4,
+          8
+        ]
+      ],
+      "four-2": [
+        [
+          1658149,
+          99322,
+          4,
+          8
+        ]
+      ],
+      "four-0": [
+        [
+          1611279,
+          100462,
+          4,
+          8
+        ]
+      ],
+      "four-1": [
+        [
+          1665664,
+          92016,
+          4,
+          8
+        ]
+      ]
+    },
+    "mode": "shards-on",
+    "cpus": [
+      80,
+      81,
+      82,
+      83
+    ],
+    "block": 0
+  },
+  {
+    "elf_sha256": "bbad2028ced5f41e079a0f8bc76760d0ab819c45175a66292b27bff4bd6db2e8",
+    "results": [
+      {
+        "request": "jin-0",
+        "tokens": 524288,
+        "encode_ns": 18361248,
+        "ids_ns": 8865155,
+        "total_ns": 27226403,
+        "cpu_ns": 69544778
+      },
+      {
+        "request": "four-3",
+        "tokens": 524288,
+        "encode_ns": 17170029,
+        "ids_ns": 8495944,
+        "total_ns": 25665973,
+        "cpu_ns": 62880379
+      },
+      {
+        "request": "four-2",
+        "tokens": 524288,
+        "encode_ns": 15417178,
+        "ids_ns": 8062224,
+        "total_ns": 23479402,
+        "cpu_ns": 57672627
+      },
+      {
+        "request": "four-0",
+        "tokens": 524288,
+        "encode_ns": 14898097,
+        "ids_ns": 7811964,
+        "total_ns": 22710061,
+        "cpu_ns": 55720354
+      },
+      {
+        "request": "four-1",
+        "tokens": 524288,
+        "encode_ns": 15516697,
+        "ids_ns": 7421744,
+        "total_ns": 22938441,
+        "cpu_ns": 57519341
+      }
+    ],
+    "shards": {
+      "jin-0": [
+        [
+          1722974,
+          95995,
+          8,
+          14
+        ]
+      ],
+      "four-3": [
+        [
+          1730024,
+          97523,
+          8,
+          14
+        ]
+      ],
+      "four-2": [
+        [
+          1658149,
+          99322,
+          8,
+          13
+        ]
+      ],
+      "four-0": [
+        [
+          1611279,
+          100462,
+          8,
+          13
+        ]
+      ],
+      "four-1": [
+        [
+          1665664,
+          92016,
+          8,
+          13
+        ]
+      ]
+    },
+    "mode": "shards-on",
+    "cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ],
+    "block": 0
+  }
+]

@@ -1,0 +1,3 @@
+HF_PAR_QWEN=0 fallback traces=6
+HF_PAR_QWEN=1 fallback traces=0
+10 paired encoding checks passed

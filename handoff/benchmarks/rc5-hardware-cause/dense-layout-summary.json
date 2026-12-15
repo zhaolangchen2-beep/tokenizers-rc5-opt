@@ -1,0 +1,107 @@
+{
+  "identical_ids": true,
+  "rounds": 12,
+  "hosts": {
+    "x86": {
+      "512k": {
+        "baseline": {
+          "n": 60,
+          "p50_ms": 4.5021625,
+          "p95_ms": 4.94269095
+        },
+        "tiled": {
+          "n": 60,
+          "p50_ms": 4.499612,
+          "p95_ms": 5.1113285
+        },
+        "p50_improvement_pct": 0.056650554039305856,
+        "paired_improvement_pct": -0.4552695445582122,
+        "paired_improvement_ci_pct": [
+          -1.5129856332729785,
+          0.3512682148449686
+        ]
+      },
+      "ascii": {
+        "baseline": {
+          "n": 1536,
+          "p50_ms": 0.02162,
+          "p95_ms": 0.04027275
+        },
+        "tiled": {
+          "n": 1536,
+          "p50_ms": 0.021835,
+          "p95_ms": 0.040525
+        },
+        "p50_improvement_pct": -0.9944495837187706,
+        "paired_improvement_pct": -0.9821126272607783,
+        "paired_improvement_ci_pct": [
+          -1.5593042293873927,
+          -0.41545492314083443
+        ]
+      }
+    },
+    "arm": {
+      "512k": {
+        "baseline": {
+          "n": 60,
+          "p50_ms": 5.41263,
+          "p95_ms": 5.84484
+        },
+        "tiled": {
+          "n": 60,
+          "p50_ms": 5.479665,
+          "p95_ms": 5.928168
+        },
+        "p50_improvement_pct": -1.2384921932590887,
+        "paired_improvement_pct": -1.3849514297436083,
+        "paired_improvement_ci_pct": [
+          -2.3138366381338926,
+          -0.9943996944241751
+        ]
+      },
+      "ascii": {
+        "baseline": {
+          "n": 1536,
+          "p50_ms": 0.02013,
+          "p95_ms": 0.0402225
+        },
+        "tiled": {
+          "n": 1536,
+          "p50_ms": 0.0211,
+          "p95_ms": 0.0412025
+        },
+        "p50_improvement_pct": -4.8186785891704,
+        "paired_improvement_pct": -2.5824021622679383,
+        "paired_improvement_ci_pct": [
+          -2.913580246913583,
+          -2.3816274454210307
+        ]
+      }
+    }
+  },
+  "tile": {
+    "rows": 32,
+    "columns": 1
+  },
+  "bpe_tests_passed": 42,
+  "arm_docker_die_restart_oom_events": 0,
+  "arm_bench_discarded_attempts": 1,
+  "arm_pmu_discarded_attempts": 1,
+  "arm_pmu_metrics_per_token": {
+    "topology": {
+      "cycles:u": 246.3033915201823,
+      "l1d_cache:u": 112.05791861216227,
+      "l1d_cache_refill:u": 9.071878369649252
+    },
+    "tiled": {
+      "cycles:u": 255.25145943959555,
+      "l1d_cache:u": 116.05354226430258,
+      "l1d_cache_refill:u": 9.23606185913086
+    }
+  },
+  "arm_pmu_change_pct": {
+    "cycles:u": 3.6329454759781665,
+    "l1d_cache:u": 3.5656771976725343,
+    "l1d_cache_refill:u": 1.8098069968717656
+  }
+}

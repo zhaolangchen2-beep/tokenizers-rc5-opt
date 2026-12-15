@@ -1,0 +1,77 @@
+{
+  "commit": "5bd5a4299a1da933ea37afd3920e2d987b842ad9",
+  "workload": "five fixed Qwen 524288-token Chinese documents",
+  "rounds": 12,
+  "rust": "1.100.1",
+  "python": "3.11",
+  "arm_protected_container_events": 0,
+  "hosts": {
+    "x86": {
+      "raw_sha256": "ecf3244ec225def3f48cb9535839145a872fd6c0eb53008d1b5940d558532117",
+      "results": {
+        "main-1": {
+          "n": 60,
+          "p50_ms": 45.2338065,
+          "p95_ms": 49.770839450000004,
+          "median_process_cpu_over_wall": 0.9969740551991377,
+          "elf_sha256": "0c65bf947f5fbf3327ce28ff2302358734829c7d157e1b5196ea28495821f69a"
+        },
+        "main-16": {
+          "n": 60,
+          "p50_ms": 45.3228565,
+          "p95_ms": 50.274542,
+          "median_process_cpu_over_wall": 1.0014241364643413,
+          "elf_sha256": "0c65bf947f5fbf3327ce28ff2302358734829c7d157e1b5196ea28495821f69a"
+        },
+        "rc5-optimized": {
+          "n": 60,
+          "p50_ms": 4.060897,
+          "p95_ms": 4.376172,
+          "median_process_cpu_over_wall": 12.348122367090989,
+          "elf_sha256": "825543a53a0c2e326c96fcf65bc72d8b6eaa7085712a1538c15aa439108fe6bf"
+        },
+        "rc5-stock": {
+          "n": 60,
+          "p50_ms": 46.327612,
+          "p95_ms": 52.54648905,
+          "median_process_cpu_over_wall": 1.0016302526703318,
+          "elf_sha256": "7f73c909ccb615ff4533816dcd50f0eb0f311b87e057f2e18eb9cfe279547e5a"
+        }
+      }
+    },
+    "arm": {
+      "raw_sha256": "97a311ca61738dc07125b0484556bc2847f8e6c953a923318abeaaa2894c3330",
+      "results": {
+        "main-1": {
+          "n": 60,
+          "p50_ms": 51.96638,
+          "p95_ms": 55.8001655,
+          "median_process_cpu_over_wall": 0.9986649895207422,
+          "elf_sha256": "467b22b5efc95f735db4f8d87fe4b24fe2355fa2f2a2aceb5b29255dad3e1f6a"
+        },
+        "main-16": {
+          "n": 60,
+          "p50_ms": 52.024625,
+          "p95_ms": 55.6213445,
+          "median_process_cpu_over_wall": 1.0024925447467115,
+          "elf_sha256": "467b22b5efc95f735db4f8d87fe4b24fe2355fa2f2a2aceb5b29255dad3e1f6a"
+        },
+        "rc5-optimized": {
+          "n": 60,
+          "p50_ms": 4.99107,
+          "p95_ms": 5.479155,
+          "median_process_cpu_over_wall": 12.121915531454242,
+          "elf_sha256": "6959ac26cba4aa48c61de2fcdb48bb05ace81a95925d1742006d837ef1821d22"
+        },
+        "rc5-stock": {
+          "n": 60,
+          "p50_ms": 51.97375,
+          "p95_ms": 55.3794305,
+          "median_process_cpu_over_wall": 1.0026358317830575,
+          "elf_sha256": "1b87431d49e0befdd9526ee215806dde1f80e7889d9a4b42d440cb5eb7827022"
+        }
+      }
+    }
+  },
+  "ids_match_reference": true
+}

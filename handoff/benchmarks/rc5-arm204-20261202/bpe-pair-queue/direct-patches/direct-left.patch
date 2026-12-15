@@ -1,0 +1,223 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/mod.rs b/tokenizers/tk-encode/src/models/bpe/mod.rs
+index aa25b2d..9738d2e 100644
+--- a/tokenizers/tk-encode/src/models/bpe/mod.rs
++++ b/tokenizers/tk-encode/src/models/bpe/mod.rs
+@@ -7,6 +7,7 @@ mod merge_hot_cold_queue;
+ mod merge_multipass;
+ mod model;
+ mod pair_map;
++mod singleton_pairs;
+ mod serialization;
+ mod tables;
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_map.rs b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+index 0d32242..7d0f2c6 100644
+--- a/tokenizers/tk-encode/src/models/bpe/pair_map.rs
++++ b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+@@ -23,6 +23,7 @@ struct Slot {
+ }
+ 
+ pub struct MphfMap {
++    reject: Box<[u64]>,
+     mphf: Mphf,
+     hasher: RandomState,
+     entries: Box<[Slot]>,
+@@ -72,7 +73,15 @@ impl MphfMap {
+             };
+         }
+ 
++        let words = keys.len().div_ceil(8).max(1).next_power_of_two();
++        let mut reject = vec![0u64; words];
++        for &hash in &h_keys {
++            let slot = (hash >> 12) as usize & (words - 1);
++            let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++            reject[slot] |= bits;
++        }
+         let new = Self {
++            reject: reject.into_boxed_slice(),
+             mphf,
+             hasher,
+             entries: entries.into_boxed_slice(),
+@@ -105,7 +114,13 @@ impl MphfMap {
+     #[inline]
+     // from the key pair, returns the rank, the flags and the new id.
+     pub fn get(&self, key: u64) -> u64 {
+-        let slot = self.mphf.index(&self.hasher.hash_one(key));
++        let hash = self.hasher.hash_one(key);
++        let filter_slot = (hash >> 12) as usize & (self.reject.len() - 1);
++        let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++        if self.reject[filter_slot] & bits != bits {
++            return u64::MAX;
++        }
++        let slot = self.mphf.index(&hash);
+         let e = &self.entries[slot];
+         if e.key == key { e.val } else { u64::MAX }
+     }
+diff --git a/tokenizers/tk-encode/src/models/bpe/singleton_pairs.rs b/tokenizers/tk-encode/src/models/bpe/singleton_pairs.rs
+new file mode 100644
+index 0000000..ba542ee
+--- /dev/null
++++ b/tokenizers/tk-encode/src/models/bpe/singleton_pairs.rs
+@@ -0,0 +1,124 @@
++//! Experiment: answer empty and one-partner cold rows without hashing.
++
++use super::pair_map::MphfMap;
++use super::tables::{ID_MASK, SAFE_MASK};
++
++const USE_RIGHT: bool = false;
++const SINGLE: u64 = 1 << 63;
++const MANY: u64 = 1;
++const SYMBOL_BITS: u32 = 20;
++const SYMBOL_MASK: u64 = (1 << SYMBOL_BITS) - 1;
++const SAFE_SHIFT: u32 = 2 * SYMBOL_BITS;
++const RANK_SHIFT: u32 = SAFE_SHIFT + 1;
++const RANK_LIMIT: u64 = 1 << (63 - RANK_SHIFT);
++
++pub(super) struct ColdPairs {
++    rows: Option<Box<[u64]>>,
++    many: MphfMap,
++}
++
++impl ColdPairs {
++    pub(super) fn build(keys: Vec<(u32, u32)>, values: Vec<u64>) -> Self {
++        let row_count = keys.iter().map(|&(a, b)| split(a, b).0 as usize + 1).max().unwrap_or(0);
++        let wide_key = keys.iter().any(|&(a, b)| u64::from(a | b) > SYMBOL_MASK);
++        let wide_value = values.iter().any(|v| v >> 32 >= RANK_LIMIT || v & ID_MASK > SYMBOL_MASK);
++        if wide_key || wide_value || row_count > keys.len().saturating_mul(3) {
++            return Self { rows: None, many: MphfMap::build(keys, values) };
++        }
++
++        let mut rows = vec![0; row_count];
++        for (&(a, b), &value) in keys.iter().zip(&values) {
++            let (row, partner) = split(a, b);
++            let slot = &mut rows[row as usize];
++            *slot = if *slot == 0 { pack(partner, value) } else { MANY };
++        }
++
++        let (keys, values) = keys.into_iter().zip(values)
++            .filter(|&((a, b), _)| rows[split(a, b).0 as usize] == MANY)
++            .unzip();
++        Self { rows: Some(rows.into_boxed_slice()), many: MphfMap::build(keys, values) }
++    }
++
++    #[inline]
++    pub(super) fn get(&self, key: u64) -> u64 {
++        let Some(rows) = &self.rows else { return self.many.get(key) };
++        let (row, partner) = split((key >> 32) as u32, key as u32);
++        let entry = rows.get(row as usize).copied().unwrap_or(0);
++        if entry == MANY {
++            self.many.get(key)
++        } else if entry & SINGLE != 0 && entry & SYMBOL_MASK == u64::from(partner) {
++            value(entry)
++        } else {
++            u64::MAX
++        }
++    }
++
++    pub(super) fn iter(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
++        let rows = self.rows.as_deref().unwrap_or_default();
++        let singles = rows.iter().enumerate().filter(|&(_, &entry)| entry & SINGLE != 0)
++            .map(|(row, &entry)| {
++                let (a, b) = split(row as u32, (entry & SYMBOL_MASK) as u32);
++                ((u64::from(a) << 32) | u64::from(b), value(entry))
++            });
++        singles.chain(self.many.iter())
++    }
++}
++
++#[inline(always)]
++fn split(a: u32, b: u32) -> (u32, u32) {
++    if USE_RIGHT { (b, a) } else { (a, b) }
++}
++
++fn pack(partner: u32, value: u64) -> u64 {
++    SINGLE | ((value >> 32) << RANK_SHIFT) | (u64::from(value & SAFE_MASK != 0) << SAFE_SHIFT)
++        | ((value & ID_MASK) << SYMBOL_BITS) | u64::from(partner)
++}
++
++fn value(row: u64) -> u64 {
++    let rank = ((row & !SINGLE) >> RANK_SHIFT) << 32;
++    let safe = if row & (1 << SAFE_SHIFT) != 0 { SAFE_MASK } else { 0 };
++    rank | safe | ((row >> SYMBOL_BITS) & SYMBOL_MASK)
++}
++
++#[cfg(test)]
++mod test {
++    use super::*;
++    use std::collections::BTreeMap;
++
++    #[test]
++    fn bpe_singletons_match_for_empty_single_and_multiple_rows() {
++        let keys = vec![(3, 1), (2, 1), (2, 2), (4, 3), (1, 5)];
++        let values = vec![0, (61 << 32) | 8, SAFE_MASK | 2, 5, (12391 << 32) | SAFE_MASK | SYMBOL_MASK];
++        let expected: BTreeMap<_, _> = keys.iter().zip(&values)
++            .map(|(&(a, b), &value)| ((u64::from(a) << 32) | u64::from(b), value))
++            .collect();
++        let table = ColdPairs::build(keys, values);
++        let rows = table.rows.as_ref().unwrap();
++        assert!(rows.contains(&0) && rows.contains(&MANY) && rows.iter().any(|&x| x & SINGLE != 0));
++        for a in 0..9u64 {
++            for b in 0..9u64 {
++                let key = (a << 32) | b;
++                assert_eq!(table.get(key), expected.get(&key).copied().unwrap_or(u64::MAX));
++            }
++        }
++        assert_eq!(table.get(u64::MAX), u64::MAX);
++        assert_eq!(table.iter().collect::<BTreeMap<_, _>>(), expected);
++    }
++
++    #[test]
++    fn bpe_singletons_fall_back_for_wide_or_sparse_models() {
++        let key = (13 << 32) | 14;
++        for value in [1 << 20, RANK_LIMIT << 32, SAFE_MASK | 1] {
++            let table = ColdPairs::build(vec![(13, 14)], vec![value]);
++            assert!(table.rows.is_none());
++            assert_eq!(table.get(key), value);
++        }
++        let wide = 1 << 20;
++        let table = ColdPairs::build(vec![(1, wide)], vec![1]);
++        assert!(table.rows.is_none());
++        assert_eq!(table.get((1 << 32) | u64::from(wide)), 1);
++        let empty = ColdPairs::build(vec![], vec![]);
++        assert_eq!(empty.get(0), u64::MAX);
++        assert_eq!(empty.iter().count(), 0);
++    }
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..eacbfa0 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -30,13 +30,13 @@
+ //!
+ //! [`BpeTables::get_value`] tries two places: the dense grid (`top_index`/`top_values`) when both
+ //! ids are < 512, which holds the most frequent merges thanks to the rank ordering, and the
+-//! perfect-hash [`MphfMap`] for every other pair. Text is converted to its first symbols before
++//! perfect-hash [`ColdPairs`] for every other pair. Text is converted to its first symbols before
+ //! any of this, through [`SparseFold`] and `byte_internal` (see the `convert` module).
+ use ahash::{AHashMap, HashSet};
+ use std::cmp;
+ 
+ use crate::models::bpe::fold::{self, SparseFold};
+-use crate::models::bpe::pair_map::MphfMap;
++use crate::models::bpe::singleton_pairs::ColdPairs;
+ use crate::models::bpe::{At, MergeMap, Vocab};
+ 
+ /// The rank half of a packed merge value, for reusing a rank as the high half of a queue key.
+@@ -60,7 +60,7 @@ pub(super) const SAFE_MASK: u64 = 1 << 30;
+ 
+ pub(crate) struct BpeTables {
+     pub unmap: Box<[u32]>,   // unmap[internal_id] -> external_id
+-    pub pair_table: MphfMap, // MPHF! because memory efficiency + bitwise makes check not costly
++    pub(super) pair_table: ColdPairs,
+     /// The 512x512 grid of hottest pairs, kept directly indexed so a lookup is one load, but with
+     /// a u16 index per cell instead of the value inline: only 3.5-5.7% of cells hold a merge, so
+     /// 2 MiB of u64s becomes 512 KB of indices plus 8 B per live entry. A miss is still one load, a
+@@ -205,7 +205,7 @@ impl BpeTables {
+         drop(top_merges);
+         let top_index = top_index.into_boxed_slice();
+         let top_values = top_values.into_boxed_slice();
+-        let pair_table = MphfMap::build(keys, values);
++        let pair_table = ColdPairs::build(keys, values);
+         info!(
+             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+             products.len(),

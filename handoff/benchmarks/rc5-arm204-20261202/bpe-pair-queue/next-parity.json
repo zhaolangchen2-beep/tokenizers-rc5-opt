@@ -1,0 +1,46 @@
+{
+  "baseline": {
+    "full": 5,
+    "generated": 234
+  },
+  "filter-block": {
+    "full": 5,
+    "generated": 234
+  },
+  "carry": {
+    "full": 5,
+    "generated": 234
+  },
+  "roles": {
+    "full": 5,
+    "generated": 234
+  },
+  "warm": {
+    "full": 5,
+    "generated": 234
+  },
+  "warm-filter": {
+    "full": 5,
+    "generated": 234
+  },
+  "quotient": {
+    "full": 5,
+    "generated": 234
+  },
+  "lazy": {
+    "full": 5,
+    "generated": 234
+  },
+  "roles-filter": {
+    "full": 5,
+    "generated": 234
+  },
+  "warm8192": {
+    "full": 5,
+    "generated": 234
+  },
+  "warm8192-filter": {
+    "full": 5,
+    "generated": 234
+  }
+}

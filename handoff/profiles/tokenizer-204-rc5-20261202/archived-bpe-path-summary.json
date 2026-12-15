@@ -1,0 +1,149 @@
+{
+  "record-candidate-1c-encode-cycles.leaf": {
+    "samples": 2651,
+    "weight": 10604000000,
+    "groups": {
+      "queue-neighbour-lookup": {
+        "samples": 1011,
+        "weight": 4044000000,
+        "share_pct": 38.13655224443606
+      },
+      "queue-engine": {
+        "samples": 407,
+        "weight": 1628000000,
+        "share_pct": 15.352697095435685
+      },
+      "other": {
+        "samples": 388,
+        "weight": 1552000000,
+        "share_pct": 14.635986420218785
+      },
+      "queue-neighbour-other": {
+        "samples": 280,
+        "weight": 1120000000,
+        "share_pct": 10.562052055827989
+      },
+      "queue-convert-other": {
+        "samples": 235,
+        "weight": 940000000,
+        "share_pct": 8.86457940399849
+      },
+      "queue-convert-lookup": {
+        "samples": 156,
+        "weight": 624000000,
+        "share_pct": 5.884571859675594
+      },
+      "pretokenizer": {
+        "samples": 110,
+        "weight": 440000000,
+        "share_pct": 4.149377593360996
+      },
+      "normalizer": {
+        "samples": 23,
+        "weight": 92000000,
+        "share_pct": 0.8675971331572991
+      },
+      "BPE-unclassified": {
+        "samples": 17,
+        "weight": 68000000,
+        "share_pct": 0.6412674462466994
+      },
+      "unresolved": {
+        "samples": 13,
+        "weight": 52000000,
+        "share_pct": 0.4903809883062995
+      },
+      "multipass-lookup": {
+        "samples": 8,
+        "weight": 32000000,
+        "share_pct": 0.3017729158807997
+      },
+      "multipass-convert-lookup": {
+        "samples": 1,
+        "weight": 4000000,
+        "share_pct": 0.03772161448509996
+      },
+      "multipass-convert-other": {
+        "samples": 1,
+        "weight": 4000000,
+        "share_pct": 0.03772161448509996
+      },
+      "multipass-other": {
+        "samples": 1,
+        "weight": 4000000,
+        "share_pct": 0.03772161448509996
+      }
+    }
+  },
+  "record-candidate-8c-encode-cycles.leaf": {
+    "samples": 2423,
+    "weight": 9692000000,
+    "groups": {
+      "queue-neighbour-lookup": {
+        "samples": 865,
+        "weight": 3460000000,
+        "share_pct": 35.69954601733389
+      },
+      "other": {
+        "samples": 499,
+        "weight": 1996000000,
+        "share_pct": 20.594304581097813
+      },
+      "queue-engine": {
+        "samples": 325,
+        "weight": 1300000000,
+        "share_pct": 13.41312422616591
+      },
+      "queue-neighbour-other": {
+        "samples": 217,
+        "weight": 868000000,
+        "share_pct": 8.955839867932315
+      },
+      "queue-convert-other": {
+        "samples": 191,
+        "weight": 764000000,
+        "share_pct": 7.882789929839043
+      },
+      "queue-convert-lookup": {
+        "samples": 150,
+        "weight": 600000000,
+        "share_pct": 6.190672719768881
+      },
+      "pretokenizer": {
+        "samples": 107,
+        "weight": 428000000,
+        "share_pct": 4.4160132067684685
+      },
+      "unresolved": {
+        "samples": 24,
+        "weight": 96000000,
+        "share_pct": 0.9905076351630211
+      },
+      "normalizer": {
+        "samples": 21,
+        "weight": 84000000,
+        "share_pct": 0.8666941807676434
+      },
+      "multipass-lookup": {
+        "samples": 11,
+        "weight": 44000000,
+        "share_pct": 0.45398266611638466
+      },
+      "BPE-unclassified": {
+        "samples": 9,
+        "weight": 36000000,
+        "share_pct": 0.3714403631861329
+      },
+      "multipass-other": {
+        "samples": 3,
+        "weight": 12000000,
+        "share_pct": 0.12381345439537764
+      },
+      "multipass-convert-other": {
+        "samples": 1,
+        "weight": 4000000,
+        "share_pct": 0.041271151465125874
+      }
+    }
+  }
+}

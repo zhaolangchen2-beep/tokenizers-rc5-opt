@@ -1,0 +1,51 @@
+{
+  "source": "bit-compare-1c.jsonl",
+  "rounds": 6,
+  "comparisons": {
+    "baseline": {
+      "requests": 60,
+      "wall_p50_ms": 45.3013,
+      "wall_p95_ms": 48.9255,
+      "cpu_p50_ms": 45.212,
+      "paired_change_pct": 0.0,
+      "paired_change_by_round_pct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "filter-bit": {
+      "requests": 60,
+      "wall_p50_ms": 47.728,
+      "wall_p95_ms": 51.9344,
+      "cpu_p50_ms": 47.6117,
+      "paired_change_pct": 4.625,
+      "paired_change_by_round_pct": [
+        6.342,
+        5.682,
+        1.439,
+        4.688,
+        3.948,
+        8.757
+      ]
+    },
+    "filter-block": {
+      "requests": 60,
+      "wall_p50_ms": 42.4987,
+      "wall_p95_ms": 45.5949,
+      "cpu_p50_ms": 42.3917,
+      "paired_change_pct": -6.059,
+      "paired_change_by_round_pct": [
+        -6.289,
+        -5.894,
+        -11.954,
+        -5.693,
+        -5.887,
+        -6.294
+      ]
+    }
+  }
+}

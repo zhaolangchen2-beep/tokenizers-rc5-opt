@@ -1,0 +1,1257 @@
+diff --git a/bindings/python/Cargo.toml b/bindings/python/Cargo.toml
+--- a/bindings/python/Cargo.toml
++++ b/bindings/python/Cargo.toml
+@@ -16,7 +16,6 @@
+ pyo3 = { version = "=0.29", default-features = false, features = [
+   "macros",
+   "extension-module",
+-  "abi3-py311",
+   "experimental-inspect",
+ ] }
+ # Needed for the `Precompiled` normalizer
+diff --git a/bindings/python/src/compiled.rs b/bindings/python/src/compiled.rs
+--- a/bindings/python/src/compiled.rs
++++ b/bindings/python/src/compiled.rs
+@@ -107,13 +107,16 @@
+     fn encode<'py>(
+         &self,
+         py: Python<'py>,
+-        input: PyInput,
++        input: &Bound<'py, PyAny>,
+         add_special_tokens: bool,
+         encode_special_tokens: bool,
+         padding: OverrideSentinel<PaddingParams>,
+         truncation: OverrideSentinel<TruncationParams>,
+         output: &str,
+     ) -> PyResult<Bound<'py, PyAny>> {
++        let before=std::time::Instant::now();
++
++        let converted=std::time::Instant::now();
+         enum Output<'py> {
+             Encoding,
+             List,
+@@ -136,10 +139,15 @@
+             truncation,
+         );
+         // py.detach releases the GIL while the Rust code runs.
+-        let encoding = py
+-            .detach(|| self.encode_one(input, &options))
+-            .map(Encoding::from)
+-            .map_err(err)?;
++        let result=crate::utf8::source(input).and_then(|src|py.detach(||self.pipeline.try_local16(src,&options,crate::utf8::local)));
++        let encoding=match result {
++            Some(result)=>result,
++            None=>{
++                let input=crate::utf8::extract(input)?;
++                py.detach(||self.encode_one(input,&options))
++            }
++        }.map(Encoding::from).map_err(err)?;
++        if std::env::var_os("STAGE_LOG").is_some(){eprintln!("total {} {}",(converted-before).as_nanos(),converted.elapsed().as_nanos());}
+         match output {
+             Output::Encoding => Ok(Bound::new(py, encoding)?.into_any()),
+             Output::List => Ok(encoding.get_ids().into_pyobject(py)?.into_any()),
+diff --git a/bindings/python/src/lib.rs b/bindings/python/src/lib.rs
+--- a/bindings/python/src/lib.rs
++++ b/bindings/python/src/lib.rs
+@@ -56,3 +56,5 @@
+
+     // TODO: bind trainers
+ }
++
++mod utf8;
+diff --git a/bindings/python/src/utf8.rs b/bindings/python/src/utf8.rs
+new file mode 100644
+--- /dev/null
++++ b/bindings/python/src/utf8.rs
+@@ -0,0 +1,145 @@
++use pyo3::{ffi,prelude::*};
++use crate::input::PyInput;
++
++pub fn extract(obj: &Bound<'_,PyAny>) -> PyResult<PyInput> {
++    // CPython 3.11 only. The bound object and GIL keep the immutable backing store live.
++    unsafe {
++        let p=obj.as_ptr();
++        if ffi::PyUnicode_CheckExact(p)!=0 && ffi::PyUnicode_IS_READY(p)!=0
++            && ffi::PyUnicode_KIND(p)==2 && ffi::PyUnicode_GET_LENGTH(p)>=131072
++            && (*p.cast::<ffi::PyCompactUnicodeObject>()).utf8.is_null() {
++            let src=std::slice::from_raw_parts(ffi::PyUnicode_DATA(p).cast::<u16>(),ffi::PyUnicode_GET_LENGTH(p) as usize);
++            if src.len()<=u32::MAX as usize && let Some(s)=convert(src) { return Ok(PyInput::Single(s)); }
++        }
++    }
++    obj.extract()
++}
++
++fn convert(src:&[u16])->Option<String>{
++    let pool=tk::parallelism::pool()?;
++    let count=std::env::var("UTF_SEGMENTS").ok().and_then(|x|x.parse::<usize>().ok()).filter(|&n|(1..=96).contains(&n)).unwrap_or(24);
++    let width=src.len().div_ceil(count);
++    let mut bytes=Vec::<u8>::with_capacity(src.len()*3);
++    let bad=std::sync::atomic::AtomicBool::new(false);
++    let mut n=0usize;
++    let mut tail=bytes.spare_capacity_mut();
++    pool.scope_fifo(|scope| {
++        for chunk in src.chunks(width) {
++            let size=size_of_chunk(chunk);
++            n+=size;
++            let (dst,rest)=std::mem::take(&mut tail).split_at_mut(size);
++            tail=rest;
++            let fail=&bad;
++            scope.spawn_fifo(move |_| {
++                if !write_chunk(chunk,dst) {fail.store(true,std::sync::atomic::Ordering::Relaxed);}
++            });
++        }
++    });
++    if bad.into_inner(){return None;}
++    // Each disjoint interval was filled by valid scalar UTF-8 or a checked SIMD block.
++    unsafe {bytes.set_len(n);Some(String::from_utf8_unchecked(bytes))}
++}
++fn write_chunk(src:&[u16],dst:&mut [std::mem::MaybeUninit<u8>])->bool{
++    let mut i=0;
++    let mut j=0;
++    let p=dst.as_mut_ptr().cast::<u8>();
++    while i<src.len(){
++        if j>=dst.len(){return false;}
++        #[cfg(target_arch="aarch64")]
++        if i+8<=src.len() && j+24<=dst.len(){
++            use std::arch::aarch64::*;
++            unsafe{
++                let x=vld1q_u16(src.as_ptr().add(i));
++                let invalid=vorrq_u16(vcltq_u16(x,vdupq_n_u16(2048)),vceqq_u16(vshrq_n_u16::<11>(x),vdupq_n_u16(27)));
++                if vmaxvq_u16(invalid)==0 {
++                    let a=vorr_u8(vshrn_n_u16::<4>(vshrq_n_u16::<8>(x)),vdup_n_u8(224));
++                    let b=vorr_u8(vand_u8(vshrn_n_u16::<6>(x),vdup_n_u8(63)),vdup_n_u8(128));
++                    let c=vorr_u8(vand_u8(vmovn_u16(x),vdup_n_u8(63)),vdup_n_u8(128));
++                    vst3_u8(p.add(j),uint8x8x3_t(a,b,c)); i+=8;j+=24;continue;
++                }
++            }
++        }
++        let Some(c)=char::from_u32(src[i] as u32) else{return false;};
++        let mut buf=[0;4];
++        let s=c.encode_utf8(&mut buf);
++        if j+s.len()>dst.len(){return false;}
++        unsafe{std::ptr::copy_nonoverlapping(s.as_ptr(),p.add(j),s.len());}
++        j+=s.len(); i+=1;
++    }
++    j==dst.len()
++}
++
++fn size_of_chunk(src:&[u16])->usize {
++    #[cfg(target_arch="aarch64")]
++    if std::arch::is_aarch64_feature_detected!("sve"){
++        return unsafe {sve_size(src)};
++    }
++    #[cfg(target_arch="x86_64")]
++    if is_x86_feature_detected!("avx2") && is_x86_feature_detected!("popcnt"){
++        return unsafe {avx_size(src)};
++    }
++    scalar_size(src)
++}
++fn scalar_size(src:&[u16])->usize{
++    src.iter().map(|&v|1usize+(v>=128) as usize+(v>=2048) as usize).sum()
++}
++#[cfg(target_arch="aarch64")]
++#[target_feature(enable="sve")]
++unsafe fn sve_size(src:&[u16])->usize {
++    let saved:usize;
++    // For each code point subtract one byte below 2048 and another below 128.
++    unsafe { std::arch::asm!(
++        "mov {i}, xzr",
++        "mov {saved}, xzr",
++        "dup z1.h, {mid:w}",
++        "dup z2.h, {low:w}",
++        "2:",
++        "whilelo p0.h, {i}, {len}",
++        "ld1h {{ z0.h }}, p0/z, [{ptr}, {i}, lsl #1]",
++        "cmplo p1.h, p0/z, z0.h, z1.h",
++        "cmplo p2.h, p0/z, z0.h, z2.h",
++        "incp {saved}, p1.h",
++        "incp {saved}, p2.h",
++        "inch {i}",
++        "cmp {i}, {len}",
++        "b.lo 2b",
++        ptr=in(reg) src.as_ptr(),len=in(reg) src.len(),low=in(reg)128u32,mid=in(reg)2048u32,
++        i=out(reg) _, saved=out(reg) saved,
++        out("p0") _,out("p1") _,out("p2") _,out("z0") _,out("z1") _,out("z2") _,
++        options(readonly,nostack)
++    );}
++    3*src.len()-saved
++}
++#[cfg(target_arch="x86_64")]
++#[target_feature(enable="avx2,popcnt")]
++unsafe fn avx_size(src:&[u16])->usize {
++    use std::arch::x86_64::*;
++    let mut saved=0usize;
++    let mut chunks=src.chunks_exact(16);
++    for row in &mut chunks{
++        let x=unsafe{_mm256_loadu_si256(row.as_ptr().cast())};
++        let a=_mm256_cmpeq_epi16(_mm256_srli_epi16::<11>(x),_mm256_setzero_si256());
++        let b=_mm256_cmpeq_epi16(_mm256_srli_epi16::<7>(x),_mm256_setzero_si256());
++        saved+=_mm256_movemask_epi8(a).count_ones() as usize+_mm256_movemask_epi8(b).count_ones() as usize;
++    }
++    (src.len()-chunks.remainder().len())*3-saved/2+scalar_size(chunks.remainder())
++}
++
++pub fn source<'s>(obj:&'s Bound<'_,PyAny>)->Option<&'s [u16]> {
++    // Exact, ready CPython str objects keep immutable canonical storage while borrowed.
++    unsafe {
++        let p=obj.as_ptr();
++        if ffi::PyUnicode_CheckExact(p)!=0 && ffi::PyUnicode_IS_READY(p)!=0 &&
++            ffi::PyUnicode_KIND(p)==2 && ffi::PyUnicode_GET_LENGTH(p)>=131072 {
++            return Some(std::slice::from_raw_parts(ffi::PyUnicode_DATA(p).cast::<u16>(),ffi::PyUnicode_GET_LENGTH(p) as usize));
++        }
++    }
++    None
++}
++pub fn local(chunk:&[u16])->Option<String>{
++    let n=size_of_chunk(chunk);
++    let mut bytes=Vec::<u8>::with_capacity(n);
++    if !write_chunk(chunk,&mut bytes.spare_capacity_mut()[..n]) {return None;}
++    // write_chunk validates the scalars and exact length.
++    unsafe{bytes.set_len(n);Some(String::from_utf8_unchecked(bytes))}
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/convert.rs b/tokenizers/tk-encode/src/models/bpe/convert.rs
+--- a/tokenizers/tk-encode/src/models/bpe/convert.rs
++++ b/tokenizers/tk-encode/src/models/bpe/convert.rs
+@@ -82,16 +82,25 @@
+     #[inline(always)]
+     fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32) {
+         let index = self.entries.len() as u32;
+-        self.entries.push(Entry {
++        let entry = Entry {
+             rank: (merge >> 32) as u32,
+             merged_symbol: (merge & ID_MASK) as u32,
+             left_symbol: previous,
+             right_symbol: symbol,
+             left_pair_index: index.wrapping_sub(1), // u32::MAX at index 0, which is NONE
+             right_pair_index: index + 1,            // the final entry is patched in `convert_queue`
+-        });
+-        if merge != u64::MAX {
+-            self.queue.push_cold((merge & RANK_MASK) | index as u64);
++        };
++        // SAFETY: conversion reserves for each input byte before creating QueueSink.
++        // Each emission consumes at least one source byte and creates at most one pair
++        // and one cold key, including byte fallback and affixes.
++        unsafe {
++            let len = self.entries.len();
++            debug_assert!(len < self.entries.capacity());
++            self.entries.as_mut_ptr().add(len).write(entry);
++            self.entries.set_len(len + 1);
++            if merge != u64::MAX {
++                self.queue.push_cold_reserved((merge & RANK_MASK) | index as u64);
++            }
+         }
+     }
+     #[inline(always)]
+@@ -215,6 +224,21 @@
+         }
+         let lead = bytes.at(pos);
+         let char_len = UTF8_LEN[lead as usize] as usize;
++        if (0xe4..=0xe9).contains(&lead) && (pos==0 || bytes[pos-1]>=128) {
++            let cp=((lead as usize & 15)<<12)|((bytes[pos+1] as usize & 63)<<6)|(bytes[pos+2] as usize & 63);
++            if let Some(&entry)=tables.han.get(cp.wrapping_sub(0x4e00)) {
++                let bit=match bytes.get(pos+3) {
++                    None=>6,
++                    Some(&(v @ 0xe4..=0xe9))=>v-0xe4,
++                    _=>7,
++                };
++                if entry & (1u32<<(24+bit))!=0 {
++                    sink.push(tables,entry&0x00ff_ffff);
++                    pos+=3;
++                    continue;
++                }
++            }
++        }
+         let folded = tables.fold.get_bytes(bytes, pos, lead, char_len);
+         if folded != NO_SYMBOL {
+             sink.push(tables, folded);
+diff --git a/tokenizers/tk-encode/src/models/bpe/fold/byte_level.rs b/tokenizers/tk-encode/src/models/bpe/fold/byte_level.rs
+--- a/tokenizers/tk-encode/src/models/bpe/fold/byte_level.rs
++++ b/tokenizers/tk-encode/src/models/bpe/fold/byte_level.rs
+@@ -332,3 +332,94 @@
+         assert!(matches!(f.fold("æľĿ", 4), Fold::Folds('朝', 4)));
+     }
+ }
++
++// Bits 24..29 select the next UTF-8 lead E4..E9, bit 30 the end of a span.
++// The left context must be absent or end in a continuation byte.
++pub(crate) fn han_masks(vocab:&AHashMap<String,u32>, merges:&MergeMap, map:&[u32])->Box<[u32]> {
++    let mut first=AHashMap::new();
++    let mut last=AHashMap::new();
++    for (token,&id) in vocab {
++        let mut bytes=token.chars().map(char_to_byte);
++        let Some(Some(f))=bytes.next() else{return Box::default();};
++        let Some(l)=bytes.last().unwrap_or(Some(f)) else{return Box::default();};
++        first.insert(id,f);
++        last.insert(id,l);
++    }
++    let mut from_left=AHashMap::<u32,u32>::new();
++    let mut to_right=AHashMap::<u32,[u32;6]>::new();
++    for (&(a,b),&(r,_)) in merges {
++        let (Some(&f),Some(&l))=(first.get(&b),last.get(&a)) else{return Box::default();};
++        if (128..192).contains(&l){
++            let v=from_left.entry(b).or_insert(u32::MAX);
++            *v=(*v).min(r);
++        }
++        if (228..234).contains(&f){
++            let v=&mut to_right.entry(a).or_insert([u32::MAX;6])[(f-228) as usize];
++            *v=(*v).min(r);
++        }
++    }
++    let mut out=vec![0u32;0xa000-0x4e00];
++    let mut buf=[0;4];
++    for cp in 0x4e00..0xa000 {
++        let mut ids=[0u32;3];
++        for (slot,&v) in ids.iter_mut().zip(char::from_u32(cp).unwrap().encode_utf8(&mut buf).as_bytes()){
++            let Some(&id)=vocab.get(&*BYTES_CHAR_LOOKUP[v as usize].encode_utf8(&mut [0;4])) else{return Box::default();};
++            *slot=id;
++        }
++        let mut allow=0x7fu32;
++        for len in [3,2] {
++            let Some((rank,i,product))=(0..len-1).filter_map(|i|merges.get(&(ids[i],ids[i+1])).map(|&(r,p)|(r,i,p))).min() else{allow=0;break;};
++            // Consider all neighbours that may form, not just the current byte.
++            if rank>=*from_left.get(&ids[0]).unwrap_or(&u32::MAX){allow=0;break;}
++            if let Some(ranks)=to_right.get(&ids[len-1]){
++                for (bit,&r) in ranks.iter().enumerate(){
++                    if r<=rank {allow&=!(1<<bit);}
++                }
++            }
++            ids[i]=product;
++            if i==0 && len==3 {ids[1]=ids[2];}
++        }
++        if allow!=0 && let Some(&id)=map.get(ids[0] as usize) && id<1<<24 {
++            out[cp as usize-0x4e00]=(allow<<24)|id;
++        }
++    }
++    if std::env::var_os("TRACE_HAN").is_some(){eprintln!("safe han {}",out.iter().filter(|&&x|x!=0).count());}
++    out.into_boxed_slice()
++}
++
++#[cfg(test)]
++mod context_tests {
++    use super::*;
++
++    fn mask(blocker: Option<(u32, u32)>) -> u32 {
++        let mut vocab = AHashMap::new();
++        for (i, c) in BYTES_CHAR_LOOKUP.iter().enumerate() {
++            vocab.insert(c.to_string(), i as u32);
++        }
++        // U+4E00 is E4 B8 80.
++        let mut merges = MergeMap::from_iter([((0xe4,0xb8),(2,256)),((256,0x80),(3,257))]);
++        let mut seq = vec![vec![0xe4,0xb8],vec![0xe4,0xb8,0x80]];
++        if let Some((a,b)) = blocker {
++            merges.insert((a,b),(1,258));
++            seq.push(vec![a as usize,b as usize]);
++        }
++        for (index,bytes) in seq.into_iter().enumerate() {
++            vocab.insert(bytes.into_iter().map(|j|BYTES_CHAR_LOOKUP[j]).collect(),256+index as u32);
++        }
++        han_masks(&vocab,&merges,&(0..259).collect::<Vec<u32>>())[0]
++    }
++    #[test]
++    fn blocked_by_right_lead_only() {
++        let word=mask(Some((0x80,0xe5)));
++        assert_eq!(word>>24,0x7d);
++        assert_eq!(word&0xffffff,257);
++    }
++    #[test]
++    fn left_continuation_can_preempt() {
++        assert_eq!(mask(Some((0x81,0xe4))),0);
++    }
++    #[test]
++    fn end_of_word_needs_no_right_guard() {
++        assert_eq!(mask(None)>>24,0x7f);
++    }
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/fold/mod.rs b/tokenizers/tk-encode/src/models/bpe/fold/mod.rs
+--- a/tokenizers/tk-encode/src/models/bpe/fold/mod.rs
++++ b/tokenizers/tk-encode/src/models/bpe/fold/mod.rs
+@@ -5,6 +5,7 @@
+ //! it. For a byte-level model, a character reaches the merge loop as bytes, so folding it means
+ //! proving the merges are predetermined: see `byte_level`.
+ mod byte_level;
++pub(super) use byte_level::han_masks;
+
+ use ahash::AHashMap;
+ use byte_level::{ByteLevelFold, Fold};
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -7,7 +7,7 @@
+ //! - **cold**: the pairs the word starts with. They are all known before the first merge, so a
+ //!   plain vector sorted once and consumed front to back beats a heap.
+ //! - **hot**: the pairs each merge creates with its new neighbours. Only these need a live
+-//!   priority queue, a small binary min-heap.
++//!   priority queue with eight inline keys and a binary heap for overflow.
+ //!
+ //! Each step takes the lower of the next cold key and the top hot key. A key packs
+ //! `rank << 32 | entry index`, so comparing keys compares ranks first; entries are created in
+@@ -86,15 +86,16 @@
+ }
+
+ /// The two-tier priority queue over pair keys: a sorted vector for the pairs the word starts with,
+-/// a binary min-heap for the pairs merges create. The module docs say why.
++/// an inline queue with heap fallback for the pairs merges create. The module docs say why.
+ #[derive(Default)]
+ pub(crate) struct MergeQueue {
+     /// Keys of the pairs the word starts with, in the order [`MergeQueue::sort_cold`] put them.
+     cold: Vec<u64>,
+-    /// Keys of the pairs merges create, as a binary min-heap.
++    /// Overflow heap. While nonempty it owns all hot keys.
+     hot: Vec<u64>,
+-    /// Stores the only hot key when the heap is empty.
+-    hot_single: Option<u64>,
++    /// Slot zero holds the minimum, other live slots are unordered.
++    small: [u64; 8],
++    used: usize,
+     /// How far into `cold` [`MergeQueue::pop`] has walked.
+     cold_cursor: usize,
+ }
+@@ -105,15 +106,31 @@
+         self.cold.clear();
+         self.cold.reserve(pairs);
+         self.hot.clear();
+-        self.hot_single = None;
++        self.used = 0;
+         self.cold_cursor = 0;
+     }
+
+     /// Queues one of the pairs the word starts with. Every cold key is pushed before the first
+     /// [`MergeQueue::pop`], which is what lets one sort replace a heap.
++    #[cfg(test)]
+     #[inline(always)]
+     pub(super) fn push_cold(&mut self, key: u64) {
+         self.cold.push(key);
++    }
++
++    /// Pushes a cold key when `clear` has already reserved room.
++    ///
++    /// # Safety
++    /// The cold vector must have at least one free slot.
++    #[inline(always)]
++    pub(super) unsafe fn push_cold_reserved(&mut self, key: u64) {
++        let len = self.cold.len();
++        debug_assert!(len < self.cold.capacity());
++        // SAFETY: a free slot is guaranteed by the caller.
++        unsafe {
++            self.cold.as_mut_ptr().add(len).write(key);
++            self.cold.set_len(len + 1);
++        }
+     }
+
+     /// Queues a pair a merge created.
+@@ -121,17 +138,38 @@
+     fn push(&mut self, key: u64) {
+         if !self.hot.is_empty() {
+             heappush(&mut self.hot, key);
+-        } else if let Some(previous) = self.hot_single.take() {
+-            self.hot.extend([previous.min(key), previous.max(key)]);
++        } else if self.used == self.small.len() {
++            for x in self.small {
++                heappush(&mut self.hot, x);
++            }
++            self.used = 0;
++            heappush(&mut self.hot, key);
+         } else {
+-            self.hot_single = Some(key);
++            let n = self.used;
++            self.used += 1;
++            if n == 0 {
++                self.small[0] = key;
++            } else {
++                let first = self.small[0];
++                self.small[0] = first.min(key);
++                self.small[n] = first.max(key);
++            }
+         }
+     }
+
+     /// Sorts the cold tier, so that [`MergeQueue::pop`] can read it front to back. Called once,
+     /// after the conversion has pushed every cold key.
+     fn sort_cold(&mut self) {
+-        self.cold.sort_unstable();
++        let keys = self.cold.as_mut_slice();
++        if let Ok(four) = <&mut [u64; 4]>::try_from(&mut *keys) {
++            sort_four(four);
++        } else if let [a, b, c] = keys {
++            let mut padded = [*a, *b, *c, u64::MAX];
++            sort_four(&mut padded);
++            keys.copy_from_slice(&padded[..3]);
++        } else {
++            keys.sort_unstable();
++        }
+     }
+
+     /// The lowest key of the two tiers, `None` once both are drained.
+@@ -142,10 +180,11 @@
+             .get(self.cold_cursor)
+             .copied()
+             .unwrap_or(EMPTY_KEY);
+-        let hot_key = self
+-            .hot_single
+-            .or_else(|| self.hot.first().copied())
+-            .unwrap_or(EMPTY_KEY);
++        let hot_key = if self.used != 0 {
++            self.small[0]
++        } else {
++            self.hot.first().copied().unwrap_or(EMPTY_KEY)
++        };
+         if cold_key <= hot_key {
+             if cold_key == EMPTY_KEY {
+                 return None;
+@@ -153,14 +192,102 @@
+             self.cold_cursor += 1;
+             Some(cold_key)
+         } else {
+-            if let Some(single) = self.hot_single.take() {
+-                return Some(single);
+-            }
+-            let head = heappop(&mut self.hot);
+-            if self.hot.len() == 1 {
+-                self.hot_single = self.hot.pop();
+-            }
+-            Some(head)
++            if self.used == 0 {
++                return Some(heappop(&mut self.hot));
++            }
++            self.used -= 1;
++            if self.used != 0 {
++                self.small[0] = self.small[self.used];
++                if self.used > 1 {
++                    let mut pos = 0;
++                    for i in 1..self.used {
++                        if self.small[i] < self.small[pos] {
++                            pos = i;
++                        }
++                    }
++                    self.small.swap(0, pos);
++                }
++            }
++            Some(hot_key)
++        }
++    }
++}
++
++#[inline]
++fn sort_four(keys: &mut [u64; 4]) {
++    #[cfg(target_arch = "aarch64")]
++    {
++        use std::arch::aarch64::*;
++        // SAFETY: each load and store uses exactly two of the four initialized keys.
++        unsafe {
++            let pair = |left, right| {
++                let gt = vcgtq_u64(left, right);
++                (vbslq_u64(gt, right, left), vbslq_u64(gt, left, right))
++            };
++            let order = |vector| {
++                let (lo, hi) = pair(vector, vextq_u64::<1>(vector, vector));
++                vzip1q_u64(lo, hi)
++            };
++            let ptr = keys.as_mut_ptr();
++            let left = order(vld1q_u64(ptr));
++            let right = order(vld1q_u64(ptr.add(2)));
++            let (low, high) = pair(left, right);
++            let middle = order(vextq_u64::<1>(low, high));
++            vst1q_u64(ptr, vzip1q_u64(low, middle));
++            vst1q_u64(ptr.add(2), vzip2q_u64(middle, high));
++        }
++        return;
++    }
++    #[cfg(target_arch = "x86_64")]
++    if std::arch::is_x86_feature_detected!("avx512vl") {
++        // SAFETY: this CPU supports the AVX-512 256-bit forms used by the network.
++        unsafe { sort_four_avx512(keys) };
++        return;
++    }
++    #[allow(unreachable_code)]
++    keys.sort_unstable();
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "avx2,avx512f,avx512vl")]
++unsafe fn sort_four_avx512(keys: &mut [u64; 4]) {
++    use std::arch::x86_64::*;
++    // SAFETY: both unaligned operations stay within the four initialized keys.
++    unsafe {
++        let ptr = keys.as_mut_ptr().cast();
++        let values = _mm256_loadu_si256(ptr);
++        let partition = |a, b, mask| {
++            _mm256_mask_blend_epi64(mask, _mm256_min_epu64(a, b), _mm256_max_epu64(a, b))
++        };
++        let values = partition(values, _mm256_permute4x64_epi64::<0xb1>(values), 0b1010);
++        let values = partition(values, _mm256_permute4x64_epi64::<0x4e>(values), 0b1100);
++        let values = partition(values, _mm256_permute4x64_epi64::<0xd8>(values), 0b0100);
++        _mm256_storeu_si256(ptr, values);
++    }
++}
++
++#[test]
++fn bpe_initial_four_key_network_handles_unsigned_rank_and_ties() {
++    let data = [0, 7, (1 << 63) | 7, u64::MAX];
++    for &a in &data {
++        for &b in &data {
++            for &c in &data {
++                for &d in &data {
++                    let mut keys = [a, b, c, d];
++                    let mut want = keys;
++                    want.sort_unstable();
++                    sort_four(&mut keys);
++                    assert_eq!(keys, want);
++                }
++                let mut queue = MergeQueue::default();
++                queue.push_cold(a);
++                queue.push_cold(b);
++                queue.push_cold(c);
++                queue.sort_cold();
++                let mut want = [a, b, c];
++                want.sort_unstable();
++                assert_eq!(queue.cold, want);
++            }
+         }
+     }
+ }
+@@ -269,7 +396,7 @@
+ }
+
+ #[test]
+-fn hot_single_queue_preserves_order_across_spills() {
++fn hot_queue_preserves_order_across_pushes() {
+     let mut queue = MergeQueue::default();
+     queue.push_cold(8);
+     queue.push(12);
+@@ -286,3 +413,34 @@
+     queue.clear(0);
+     assert_eq!(queue.pop(), None);
+ }
++
++#[test]
++fn small_queue_matches_reference() {
++    use std::cmp::Reverse;
++    let mut queue = MergeQueue::default();
++    let mut seed = 71631u64;
++    for limit in 1..=24 {
++        queue.clear(8);
++        let mut reference = std::collections::BinaryHeap::new();
++        for x in [0, 1, 5, 10, 11, 50, 99, u64::MAX - 1] {
++            queue.push_cold(x);
++            reference.push(Reverse(x));
++        }
++        queue.sort_cold();
++        for _ in 0..200 {
++            if reference.len() < limit + 8 {
++                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
++                let key = seed % 31;
++                queue.push(key);
++                reference.push(Reverse(key));
++            }
++            if seed % 3 == 0 || reference.len() >= limit + 8 {
++                assert_eq!(queue.pop(), reference.pop().map(|x| x.0));
++            }
++        }
++        while let Some(Reverse(x)) = reference.pop() {
++            assert_eq!(queue.pop(), Some(x));
++        }
++        assert_eq!(queue.pop(), None);
++    }
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -21,7 +21,9 @@
+ /// The gate, indexed by a word's first content byte: words no longer than their gate go to
+ /// multipass, longer ones to the hot/cold queue.
+ pub(super) fn build_byte_to_gate() -> [u16; 256] {
+-    let mut b2g = [GATE_MULTI; 256];
++    let gate=std::env::var("HAN_GATE").ok().and_then(|x|x.parse::<u16>().ok())
++        .filter(|&g|g<=128).unwrap_or(GATE_MULTI);
++    let mut b2g = [gate; 256];
+     b2g[..0x80].fill(GATE_ASCII);
+     // Kept for a word that is *only* a delimiter (a run of spaces), where there is no content to
+     // classify. Words with content are indexed past their delimiter -- see [`content_start`].
+@@ -311,6 +313,8 @@
+         // `Option<&mut WordCache>` in a local keeps that test in a register, which is the cheap half
+         // of what gigatoken's `ProbeView` does by carrying the table base and mask across a chunk.
+         let mut cache_slot = word_cache.as_mut();
++        static MAX_WORD:std::sync::OnceLock<usize>=std::sync::OnceLock::new();
++        let limit=*MAX_WORD.get_or_init(||std::env::var("WORD_LIMIT").ok().and_then(|s|s.parse().ok()).unwrap_or(usize::MAX));
+
+         for (span, sequence) in pre_tokens.iter() {
+             if sequence.is_empty() {
+@@ -336,10 +340,12 @@
+             // its own text reproduces, so a folded word and a merged word give the same answer.
+             // What changes is that a foldable word now gets *inserted*, so its second and later
+             // occurrences come off the cache instead of re-probing the vocabulary.
++            let mut placement = None;
++            if sequence.len()<=limit {
+             let (key, hash) =
+                 key_and_hash_readable(sequence.as_bytes(), chunk.len() - span.start as usize);
+
+-            let mut placement = None;
++
+             if let Some(cache) = cache_slot.as_deref_mut() {
+                 // SAFETY: the capacity check above leaves `MAX_INLINE_IDS` slots past `cursor`, and
+                 // `Token` is a transparent `u32`.
+@@ -382,6 +388,7 @@
+                 continue;
+             }
+
++            }
+             // SAFETY: `cursor` counts what the fast paths wrote.
+             unsafe { output.set_len(cursor) };
+             let start = output.len();
+@@ -408,10 +415,16 @@
+     }
+
+     fn init_scratch(&self) -> Self::Scratch {
++        static CAPACITY: std::sync::OnceLock<Option<usize>> = std::sync::OnceLock::new();
++        let capacity = CAPACITY.get_or_init(|| {
++            std::env::var("HF_BENCH_BPE_CACHE_CAPACITY").ok()
++                .and_then(|value| value.parse::<usize>().ok())
++                .filter(|size| (1024..=65536).contains(size) && size.is_power_of_two())
++        });
+         Self::Scratch {
+             symbols: Vec::with_capacity(64),
+             queue: QueueScratch::default(),
+-            word_cache: self.cache_capacity.map(WordCache::new),
+-        }
+-    }
+-}
++            word_cache: self.cache_capacity.map(|configured| WordCache::new(capacity.unwrap_or(configured))),
++        }
++    }
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    pub han: Box<[u32]>,
+ }
+
+ impl BpeTables {
+@@ -205,6 +206,9 @@
+         drop(top_merges);
+         let top_index = top_index.into_boxed_slice();
+         let top_values = top_values.into_boxed_slice();
++        let han=if byte_level && unsafe_merges==0 {
++            fold::han_masks(vocab,&merges,&internal_id_map)
++        }else{Box::default()};
+         let pair_table = MphfMap::build(keys, values);
+         info!(
+             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+@@ -220,6 +224,7 @@
+                 fold,
+                 byte_internal,
+                 any_unsafe: unsafe_merges > 0,
++                han,
+             },
+             internal_id_map,
+         )
+diff --git a/tokenizers/tk-encode/src/pre_tokenizers/split.rs b/tokenizers/tk-encode/src/pre_tokenizers/split.rs
+--- a/tokenizers/tk-encode/src/pre_tokenizers/split.rs
++++ b/tokenizers/tk-encode/src/pre_tokenizers/split.rs
+@@ -75,6 +75,13 @@
+ }
+
+ impl Split {
++    #[cfg(feature = "parallelism")]
++    pub(crate) fn is_qwen_isolated(&self) -> bool {
++        matches!(self.fsm, Some(Grammar::Cl100k { digit_cap: 1 }))
++            && !self.invert
++            && self.behavior == SplitDelimiterBehavior::Isolated
++    }
++
+     pub fn new<I: Into<SplitPattern>>(
+         pattern: I,
+         behavior: SplitDelimiterBehavior,
+diff --git a/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs b/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs
+@@ -799,6 +799,14 @@
+                     text: chunk,
+                     input_offset,
+                 } => {
++                    #[cfg(all(feature = "parallelism", feature = "normalizers"))]
++                    if let Some(pool) = span_pool
++                        && matches!(self.inner.normalizers.as_slice(), [Normalizer::NFC(_)])
++                        && !self.inner.added_vocabulary.has_normalized_tokens()
++                        && parallel::tokenize_qwen_chunks(self, chunk, pool, output, true)?
++                    {
++                        continue;
++                    }
+                     let normalized =
+                         normalize_all(&self.inner.normalizers, chunk, offset + input_offset)?;
+
+@@ -817,6 +825,14 @@
+                                 text: normalized_chunk,
+                                 ..
+                             } => {
++                                #[cfg(feature = "parallelism")]
++                                if let Some(pool) = span_pool
++                                    && parallel::tokenize_qwen_chunks(
++                                        self, normalized_chunk, pool, output, false,
++                                    )?
++                                {
++                                    continue;
++                                }
+                                 // Normalization can grow the text (`Metaspace` widens every space to a 3-byte delimiter),
+                                 // so the length limit of `pre_tokens` applies to the normalized chunk.
+                                 let EncodeScratch {
+diff --git a/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs b/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs
+@@ -33,6 +33,210 @@
+ const BPE_SHARD_MIN_BYTES: usize = 256 * 1024;
+ const BPE_SHARD_MIN_SPANS: usize = 8_192;
+ const BPE_SHARD_TARGET_BYTES: usize = 48 * 1024;
++
++/// Cut just before an unambiguous punctuation boundary in the Qwen grammar.
++/// A preceding Han letter cannot consume the punctuation, and the punctuation
++/// stays with its entire following context, including any letter it prefixes.
++fn qwen_cut(text: &str, target: usize) -> Option<usize> {
++    let bytes = text.as_bytes();
++    for split in target.max(3)..target.saturating_add(1024).min(bytes.len().saturating_sub(2)) {
++        if matches!(&bytes[split..split + 3], b"\xe3\x80\x82" | b"\xe3\x80\x81" | b"\xef\xbc\x8c")
++            && text.is_char_boundary(split - 3)
++            && text[split - 3..split]
++                .chars()
++                .next()
++                .is_some_and(|ch| ('\u{4e00}'..='\u{9fff}').contains(&ch))
++        {
++            return Some(split);
++        }
++    }
++    None
++}
++
++pub(super) fn tokenize_qwen_chunks(
++    tokenizer: &Tokenizer,
++    text: &str,
++    pool: &rayon::ThreadPool,
++    output: &mut Vec<Token>,
++    normalize: bool,
++) -> Result<bool> {
++    use crate::pipeline::PreTokenizer;
++
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    if text.len() < BPE_SHARD_MIN_BYTES
++        || text.len() > u32::MAX as usize
++        || !*ENABLED.get_or_init(|| std::env::var("HF_PAR_QWEN").as_deref() == Ok("1"))
++    {
++        return Ok(false);
++    }
++    let pre_tokenizer = &tokenizer.inner.pre_tokenizer;
++    let only = match pre_tokenizer {
++        PreTokenizer::Sequence(seq) => {
++            let mut children = seq
++                .pre_tokenizers()
++                .iter()
++                .filter(|p| !matches!(p, PreTokenizer::None));
++            match (children.next(), children.next()) {
++                (Some(child), None) => child,
++                _ => return Ok(false),
++            }
++        }
++        other => other,
++    };
++    if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
++        return Ok(false);
++    }
++    static SHARD_BYTES: OnceLock<usize> = OnceLock::new();
++    let shard_bytes = *SHARD_BYTES.get_or_init(|| {
++        std::env::var("HF_BENCH_QWEN_KIB")
++            .ok()
++            .and_then(|value| value.parse::<usize>().ok())
++            .filter(|&kib| (16..=192).contains(&kib))
++            .unwrap_or(48) * 1024
++    });
++    static SHARD_COUNT: OnceLock<Option<usize>> = OnceLock::new();
++    let parts = SHARD_COUNT
++        .get_or_init(|| {
++            std::env::var("HF_BENCH_QWEN_COUNT").ok()
++                .and_then(|value| value.parse::<usize>().ok())
++                .filter(|&count| (16..=384).contains(&count))
++        })
++        .unwrap_or_else(|| (pool.current_num_threads() * 3).min(text.len().div_ceil(shard_bytes)));
++    let mut chunks = Vec::with_capacity(parts);
++    let mut start = 0;
++    for part in 1..parts {
++        let target = (text.len() as u64 * part as u64 / parts as u64) as usize;
++        if let Some(end) = qwen_cut(text, target) {
++            chunks.push(&text[start..end]);
++            start = end;
++        }
++    }
++    if chunks.len() + 1 < parts.div_ceil(2) || chunks.is_empty() {
++        return Ok(false);
++    }
++    chunks.push(&text[start..]);
++    let t0 = std::time::Instant::now();
++    let process=|chunk:&str| -> Result<Vec<Token>> {
++                let mut scratch = tokenizer.get_scratch();
++                let EncodeScratch {
++                    model,
++                    pre_tokens,
++                    split,
++                } = &mut *scratch;
++                // Each right chunk begins with NFC-stable punctuation that cannot
++                // compose with the preceding Han letter.
++                let chunk: std::borrow::Cow<'_, str> = if normalize {
++                    super::normalize_all(&tokenizer.inner.normalizers, chunk, 0)?
++                } else {
++                    std::borrow::Cow::Borrowed(chunk)
++                };
++                let pre_tokens = pre_tokenizer.pre_tokens(&chunk, split, pre_tokens)?;
++                let mut tokens = Vec::with_capacity(chunk.len() / 3);
++                tokenizer
++                    .inner
++                    .model
++                    .tokenize_spans(pre_tokens, model, &mut tokens)?;
++                Ok(tokens)
++    };
++    // Only a caller outside this pool may block on its workers.
++    if pool.current_thread_index().is_none() && std::env::var_os("NO_OVERLAP").is_none() {
++        use std::sync::atomic::{AtomicUsize,Ordering};
++        let next=AtomicUsize::new(0);
++        let n=chunks.len();
++        let workers=pool.current_num_threads().min(n);
++        let mut pending: Vec<Option<Result<Vec<Token>>>>=(0..n).map(|_|None).collect();
++        let (tx,rx)=std::sync::mpsc::channel();
++        return pool.in_place_scope(|scope| {
++            for _ in 0..workers {
++                let (tx,work,inputs,index)=(tx.clone(),&process,&chunks,&next);
++                scope.spawn(move |_| loop {
++                    let idx=index.fetch_add(1,Ordering::Relaxed);
++                    let Some(&part)=inputs.get(idx) else {break;};
++                    if tx.send((idx,work(part))).is_err(){break;}
++                });
++            }
++            drop(tx);
++            output.reserve(text.len()/2);
++            let mut ready=0;
++            while let Ok((idx,result))=rx.recv() {
++                pending[idx]=Some(result);
++                while ready<n {
++                    let Some(shard)=pending[ready].take() else {break;};
++                    output.extend(shard?);
++                    ready+=1;
++                }
++            }
++            if ready!=n {return Err("incomplete parallel encoding".into());}
++            Ok(true)
++        });
++    }
++    let shards = pool.install(|| chunks.into_par_iter().map(process).collect::<Vec<_>>());
++    let shards = shards.into_iter().collect::<Result<Vec<_>>>()?;
++    let t1=std::time::Instant::now();
++    let len = shards.iter().map(Vec::len).sum();
++    output.reserve(len);
++    static PAR_COPY: OnceLock<bool> = OnceLock::new();
++    if *PAR_COPY.get_or_init(|| std::env::var("HF_BENCH_QWEN_COPY").as_deref() == Ok("1")) {
++        let mut tail = &mut output.spare_capacity_mut()[..len];
++        let partitions: Vec<_> = shards.iter().map(|shard| {
++            let (part, remaining) = std::mem::take(&mut tail).split_at_mut(shard.len());
++            tail = remaining;
++            (shard, part)
++        }).collect();
++        pool.install(|| {
++            partitions.into_par_iter().for_each(|(shard, part)| {
++                // SAFETY: part is disjoint, the same length as shard, and in the
++                // reserved uninitialized tail. The token values are Copy.
++                unsafe { std::ptr::copy_nonoverlapping(shard.as_ptr(), part.as_mut_ptr().cast(), part.len()) }
++            });
++        });
++        // SAFETY: the parallel loop has initialized all len tokens.
++        unsafe { output.set_len(output.len() + len) };
++    } else {
++        for shard in shards {
++            output.extend(shard);
++        }
++    }
++    if std::env::var_os("STAGE_LOG").is_some(){ eprintln!("parts {} {}",(t1-t0).as_nanos(),t1.elapsed().as_nanos()); }
++    Ok(true)
++}
++
++#[test]
++fn qwen_cut_preserves_pretokenization() {
++    fn spans(text: &str, offset: u32) -> Vec<(u32, u32)> {
++        let mut tags = vec![0; text.len()];
++        bitcannon::classify::classify(text.as_bytes(), &mut tags);
++        let mut starts = vec![0; text.len().div_ceil(64)];
++        let mut output = vec![bitcannon::Span::default(); text.len()];
++        let count = bitcannon::bitcannon_qwen(text.as_bytes(), &tags, &mut starts, &mut [], &mut output);
++        output[..count].iter().map(|span| (offset + span.start, offset + span.end)).collect()
++    }
++
++    for padding in 0..64 {
++        for middle in ["甲。乙", "甲、！\r\n", "甲，3", "甲。e\u{301}", "甲。\r\n 乙"] {
++            let text = format!("{}’s{middle}，春。秋\n\t", "a".repeat(padding));
++            let cut = qwen_cut(&text, padding).unwrap();
++            let (left, right) = text.split_at(cut);
++            let mut joined = spans(left, 0);
++            joined.extend(spans(right, cut as u32));
++            assert_eq!(joined, spans(&text, 0), "{text:?}");
++        }
++    }
++    assert_eq!(qwen_cut("a。乙", 0), None);
++}
++
++#[cfg(all(test, feature = "normalizers"))]
++#[test]
++fn qwen_cut_preserves_nfc_across_chunks() {
++    use unicode_normalization::UnicodeNormalization;
++
++    for punctuation in ['。', '、', '，'] {
++        let text = format!("e\u{301}가甲{punctuation}\u{301}가e\u{301}");
++        let split = qwen_cut(&text, 0).unwrap();
++        let (left, right) = text.split_at(split);
++        assert_eq!(left.nfc().chain(right.nfc()).collect::<String>(), text.nfc().collect::<String>());
++    }
++}
+
+ pub(super) fn tokenize_bpe_shards(
+     tokenizer: &Tokenizer,
+@@ -540,6 +744,15 @@
+             && matches!(&tok.inner.model, Model::BPE(_))
+             && *SHARD_BPE.get_or_init(|| std::env::var("HF_PAR_BPE").as_deref() == Ok("1")))
+         .then(|| pool.clone());
++    // A single long request can already exploit inner Qwen parallelism.
++    // Let the normal segment iterator append directly in order, including special IDs.
++    if let (Some(pool),Inputs::Single(Input::Single(seq)))=(&span_pool,&inputs)
++        && std::env::var_os("OUTER_PLAN").is_none() {
++        let mut scratch=tok.get_scratch();
++        let result=tok.encode_sequence_with(seq,0,options,&mut scratch,Some(pool))
++            .and_then(|tokens|tok.post_process(tokens,None,options));
++        return EncodeHandle::blocking(vec![result],tok.resolve_padding(&options.padding).cloned());
++    }
+     let Plan {
+         chunks,
+         tasks,
+@@ -595,3 +808,85 @@
+         tok.resolve_padding(&options.padding).cloned(),
+     )
+ }
++
++#[cfg(feature="normalizers")]
++impl Tokenizer {
++    pub fn try_local16(&self,src:&[u16],options:&EncodeOptions,convert:fn(&[u16])->Option<String>)->Option<Result<Encoding>> {
++    use crate::pipeline::PreTokenizer;
++    let tokenizer=self;
++    if src.len()<131072 || src.len()>u32::MAX as usize/3 ||
++       self.resolve_padding(&options.padding).is_some() ||
++       !matches!(self.inner.model,Model::BPE(_)) ||
++       !matches!(self.inner.normalizers.as_slice(),[super::Normalizer::NFC(_)]) ||
++       self.inner.added_vocabulary.has_normalized_tokens() ||
++       self.inner.added_vocabulary.get_added_tokens_decoder().values().any(|t|!t.content.is_ascii() || t.single_word || t.lstrip || t.rstrip) ||
++       std::env::var("HF_PAR_BPE").as_deref()!=Ok("1") ||
++       std::env::var("HF_PAR_QWEN").as_deref()!=Ok("1") {return None;}
++    let pre_tokenizer = &tokenizer.inner.pre_tokenizer;
++    let only = match pre_tokenizer {
++        PreTokenizer::Sequence(seq) => {
++            let mut children = seq
++                .pre_tokenizers()
++                .iter()
++                .filter(|p| !matches!(p, PreTokenizer::None));
++            match (children.next(), children.next()) {
++                (Some(child), None) => child,
++                _ => return None,
++            }
++        }
++        other => other,
++    };
++    if !matches!(only, PreTokenizer::Split(split) if split.is_qwen_isolated()) {
++        return None;
++    }
++
++    let pool=pool()?;
++    if pool.current_thread_index().is_some() {return None;}
++    let parts=std::env::var("HF_BENCH_QWEN_COUNT").ok()?.parse::<usize>().ok()?.clamp(16,384);
++    let mut chunks=Vec::with_capacity(parts);
++    let mut start=0;
++    for k in 1..parts {
++        let target=src.len()*k/parts;
++        if let Some(end)=(target..(target+340).min(src.len())).find(|&i|
++            matches!(src[i],0x3002|0x3001|0xff0c) && (0x4e00..=0x9fff).contains(&src[i-1])) {
++            chunks.push(&src[start..end]);
++            start=end;
++        }
++    }
++    chunks.push(&src[start..]);
++    let n=chunks.len();
++    if n<parts.div_ceil(2){return None;}
++    let next=AtomicUsize::new(0);
++    let (tx,rx)=std::sync::mpsc::channel();
++    let mut output=Vec::with_capacity(src.len()*3/2);
++    let mut pending:Vec<Option<Vec<Token>>>=(0..n).map(|_|None).collect();
++    pool.in_place_scope(|scope|{
++        for _ in 0..pool.current_num_threads().min(n){
++            let (tx,index,inputs)=(tx.clone(),&next,&chunks);
++            scope.spawn(move |_|{
++                let mut scratch=self.get_scratch();
++                loop {
++                    let idx=index.fetch_add(1,Ordering::Relaxed);
++                    let Some(&part)=inputs.get(idx) else{break;};
++                    let Some(text)=convert(part) else{break;};
++                    let mut tokens=Vec::with_capacity(part.len()*3/2);
++                    if self.encode_sequence_into(&text,0,options,&mut scratch,&mut tokens,None).is_err(){break;}
++                    if tx.send((idx,tokens)).is_err(){break;}
++                }
++            });
++        }
++        drop(tx);
++        let mut ready=0;
++        for (idx,shard) in rx {
++            pending[idx]=Some(shard);
++            while ready<n {
++                let Some(tokens)=pending[ready].take() else{break;};
++                output.extend(tokens);
++                ready+=1;
++            }
++        }
++        if ready!=n {return None;}
++        Some(self.post_process(output,None,options))
++    })
++    }
++}
+diff --git a/tokenizers/tk-encode/src/utils/parallelism.rs b/tokenizers/tk-encode/src/utils/parallelism.rs
+--- a/tokenizers/tk-encode/src/utils/parallelism.rs
++++ b/tokenizers/tk-encode/src/utils/parallelism.rs
+@@ -85,7 +85,7 @@
+     None
+ }
+
+-pub(crate) fn pool() -> Option<Arc<rayon::ThreadPool>> {
++pub fn pool() -> Option<Arc<rayon::ThreadPool>> {
+     register_fork_handler();
+
+     let generation = POOL_GEN.load(Ordering::Acquire);
+@@ -96,17 +96,38 @@
+     {
+         return Some(cached.pool.clone());
+     }
+-    let num_threads = num_threads();
++    let num_threads = std::env::var("HF_BENCH_WORKERS")
++        .ok()
++        .and_then(|value| value.parse::<usize>().ok())
++        .filter(|&count| count >= 2)
++        .unwrap_or_else(num_threads);
+     // no pool for a single thread
+     if num_threads == 1 {
+         *cache = None;
+         return None;
+     }
+-    let pool = rayon::ThreadPoolBuilder::new()
++    let mut builder = rayon::ThreadPoolBuilder::new()
+         .num_threads(num_threads)
+-        .thread_name(|i| format!("tk-encode-{i}"))
+-        .build()
+-        .ok()?;
++        .thread_name(|i| format!("tk-encode-{i}"));
++    #[cfg(target_os = "linux")]
++    if let Ok(order) = std::env::var("HF_BENCH_WORKER_CPUS") {
++        let cpus: Vec<usize> = order.split(',').map(|cpu| cpu.parse().unwrap()).collect();
++        assert!(num_threads <= cpus.len());
++        // SAFETY: the destination is a properly sized cpu_set_t.
++        let mut allowed: libc::cpu_set_t = unsafe { std::mem::zeroed() };
++        let size = std::mem::size_of::<libc::cpu_set_t>();
++        assert_eq!(unsafe { libc::sched_getaffinity(0, size, &mut allowed) }, 0);
++        for &cpu in &cpus[..num_threads] {
++            assert!(cpu < libc::CPU_SETSIZE as usize);
++            assert!(unsafe { libc::CPU_ISSET(cpu, &allowed) });
++        }
++        builder = builder.start_handler(move |worker| {
++            let mut mask: libc::cpu_set_t = unsafe { std::mem::zeroed() };
++            unsafe { libc::CPU_SET(cpus[worker], &mut mask) };
++            assert_eq!(unsafe { libc::sched_setaffinity(0, size, &mask) }, 0);
++        });
++    }
++    let pool = builder.build().ok()?;
+     let pool = Arc::new(pool);
+     *cache = Some(CachedPool {
+         pool: pool.clone(),
+diff --git a/tokenizers/tk-encode/src/utils/word_cache.rs b/tokenizers/tk-encode/src/utils/word_cache.rs
+--- a/tokenizers/tk-encode/src/utils/word_cache.rs
++++ b/tokenizers/tk-encode/src/utils/word_cache.rs
+@@ -53,6 +53,7 @@
+ use std::fmt::Debug;
+
+ use std::iter::Iterator;
++#[cfg(not(all(target_arch = "aarch64", target_endian = "little")))]
+ use wide::i8x16;
+
+ #[cfg(test)]
+@@ -475,6 +476,7 @@
+     }
+
+     /// Finds all candidates in the window that match the needle, and the leftmost 0x00 (empty slot)
++    #[cfg(not(all(target_arch = "aarch64", target_endian = "little")))]
+     fn find_matches_and_first_empty(&self, needle: u8) -> (SlotSet, Option<usize>) {
+         let window = i8x16::from(self.window.map(|byte| byte as i8));
+         let matches_bitmask = window.simd_eq(i8x16::from([needle as i8; 16])).to_bitmask() as u16;
+@@ -493,11 +495,39 @@
+             (empty_bitmask != 0).then(|| self.offset + empty_bitmask.trailing_zeros() as usize);
+         (candidates, first_empty)
+     }
+-}
++
++    #[cfg(all(target_arch = "aarch64", target_endian = "little"))]
++    #[inline]
++    fn find_matches_and_first_empty(&self, needle: u8) -> (SlotSet, Option<usize>) {
++        use std::arch::aarch64::*;
++
++        // SAFETY: AArch64 has NEON, and `window` holds exactly 16 initialized bytes.
++        let (matches, empty) = unsafe {
++            let tags = vld1q_u8(self.window.as_ptr());
++            let narrow = |lanes: uint8x16_t| {
++                let nibbles = vshrn_n_u16::<4>(vreinterpretq_u16_u8(lanes));
++                vget_lane_u64::<0>(vreinterpret_u64_u8(nibbles))
++            };
++            (narrow(vceqq_u8(tags, vdupq_n_u8(needle))), narrow(vceqzq_u8(tags)))
++        };
++        // SHRN maps each byte to its own nibble. Keep one bit so iteration visits it once.
++        let candidates = SlotSet {
++            mask: matches & !empty & empty.wrapping_sub(1) & 0x1111_1111_1111_1111,
++            offset: self.offset,
++        };
++        let first_empty = (empty != 0).then(|| self.offset + (empty.trailing_zeros() / 4) as usize);
++        (candidates, first_empty)
++    }
++}
++
++#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
++type TagMask = u64;
++#[cfg(not(all(target_arch = "aarch64", target_endian = "little")))]
++type TagMask = u16;
+
+ #[derive(Clone, Copy)]
+ struct SlotSet {
+-    mask: u16,
++    mask: TagMask,
+     offset: usize,
+ }
+
+@@ -509,6 +539,8 @@
+             return None;
+         }
+         let slot = self.mask.trailing_zeros() as usize;
++        #[cfg(all(target_arch = "aarch64", target_endian = "little"))]
++        let slot = slot / 4;
+         self.mask &= self.mask - 1;
+         Some(slot + self.offset)
+     }
+diff --git a/tokenizers/tk-encode/src/vocab/bucket_added_vocabulary.rs b/tokenizers/tk-encode/src/vocab/bucket_added_vocabulary.rs
+--- a/tokenizers/tk-encode/src/vocab/bucket_added_vocabulary.rs
++++ b/tokenizers/tk-encode/src/vocab/bucket_added_vocabulary.rs
+@@ -237,6 +237,11 @@
+     }
+ }
+ impl AddedVocabulary {
++    #[cfg(all(feature = "parallelism", feature = "normalizers"))]
++    pub(crate) fn has_normalized_tokens(&self) -> bool {
++        !self.normalized_vocab.is_empty()
++    }
++
+     pub fn new() -> Self {
+         Self {
+             ids: InternalIds::new(Box::new([])),

@@ -1,0 +1,248 @@
+{
+  "vector-bucket-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-affinesve-qwen": {
+            "n": 40,
+            "p50_ms": 5.245525,
+            "p95_ms": 5.665151
+          },
+          "wave-048-affinecrc-qwen": {
+            "n": 40,
+            "p50_ms": 5.43667,
+            "p95_ms": 5.9450915
+          },
+          "wave-048-affine-qwen": {
+            "n": 40,
+            "p50_ms": 5.52883,
+            "p95_ms": 5.912082
+          },
+          "wave-048-affinecsve-qwen": {
+            "n": 40,
+            "p50_ms": 5.346775,
+            "p95_ms": 5.80663
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 40,
+            "p50_ms": 5.244415,
+            "p95_ms": 5.657196
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.066305,
+            "p95_ms": 5.504778
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affine-qwen": {
+            "paired_pct": 9.87977516040971,
+            "ci_pct": [
+              8.418382771035294,
+              11.384392432311984
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecrc-qwen": {
+            "paired_pct": 7.84385594734851,
+            "ci_pct": [
+              7.030190807181169,
+              9.22784503869386
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecsve-qwen": {
+            "paired_pct": 6.210377971386438,
+            "ci_pct": [
+              5.368907379230681,
+              8.65905480828084
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinesve-qwen": {
+            "paired_pct": 3.9820746970933074,
+            "ci_pct": [
+              3.068844370135093,
+              4.896345202037522
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 4.199649296393371,
+            "ci_pct": [
+              3.54767992378211,
+              5.877971404903704
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-affinesve-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01886,
+            "p95_ms": 0.0415625
+          },
+          "wave-048-affinecrc-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020815,
+            "p95_ms": 0.0465185
+          },
+          "wave-048-affine-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019465,
+            "p95_ms": 0.042657
+          },
+          "wave-048-affinecsve-qwen": {
+            "n": 1024,
+            "p50_ms": 0.021395,
+            "p95_ms": 0.0477545
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01937,
+            "p95_ms": 0.040641
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.018695,
+            "p95_ms": 0.039904
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affine-qwen": {
+            "paired_pct": 6.066205906046229,
+            "ci_pct": [
+              5.594405594405605,
+              6.789891573465379
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecrc-qwen": {
+            "paired_pct": 15.2106862903727,
+            "ci_pct": [
+              14.472608340147186,
+              15.899581589958167
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecsve-qwen": {
+            "paired_pct": 16.23658880598068,
+            "ci_pct": [
+              15.34460338101431,
+              17.15426101026165
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinesve-qwen": {
+            "paired_pct": 3.810404178707316,
+            "ci_pct": [
+              3.4855769230769162,
+              4.088626660146755
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 1.8323169734202782,
+            "ci_pct": [
+              1.1717776115681922,
+              2.428618039070618
+            ]
+          }
+        }
+      }
+    }
+  },
+  "vector-bucket-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-affinevec-qwen": {
+            "n": 40,
+            "p50_ms": 4.338367,
+            "p95_ms": 4.784142
+          },
+          "wave-048-affinecrc-qwen": {
+            "n": 40,
+            "p50_ms": 4.244457,
+            "p95_ms": 4.952084950000001
+          },
+          "wave-048-affine-qwen": {
+            "n": 40,
+            "p50_ms": 4.6434725,
+            "p95_ms": 5.047577
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.114402,
+            "p95_ms": 4.548204
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affine-qwen": {
+            "paired_pct": 13.588667392786103,
+            "ci_pct": [
+              12.199189396619548,
+              13.89146725046091
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecrc-qwen": {
+            "paired_pct": 3.6673790106103277,
+            "ci_pct": [
+              2.499203566741981,
+              4.6307365062171035
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 5.901344109016248,
+            "ci_pct": [
+              5.235844849855198,
+              6.375603725395651
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-affinevec-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020145,
+            "p95_ms": 0.0414725
+          },
+          "wave-048-affinecrc-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02137,
+            "p95_ms": 0.0448185
+          },
+          "wave-048-affine-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02072,
+            "p95_ms": 0.04194
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019775,
+            "p95_ms": 0.0385225
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affine-qwen": {
+            "paired_pct": 8.92413537641753,
+            "ci_pct": [
+              7.906360424028258,
+              9.631901840490809
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinecrc-qwen": {
+            "paired_pct": 15.040611965739581,
+            "ci_pct": [
+              14.193400145523805,
+              15.884363277130308
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 5.98694912128831,
+            "ci_pct": [
+              4.117236566643401,
+              7.264359124775743
+            ]
+          }
+        }
+      }
+    }
+  }
+}

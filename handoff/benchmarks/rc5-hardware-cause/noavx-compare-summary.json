@@ -1,0 +1,178 @@
+{
+  "workload": "512K Chinese Qwen, Python encode, Rust 1.100.1",
+  "blocks": 12,
+  "physical_cores_per_host": 8,
+  "threads_per_host": 16,
+  "ids_match": true,
+  "timings_local": {
+    "arm": [
+      "2026-12-10T09:34:47+08:00",
+      "2026-12-10T09:35:43+08:00"
+    ],
+    "x86": [
+      "2026-12-10T09:34:59+08:00",
+      "2026-12-10T09:35:22+08:00"
+    ]
+  },
+  "arm_protected_process_groups": 38,
+  "arm_rejected_attempts": 1,
+  "arm_docker_die_restart_oom_events": 0,
+  "stages": {
+    "arm_sve2": {
+      "n": 60,
+      "p50_ms": 4.91968,
+      "p95_ms": 5.3833945,
+      "elf_sha256": "6959ac26cba4aa48c61de2fcdb48bb05ace81a95925d1742006d837ef1821d22"
+    },
+    "x86_default": {
+      "n": 60,
+      "p50_ms": 4.053047,
+      "p95_ms": 4.71445155,
+      "elf_sha256": "825543a53a0c2e326c96fcf65bc72d8b6eaa7085712a1538c15aa439108fe6bf"
+    },
+    "x86_no_avx512": {
+      "n": 60,
+      "p50_ms": 4.859957,
+      "p95_ms": 5.380517,
+      "elf_sha256": "14acddbf9f860ced26258774289e04967907fda07bc417a61c1ff86689d9b7bd"
+    },
+    "x86_no_avx": {
+      "n": 60,
+      "p50_ms": 4.8900475,
+      "p95_ms": 5.30363255,
+      "elf_sha256": "fc180cb63ab0912111290134bf4c502323d1745e5261729a763ebf43a512261c"
+    }
+  },
+  "arm_vs_x86": {
+    "x86_default": {
+      "p50_pct": 21.38225882897482,
+      "p95_pct": 14.189199802042719,
+      "p50_bootstrap_95_pct": [
+        18.198783172802948,
+        24.05824663320419
+      ]
+    },
+    "x86_no_avx512": {
+      "p50_pct": 1.2288791855565862,
+      "p95_pct": 0.05347999086331434,
+      "p50_bootstrap_95_pct": [
+        -1.4383713120925457,
+        3.327994842918815
+      ]
+    },
+    "x86_no_avx": {
+      "p50_pct": 0.605975708824924,
+      "p95_pct": 1.5039116916197415,
+      "p50_bootstrap_95_pct": [
+        -1.962527225248247,
+        2.691346196796518
+      ]
+    }
+  },
+  "x86_no_avx_vs_no_avx512_paired_pct": 0.12738319679249654,
+  "x86_no_avx_vs_no_avx512_paired_95_pct": [
+    -0.14826344959888438,
+    0.3965212927015793
+  ],
+  "x86_vex_evex_instructions": {
+    "default": 2757,
+    "no_avx512": 2457,
+    "no_avx": 0
+  },
+  "details": {
+    "arm": {
+      "512k": {
+        "stages": {
+          "wave-048-serial-qwen": {
+            "n": 60,
+            "p50_ms": 4.91968,
+            "p95_ms": 5.3833945
+          }
+        },
+        "comparisons": {}
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-serial-qwen": {
+            "n": 1536,
+            "p50_ms": 0.02005,
+            "p95_ms": 0.04043
+          }
+        },
+        "comparisons": {}
+      }
+    },
+    "x86": {
+      "512k": {
+        "stages": {
+          "wave-048-noavx-qwen": {
+            "n": 60,
+            "p50_ms": 4.8900475,
+            "p95_ms": 5.30363255
+          },
+          "wave-048-no512-qwen": {
+            "n": 60,
+            "p50_ms": 4.859957,
+            "p95_ms": 5.380517
+          },
+          "wave-048-serial-qwen": {
+            "n": 60,
+            "p50_ms": 4.053047,
+            "p95_ms": 4.71445155
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-no512-qwen": {
+            "paired_pct": 21.354640395860425,
+            "ci_pct": [
+              19.707638487094382,
+              22.708470289398196
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-noavx-qwen": {
+            "paired_pct": 20.43832733119376,
+            "ci_pct": [
+              19.680937372194098,
+              22.278415702298737
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-noavx-qwen": {
+            "n": 1536,
+            "p50_ms": 0.021125,
+            "p95_ms": 0.0396625
+          },
+          "wave-048-no512-qwen": {
+            "n": 1536,
+            "p50_ms": 0.02067,
+            "p95_ms": 0.03968
+          },
+          "wave-048-serial-qwen": {
+            "n": 1536,
+            "p50_ms": 0.02063,
+            "p95_ms": 0.039155
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-no512-qwen": {
+            "paired_pct": 1.1263729465456729,
+            "ci_pct": [
+              0.6360424028268641,
+              1.7433293805746763
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-noavx-qwen": {
+            "paired_pct": 1.1673158820366014,
+            "ci_pct": [
+              0.5696497886122587,
+              1.6560319772686682
+            ]
+          }
+        }
+      }
+    }
+  }
+}

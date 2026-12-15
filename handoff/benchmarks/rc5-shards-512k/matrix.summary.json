@@ -1,0 +1,127 @@
+{
+  "blocks": 8,
+  "full_id_checks": 480,
+  "cpu_sets": {
+    "1": [
+      80
+    ],
+    "2": [
+      80,
+      81
+    ],
+    "4": [
+      80,
+      81,
+      82,
+      83
+    ],
+    "8": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ]
+  },
+  "measurements": {
+    "1": {
+      "stock": {
+        "encode_p50_ms": 46.041317,
+        "ids_p50_ms": 8.068194,
+        "total_p50_ms": 54.206686,
+        "cpu_p50_ms": 54.055857,
+        "total_p95_ms": 58.558419549999996
+      },
+      "shards-off": {
+        "encode_p50_ms": 46.092937,
+        "ids_p50_ms": 8.029119,
+        "total_p50_ms": 54.150136,
+        "cpu_p50_ms": 53.991803,
+        "total_p95_ms": 58.5155415
+      },
+      "shards-on": {
+        "encode_p50_ms": 46.6672725,
+        "ids_p50_ms": 8.0298885,
+        "total_p50_ms": 54.462786,
+        "cpu_p50_ms": 54.2705575,
+        "total_p95_ms": 58.3786555
+      },
+      "paired_on_off_total_reduction_pct": -0.38577200154455177
+    },
+    "2": {
+      "stock": {
+        "encode_p50_ms": 47.166318,
+        "ids_p50_ms": 8.052789,
+        "total_p50_ms": 55.610717,
+        "cpu_p50_ms": 56.0949275,
+        "total_p95_ms": 59.56605405
+      },
+      "shards-off": {
+        "encode_p50_ms": 46.932757,
+        "ids_p50_ms": 8.063269,
+        "total_p50_ms": 55.379671,
+        "cpu_p50_ms": 55.583193,
+        "total_p95_ms": 58.37954
+      },
+      "shards-on": {
+        "encode_p50_ms": 29.275959,
+        "ids_p50_ms": 8.045369,
+        "total_p50_ms": 37.672018,
+        "cpu_p50_ms": 57.229869,
+        "total_p95_ms": 54.294509049999995
+      },
+      "paired_on_off_total_reduction_pct": 31.55599950322031
+    },
+    "4": {
+      "stock": {
+        "encode_p50_ms": 46.307077,
+        "ids_p50_ms": 8.1346835,
+        "total_p50_ms": 54.308681,
+        "cpu_p50_ms": 55.0579575,
+        "total_p95_ms": 58.41655895
+      },
+      "shards-off": {
+        "encode_p50_ms": 46.363147,
+        "ids_p50_ms": 8.116224,
+        "total_p50_ms": 54.576446,
+        "cpu_p50_ms": 55.0859635,
+        "total_p95_ms": 58.198255
+      },
+      "shards-on": {
+        "encode_p50_ms": 20.0623045,
+        "ids_p50_ms": 8.010694,
+        "total_p50_ms": 27.7302035,
+        "cpu_p50_ms": 58.3809185,
+        "total_p95_ms": 30.24337655
+      },
+      "paired_on_off_total_reduction_pct": 48.50654009733506
+    },
+    "8": {
+      "stock": {
+        "encode_p50_ms": 46.165892,
+        "ids_p50_ms": 8.135934,
+        "total_p50_ms": 54.617181,
+        "cpu_p50_ms": 55.7692835,
+        "total_p95_ms": 58.463662
+      },
+      "shards-off": {
+        "encode_p50_ms": 45.955097,
+        "ids_p50_ms": 8.107818,
+        "total_p50_ms": 54.193261,
+        "cpu_p50_ms": 54.5615615,
+        "total_p95_ms": 58.48053605
+      },
+      "shards-on": {
+        "encode_p50_ms": 15.639832,
+        "ids_p50_ms": 8.101579,
+        "total_p50_ms": 23.8304065,
+        "cpu_p50_ms": 59.3710605,
+        "total_p95_ms": 25.866766
+      },
+      "paired_on_off_total_reduction_pct": 55.57041576942423
+    }
+  }
+}

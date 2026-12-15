@@ -1,0 +1,53 @@
+{
+  "wave-lse-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-lse-qwen": {
+            "n": 40,
+            "p50_ms": 5.45277,
+            "p95_ms": 6.067801
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.358445,
+            "p95_ms": 5.8498495
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-lse-qwen": {
+            "paired_pct": 1.8260245422452637,
+            "ci_pct": [
+              0.4865993375596678,
+              3.4457806480639563
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-lse-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01943,
+            "p95_ms": 0.040505
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01927,
+            "p95_ms": 0.04055
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-lse-qwen": {
+            "paired_pct": 0.41314555447625745,
+            "ci_pct": [
+              -0.2534676959974336,
+              1.1717205540143216
+            ]
+          }
+        }
+      }
+    }
+  }
+}

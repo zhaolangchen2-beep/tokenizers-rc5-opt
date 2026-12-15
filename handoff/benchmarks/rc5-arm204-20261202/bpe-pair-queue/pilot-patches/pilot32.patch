@@ -1,0 +1,137 @@
+diff --git a/bindings/python/Cargo.lock b/bindings/python/Cargo.lock
+index b554d34..293889c 100644
+--- a/bindings/python/Cargo.lock
++++ b/bindings/python/Cargo.lock
+@@ -704,8 +704,6 @@ dependencies = [
+ [[package]]
+ name = "ptr_hash"
+ version = "2.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0d2381547e2e36c72a455c1cc418d5c60ecd6e94f4819d7560456108e99a4efa"
+ dependencies = [
+  "bitvec",
+  "colored",
+diff --git a/tokenizers/Cargo.lock b/tokenizers/Cargo.lock
+index 94735c4..3198c42 100644
+--- a/tokenizers/Cargo.lock
++++ b/tokenizers/Cargo.lock
+@@ -2221,8 +2221,6 @@ dependencies = [
+ [[package]]
+ name = "ptr_hash"
+ version = "2.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0d2381547e2e36c72a455c1cc418d5c60ecd6e94f4819d7560456108e99a4efa"
+ dependencies = [
+  "bitvec",
+  "colored",
+diff --git a/tokenizers/tk-encode/Cargo.toml b/tokenizers/tk-encode/Cargo.toml
+index b768909..c09e6f7 100644
+--- a/tokenizers/tk-encode/Cargo.toml
++++ b/tokenizers/tk-encode/Cargo.toml
+@@ -30,7 +30,7 @@ path = "src/lib.rs"
+ ############ Required dependencies ###############################
+ bitcannon = { path = "../bitcannon", version = "0.1.0-rc.5" }
+ rand = "0.10"
+-ptr_hash = { version = "2.1.5", default-features = false }
++ptr_hash = { version = "=2.1.5", path = "../../vendor/ptr_hash", default-features = false }
+ unicode_categories = "0.1"
+ log = "0.4"
+ thiserror = "2"
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_map.rs b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+index 0d32242..74b1539 100644
+--- a/tokenizers/tk-encode/src/models/bpe/pair_map.rs
++++ b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+@@ -6,6 +6,16 @@ use ahash::RandomState;
+ use ptr_hash::PtrHashParams;
+ use std::cmp;
+ 
++type BucketWord = u32;
++const PILOT_SHIFT: u32 = 24;
++
++#[inline(always)]
++fn reject_bits(hash: u64) -> BucketWord {
++    let first = hash & 15;
++    let second = 8 + ((hash >> 4) & 15);
++    (1 << first) | (1 << second)
++}
++
+ // Fixed seeds so a given vocab always hashes identically (the hasher is also stored on the struct,
+ // so build and query are guaranteed consistent regardless).
+ const SEEDS: [u64; 4] = [
+@@ -23,6 +33,7 @@ struct Slot {
+ }
+ 
+ pub struct MphfMap {
++    buckets: Box<[BucketWord]>,
+     mphf: Mphf,
+     hasher: RandomState,
+     entries: Box<[Slot]>,
+@@ -72,7 +83,14 @@ impl MphfMap {
+             };
+         }
+ 
++        let mut buckets: Vec<BucketWord> = mphf.bucket_pilots().iter()
++            .map(|&pilot| BucketWord::from(pilot) << PILOT_SHIFT)
++            .collect();
++        for &hash in &h_keys {
++            buckets[mphf.bucket_index(&hash)] |= reject_bits(hash);
++        }
+         let new = Self {
++            buckets: buckets.into_boxed_slice(),
+             mphf,
+             hasher,
+             entries: entries.into_boxed_slice(),
+@@ -105,7 +123,15 @@ impl MphfMap {
+     #[inline]
+     // from the key pair, returns the rank, the flags and the new id.
+     pub fn get(&self, key: u64) -> u64 {
+-        let slot = self.mphf.index(&self.hasher.hash_one(key));
++        let hash = self.hasher.hash_one(key);
++        let slot = self.mphf.index_with_bucket_pilot(&hash, |bucket| {
++            let word = self.buckets[bucket];
++            let bits = reject_bits(hash);
++            (word & bits == bits).then_some((word >> PILOT_SHIFT) as u8)
++        });
++        let Some(slot) = slot else {
++            return u64::MAX;
++        };
+         let e = &self.entries[slot];
+         if e.key == key { e.val } else { u64::MAX }
+     }
+@@ -115,6 +141,36 @@ impl MphfMap {
+ mod test {
+     use crate::models::bpe::{MergeMap, pair_map::MphfMap};
+ 
++    #[test]
++    fn bpe_packed_pilot_retains_members_and_rejects_non_members() {
++        use std::collections::BTreeMap;
++
++        let expected: BTreeMap<u64, u64> = (0..1024u64)
++            .map(|i| ((i << 32) | (i * 173 % 1109), ((i + 1) << 32) | (1 << 30) | i))
++            .collect();
++        let (keys, values) = expected.iter().map(|(&key, &value)| {
++            (((key >> 32) as u32, key as u32), value)
++        }).unzip();
++        let table = MphfMap::build(keys, values);
++        for (&key, &value) in &expected {
++            assert_eq!(table.get(key), value);
++            let hash = table.hasher.hash_one(key);
++            assert_eq!(
++                table.mphf.index_with_bucket_pilot(&hash, |b| Some((table.buckets[b] >> super::PILOT_SHIFT) as u8)),
++                Some(table.mphf.index(&hash)),
++            );
++            assert_eq!(table.mphf.index_with_bucket_pilot(&hash, |_| None), None);
++        }
++        for left in 0..1030u64 {
++            for right in 0..1120u64 {
++                let key = (left << 32) | right;
++                assert_eq!(table.get(key), expected.get(&key).copied().unwrap_or(u64::MAX));
++            }
++        }
++        assert_eq!(table.iter().collect::<BTreeMap<_, _>>(), expected);
++        assert_eq!(MphfMap::build(vec![], vec![]).get(0), u64::MAX);
++    }
++
+     #[test]
+     fn test_mphf() {
+         let mut merges = MergeMap::new();

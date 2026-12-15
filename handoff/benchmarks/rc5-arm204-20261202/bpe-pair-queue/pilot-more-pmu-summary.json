@@ -1,0 +1,34 @@
+{
+  "filter-block": [
+    {
+      "cycles:u": 208.35014289855957,
+      "instructions:u": 517.0861093902588,
+      "branch-misses:u": 3.4369915771484374,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.948236389160156,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.570478439331055
+    },
+    {
+      "cycles:u": 211.41243049621582,
+      "instructions:u": 516.5852156829834,
+      "branch-misses:u": 3.4403188323974607,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.946039886474609,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.835168380737304
+    }
+  ],
+  "pilot32-more": [
+    {
+      "cycles:u": 234.41830390930176,
+      "instructions:u": 481.81706481933594,
+      "branch-misses:u": 3.8605894470214843,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.396035537719727,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 27.62035224914551
+    },
+    {
+      "cycles:u": 208.79176139831543,
+      "instructions:u": 481.8170007324219,
+      "branch-misses:u": 3.7816419982910157,
+      "armv8_pmuv3_0/l1d_cache_refill/u": 5.711234970092773,
+      "armv8_pmuv3_0/l2d_cache_refill/u": 8.684851150512696
+    }
+  ]
+}

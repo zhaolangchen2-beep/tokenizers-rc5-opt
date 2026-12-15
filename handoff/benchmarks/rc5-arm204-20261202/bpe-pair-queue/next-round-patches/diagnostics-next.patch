@@ -1,0 +1,536 @@
+diff --git a/bindings/python/src/compiled.rs b/bindings/python/src/compiled.rs
+index 2aa8708..7993e0a 100644
+--- a/bindings/python/src/compiled.rs
++++ b/bindings/python/src/compiled.rs
+@@ -136,10 +136,12 @@ impl CompiledTokenizer {
+             truncation,
+         );
+         // py.detach releases the GIL while the Rust code runs.
++        tk::models::bpe::pair_queue_diag::start();
+         let encoding = py
+             .detach(|| self.encode_one(input, &options))
+             .map(Encoding::from)
+             .map_err(err)?;
++        tk::models::bpe::pair_queue_diag::report();
+         match output {
+             Output::Encoding => Ok(Bound::new(py, encoding)?.into_any()),
+             Output::List => Ok(encoding.get_ids().into_pyobject(py)?.into_any()),
+diff --git a/tokenizers/tk-encode/src/models/bpe/convert.rs b/tokenizers/tk-encode/src/models/bpe/convert.rs
+index a089855..f72602d 100644
+--- a/tokenizers/tk-encode/src/models/bpe/convert.rs
++++ b/tokenizers/tk-encode/src/models/bpe/convert.rs
+@@ -47,6 +47,7 @@ const UTF8_LEN: [u8; 256] = {
+ /// rather than a runtime flag so the conversion loops are compiled once per engine, without a
+ /// per-symbol test.
+ trait SinkMode {
++    const SITE: usize;
+     /// Records the looked-up value of the pair the last two symbols form.
+     fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32);
+     /// Records the symbol itself.
+@@ -61,6 +62,7 @@ struct MultipassSink<'a> {
+ }
+ 
+ impl SinkMode for MultipassSink<'_> {
++    const SITE: usize = 0;
+     #[inline(always)]
+     fn record_pair(&mut self, merge: u64, _previous: u32, _symbol: u32) {
+         self.lowest_merge = self.lowest_merge.min(merge);
+@@ -79,6 +81,7 @@ struct QueueSink<'a> {
+ }
+ 
+ impl SinkMode for QueueSink<'_> {
++    const SITE: usize = 3;
+     #[inline(always)]
+     fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32) {
+         let index = self.entries.len() as u32;
+@@ -115,7 +118,7 @@ impl<M: SinkMode> SymbolSink<M> {
+             return;
+         }
+         if self.previous_symbol != NO_SYMBOL {
+-            let merge = tables.get_value(&self.previous_symbol, &symbol);
++            let merge = tables.measured_value(self.previous_symbol, symbol, M::SITE);
+             self.mode.record_pair(merge, self.previous_symbol, symbol);
+         }
+         self.previous_symbol = symbol;
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..6dfa15f 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -38,6 +38,7 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+     if entries.is_empty() {
+         return;
+     }
++    super::next_round_probe::begin_queue(entries.len());
+     queue.sort_cold();
+ 
+     // Entry 0 is the leftmost pair, and only merging the leftmost pair moves it.
+@@ -51,14 +52,19 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+         let entry = entries[index];
+         // The entry was rewritten after this key was queued, so the key is stale.
+         if entry.rank as u64 != key >> 32 {
++            super::pair_queue_diag::queue(true, 0);
+             continue;
+         }
++        super::pair_queue_diag::queue(
++            false, u8::from(entry.left_pair_index != NONE) + u8::from(entry.right_pair_index != NONE),
++        );
+         entries[index].rank = DEAD_RANK;
+         if entry.left_pair_index == NONE {
+             leftmost = entry.right_pair_index;
+             collapsed_symbol = entry.merged_symbol;
+         }
+-        entry.rewrite_neighbours(tables, entries, queue);
++        super::next_round_probe::merge(index);
++        entry.rewrite_neighbours(tables, entries, queue, key);
+     }
+ 
+     symbols.clear();
+@@ -220,11 +226,12 @@ impl Entry {
+     /// Applies this entry's merge to the pairs on either side of it: each takes `merged_symbol` for
+     /// the symbol it shared with this pair, links past this entry, and queues the key of the pair
+     /// it has become.
+-    fn rewrite_neighbours(self, tables: &BpeTables, entries: &mut [Entry], queue: &mut MergeQueue) {
++    fn rewrite_neighbours(self, tables: &BpeTables, entries: &mut [Entry], queue: &mut MergeQueue, current_key: u64) {
+         if self.left_pair_index != NONE {
+             // the pair to the left becomes (its own left symbol, merged_symbol)
+             let left_pair = &mut entries[self.left_pair_index as usize];
+-            let merge = tables.get_value(&left_pair.left_symbol, &self.merged_symbol);
++            let merge = tables.measured_value(left_pair.left_symbol, self.merged_symbol, 4);
++            super::next_round_probe::rewrite(self.left_pair_index, current_key, left_pair.left_symbol | self.merged_symbol, tables.bound(left_pair.left_symbol, self.merged_symbol), merge);
+             left_pair.right_symbol = self.merged_symbol;
+             left_pair.rank = (merge >> 32) as u32;
+             left_pair.merged_symbol = (merge & ID_MASK) as u32;
+@@ -237,7 +244,8 @@ impl Entry {
+         if self.right_pair_index != NONE {
+             // the pair to the right becomes (merged_symbol, its own right symbol)
+             let right_pair = &mut entries[self.right_pair_index as usize];
+-            let merge = tables.get_value(&self.merged_symbol, &right_pair.right_symbol);
++            let merge = tables.measured_value(self.merged_symbol, right_pair.right_symbol, 5);
++            super::next_round_probe::rewrite(self.right_pair_index, current_key, self.merged_symbol | right_pair.right_symbol, tables.bound(self.merged_symbol, right_pair.right_symbol), merge);
+             right_pair.left_symbol = self.merged_symbol;
+             right_pair.rank = (merge >> 32) as u32;
+             right_pair.merged_symbol = (merge & ID_MASK) as u32;
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs b/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
+index b075d0e..e9e40a3 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_multipass.rs
+@@ -187,7 +187,7 @@ impl MergeState {
+     ) -> Option<u64> {
+         let (left_symbol, right_symbol) =
+             (symbols[self.read_cursor], symbols[self.read_cursor + 1]);
+-        let pair_value = tables.get_value(&left_symbol, &right_symbol);
++        let pair_value = tables.measured_value(left_symbol, right_symbol, 1);
+         let should_merge = pair_value == self.target_merge && (self.batched || !self.was_merged);
+         if should_merge {
+             self.was_merged = true;
+@@ -217,7 +217,7 @@ impl MergeState {
+         symbols[self.write_cursor] = symbol;
+         if self.write_cursor > 0 {
+             let rank = cached_pair_value
+-                .unwrap_or_else(|| tables.get_value(&symbols[self.write_cursor - 1], &symbol));
++                .unwrap_or_else(|| tables.measured_value(symbols[self.write_cursor - 1], symbol, 2));
+             self.next_merge = cmp::min(self.next_merge, rank);
+         }
+         self.write_cursor += 1;
+diff --git a/tokenizers/tk-encode/src/models/bpe/mod.rs b/tokenizers/tk-encode/src/models/bpe/mod.rs
+index aa25b2d..024078c 100644
+--- a/tokenizers/tk-encode/src/models/bpe/mod.rs
++++ b/tokenizers/tk-encode/src/models/bpe/mod.rs
+@@ -7,6 +7,9 @@ mod merge_hot_cold_queue;
+ mod merge_multipass;
+ mod model;
+ mod pair_map;
++mod next_round_probe;
++#[doc(hidden)]
++pub mod pair_queue_diag;
+ mod serialization;
+ mod tables;
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+index 582230b..8d5f4c5 100644
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -183,7 +183,9 @@ impl BPE {
+         // Classify on the first content byte, not on the delimiter the pre-tokenizer prepended.
+         let gate: u16 = self.byte_to_gate[bytes[content_start(bytes)] as usize];
+ 
+-        if sequence.len() > gate as usize {
++        let use_queue = sequence.len() > gate as usize;
++        super::pair_queue_diag::begin(sequence.len(), bytes[content_start(bytes)], use_queue);
++        if use_queue {
+             // conversion writes the entries and cold keys directly: no intermediate symbol array
+             self.convert_queue(sequence, symbols, queue_scratch);
+             merge_with_queue(&self.tables, symbols, queue_scratch);
+@@ -191,6 +193,7 @@ impl BPE {
+             let first_merge = self.convert_multipass(sequence, symbols);
+             merge_multipass(&self.tables, symbols, first_merge);
+         }
++        super::pair_queue_diag::end();
+     }
+ }
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/next_round_probe.rs b/tokenizers/tk-encode/src/models/bpe/next_round_probe.rs
+new file mode 100644
+index 0000000..2223a00
+--- /dev/null
++++ b/tokenizers/tk-encode/src/models/bpe/next_round_probe.rs
+@@ -0,0 +1,107 @@
++use std::cell::RefCell;
++
++const BAND_LIMITS: [u32; 8] = [1024, 2048, 4096, 8192, 16384, 32768, 65536, u32::MAX];
++const SITE_NAMES: [&str; 6] = ["multi-init", "multi-step", "multi-write", "queue-init", "queue-left", "queue-right"];
++
++#[derive(Default)]
++struct Stats {
++    sites: [[u64; 7]; 6],
++    bands: [[u64; 3]; 8],
++    pending: Vec<Option<u64>>,
++    lazy: [u64; 5],
++    filtered: bool,
++}
++
++thread_local! {
++    static STATS: RefCell<Option<Stats>> = const { RefCell::new(None) };
++}
++
++fn band(id: u32) -> usize {
++    BAND_LIMITS.iter().position(|&upper| id < upper).unwrap_or(BAND_LIMITS.len() - 1)
++}
++
++fn record(update: impl FnOnce(&mut Stats)) {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state { update(stats); }
++    });
++}
++
++pub(super) fn band_keys(keys: &[(u32, u32)]) {
++    let mut counts = [0u64; 8];
++    for &(left, right) in keys {
++        counts[band(left | right)] += 1;
++    }
++    eprintln!("BPE_NEXT_BAND_KEYS {counts:?}");
++}
++
++pub(super) fn start() {
++    STATS.with_borrow_mut(|state| { state.get_or_insert_with(Stats::default); });
++}
++
++pub(super) fn filtered() {
++    record(|stats| stats.filtered = true);
++}
++
++pub(super) fn lookup(site: usize, operands: u32, value: u64, bound: u32) {
++    record(|stats| {
++        let filtered = std::mem::take(&mut stats.filtered);
++        let hit = value != u64::MAX;
++        let row = &mut stats.sites[site];
++        if operands < 512 {
++            row[usize::from(!hit)] += 1;
++            return;
++        }
++        row[2 + usize::from(!hit)] += 1;
++        row[4] += u64::from(filtered);
++        let impossible = bound == u32::MAX;
++        debug_assert!(!impossible || !hit);
++        row[5] += u64::from(impossible);
++        row[6] += u64::from(impossible && filtered);
++        let band = &mut stats.bands[band(operands)];
++        band[usize::from(!hit)] += 1;
++        band[2] += u64::from(filtered);
++    });
++}
++
++pub(super) fn begin_queue(entries: usize) {
++    record(|stats| {
++        stats.pending.clear();
++        stats.pending.resize(entries, None);
++    });
++}
++
++pub(super) fn merge(index: usize) {
++    record(|stats| stats.pending[index] = None);
++}
++
++pub(super) fn rewrite(index: u32, current_key: u64, operands: u32, bound: u32, value: u64) {
++    record(|stats| {
++        let previous = stats.pending[index as usize].take();
++        if previous.is_some_and(|pending| current_key < pending) {
++            stats.lazy[2] += 1;
++        }
++        if operands < 512 {
++            return;
++        }
++        stats.lazy[0] += 1;
++        if bound == u32::MAX {
++            stats.lazy[1] += 1;
++            return;
++        }
++        let provisional = (u64::from(bound) << 32) | u64::from(index);
++        stats.pending[index as usize] = Some(provisional);
++        stats.lazy[3] += u64::from(value == u64::MAX);
++        stats.lazy[4] += u64::from(value != u64::MAX && (value >> 32) > u64::from(bound));
++    });
++}
++
++pub(super) fn report() {
++    STATS.with_borrow(|state| {
++        let Some(stats) = state else { return };
++        for (name, counts) in SITE_NAMES.iter().zip(stats.sites) {
++            eprintln!("BPE_NEXT_SITE {name} {counts:?}");
++        }
++        eprintln!("BPE_NEXT_BANDS {:?}", stats.bands);
++        eprintln!("BPE_NEXT_LAZY {:?}", stats.lazy);
++    });
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_map.rs b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+index 0d32242..92e43a0 100644
+--- a/tokenizers/tk-encode/src/models/bpe/pair_map.rs
++++ b/tokenizers/tk-encode/src/models/bpe/pair_map.rs
+@@ -23,6 +23,7 @@ struct Slot {
+ }
+ 
+ pub struct MphfMap {
++    reject: Box<[u64]>,
+     mphf: Mphf,
+     hasher: RandomState,
+     entries: Box<[Slot]>,
+@@ -72,7 +73,15 @@ impl MphfMap {
+             };
+         }
+ 
++        let words = keys.len().div_ceil(8).max(1).next_power_of_two();
++        let mut reject = vec![0u64; words];
++        for &hash in &h_keys {
++            let slot = (hash >> 12) as usize & (words - 1);
++            let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++            reject[slot] |= bits;
++        }
+         let new = Self {
++            reject: reject.into_boxed_slice(),
+             mphf,
+             hasher,
+             entries: entries.into_boxed_slice(),
+@@ -105,7 +114,14 @@ impl MphfMap {
+     #[inline]
+     // from the key pair, returns the rank, the flags and the new id.
+     pub fn get(&self, key: u64) -> u64 {
+-        let slot = self.mphf.index(&self.hasher.hash_one(key));
++        let hash = self.hasher.hash_one(key);
++        let filter_slot = (hash >> 12) as usize & (self.reject.len() - 1);
++        let bits = (1u64 << (hash & 63)) | (1u64 << ((hash >> 6) & 63));
++        if self.reject[filter_slot] & bits != bits {
++            super::pair_queue_diag::filtered();
++            return u64::MAX;
++        }
++        let slot = self.mphf.index(&hash);
+         let e = &self.entries[slot];
+         if e.key == key { e.val } else { u64::MAX }
+     }
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+new file mode 100644
+index 0000000..81d0872
+--- /dev/null
++++ b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+@@ -0,0 +1,137 @@
++//! Counters for the single-core diagnostic build.
++
++use std::cell::RefCell;
++use std::collections::HashSet;
++
++const LIMITS: [usize; 7] = [8, 16, 24, 48, 96, 192, usize::MAX];
++const SIZES: [usize; 3] = [256, 1024, 4096];
++const EMPTY: u64 = u64::MAX;
++
++#[derive(Default)]
++struct Row {
++    spans: u64,
++    bytes: u64,
++    dense_hits: u64,
++    dense_misses: u64,
++    cold_hits: u64,
++    cold_misses: u64,
++    repeated: u64,
++    simulated: [u64; 3],
++    popped: u64,
++    stale: u64,
++    rewrites: u64,
++}
++
++struct Stats {
++    current: Option<usize>,
++    rows: Vec<Row>,
++    seen: HashSet<u64>,
++    simulated_keys: [Vec<u64>; 3],
++    filter_rejects: u64,
++}
++
++thread_local! {
++    static STATS: RefCell<Option<Stats>> = const { RefCell::new(None) };
++}
++
++#[inline]
++fn cache_hash(key: u64) -> usize {
++    (((key ^ key.rotate_left(23)).wrapping_mul(0x9e3779b97f4a7c15)) >> 52) as usize
++}
++
++pub fn start() {
++    super::next_round_probe::start();
++    STATS.with_borrow_mut(|state| {
++        state.get_or_insert_with(|| Stats {
++            current: None,
++            rows: (0..3 * 2 * LIMITS.len()).map(|_| Row::default()).collect(),
++            seen: HashSet::new(),
++            simulated_keys: SIZES.map(|size| vec![EMPTY; size]),
++            filter_rejects: 0,
++        });
++    });
++}
++
++pub(super) fn begin(length: usize, lead: u8, queue: bool) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let kind = if lead.is_ascii() { 0 } else if (0xe4..=0xe9).contains(&lead) { 1 } else { 2 };
++        let bucket = LIMITS.iter().position(|&limit| length <= limit).unwrap();
++        let index = (kind * 2 + usize::from(queue)) * LIMITS.len() + bucket;
++        stats.current = Some(index);
++        stats.rows[index].spans += 1;
++        stats.rows[index].bytes += length as u64;
++    });
++}
++
++pub(super) fn end() {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state { stats.current = None; }
++    });
++}
++
++pub(super) fn pair(dense: bool, key: u64, value: u64) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        match (dense, value == EMPTY) {
++            (true, false) => row.dense_hits += 1,
++            (true, true) => row.dense_misses += 1,
++            (false, false) => row.cold_hits += 1,
++            (false, true) => {
++                row.cold_misses += 1;
++                row.repeated += u64::from(!stats.seen.insert(key));
++                let hash = cache_hash(key);
++                for (keys, hits) in stats.simulated_keys.iter_mut().zip(&mut row.simulated) {
++                    let slot = hash & (keys.len() - 1);
++                    let entry = &mut keys[slot];
++                    *hits += u64::from(*entry == key);
++                    *entry = key;
++                }
++            }
++        }
++    });
++}
++
++pub(super) fn queue(stale: bool, rewrites: u8) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        row.popped += 1;
++        row.stale += u64::from(stale);
++        row.rewrites += u64::from(rewrites);
++    });
++}
++
++pub(super) fn filtered() {
++    super::next_round_probe::filtered();
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state.as_mut().filter(|stats| stats.current.is_some()) {
++            stats.filter_rejects += 1;
++        }
++    });
++}
++
++pub fn report() {
++    super::next_round_probe::report();
++    STATS.with_borrow(|state| {
++        let Some(stats) = state else { return };
++        eprintln!("BPE_DIAG_BEGIN {}", stats.seen.len());
++        eprintln!("BPE_DIAG_FILTER_REJECTS {}", stats.filter_rejects);
++        for (i, row) in stats.rows.iter().enumerate() {
++            if row.spans == 0 { continue; }
++            let kind = ["ascii", "e4-e9", "other"][i / (2 * LIMITS.len())];
++            let engine = ["multipass", "queue"][(i / LIMITS.len()) % 2];
++            let limit = LIMITS[i % LIMITS.len()];
++            eprintln!(
++                "BPE_DIAG_ROW {kind} {engine} {limit} {} {} {} {} {} {} {} {} {} {} {} {} {}",
++                row.spans, row.bytes, row.dense_hits, row.dense_misses, row.cold_hits, row.cold_misses,
++                row.repeated, row.simulated[0], row.simulated[1], row.simulated[2],
++                row.popped, row.stale, row.rewrites
++            );
++        }
++        eprintln!("BPE_DIAG_END");
++    });
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..fdf8e43 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    role_ranks: Box<[[u32; 2]]>,
+ }
+ 
+ impl BpeTables {
+@@ -205,6 +206,7 @@ impl BpeTables {
+         drop(top_merges);
+         let top_index = top_index.into_boxed_slice();
+         let top_values = top_values.into_boxed_slice();
++        super::next_round_probe::band_keys(&keys);
+         let pair_table = MphfMap::build(keys, values);
+         info!(
+             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+@@ -220,6 +222,7 @@ impl BpeTables {
+                 fold,
+                 byte_internal,
+                 any_unsafe: unsafe_merges > 0,
++                role_ranks: min_rank_left.into_iter().zip(min_rank_right).map(|(left, right)| [left, right]).collect(),
+             },
+             internal_id_map,
+         )
+@@ -259,9 +262,22 @@ impl BpeTables {
+         self.unmap.get(internal as usize).copied()
+     }
+ 
++    #[inline(always)]
++    pub(super) fn bound(&self, a: u32, b: u32) -> u32 {
++        self.role_ranks[a as usize][0].max(self.role_ranks[b as usize][1])
++    }
++
++    pub(super) fn measured_value(&self, a: u32, b: u32, site: usize) -> u64 {
++        let value = self.get_value(&a, &b);
++        super::next_round_probe::lookup(site, a | b, value, self.bound(a, b));
++        value
++    }
++
+     #[inline(always)]
+     pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+-        if (a | b) < 512 {
++        let dense = (a | b) < 512;
++        let key = ((*a as u64) << 32) | *b as u64;
++        let value = if dense {
+             let slot = self.top_index.at((a << 9 | b) as usize);
+             if slot == u16::MAX {
+                 u64::MAX
+@@ -269,8 +285,10 @@ impl BpeTables {
+                 self.top_values.at(slot as usize)
+             }
+         } else {
+-            self.pair_table.get(((*a as u64) << 32) | *b as u64)
+-        }
++            self.pair_table.get(key)
++        };
++        super::pair_queue_diag::pair(dense, key, value);
++        value
+     }
+ }
+ 

@@ -1,0 +1,200 @@
+{
+  "schedule-confirm-arm": {
+    "rounds": 10,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "schedule-16-atomic-qwen": {
+            "n": 50,
+            "p50_ms": 5.044655,
+            "p95_ms": 5.4896595
+          },
+          "schedule-16-paired-qwen": {
+            "n": 50,
+            "p50_ms": 5.20845,
+            "p95_ms": 8.055559
+          },
+          "schedule-16-rayon-qwen": {
+            "n": 50,
+            "p50_ms": 5.00786,
+            "p95_ms": 5.5091125
+          },
+          "schedule-16-current-qwen": {
+            "n": 50,
+            "p50_ms": 5.076285,
+            "p95_ms": 5.5111725
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": 0.03864413488108287,
+            "ci_pct": [
+              -0.9941753801258835,
+              0.7722309037294206
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": 2.2706833445807373,
+            "ci_pct": [
+              0.4391861158561827,
+              12.356072972089871
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -0.021695040472624605,
+            "ci_pct": [
+              -1.1208953092531504,
+              0.951158080007275
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "schedule-16-atomic-qwen": {
+            "n": 1280,
+            "p50_ms": 0.018995,
+            "p95_ms": 0.0397205
+          },
+          "schedule-16-paired-qwen": {
+            "n": 1280,
+            "p50_ms": 0.020045,
+            "p95_ms": 0.0399105
+          },
+          "schedule-16-rayon-qwen": {
+            "n": 1280,
+            "p50_ms": 0.01948,
+            "p95_ms": 0.0399405
+          },
+          "schedule-16-current-qwen": {
+            "n": 1280,
+            "p50_ms": 0.020415,
+            "p95_ms": 0.0407945
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -1.9392179471440174,
+            "ci_pct": [
+              -3.404255319148941,
+              -1.0196278358399202
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": -1.6824123354477083,
+            "ci_pct": [
+              -3.3842794759825323,
+              -0.21698702934572767
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -1.5760685968642552,
+            "ci_pct": [
+              -2.9810893940180883,
+              -0.9938535859243258
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schedule-confirm-x86": {
+    "rounds": 10,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "schedule-16-atomic-qwen": {
+            "n": 50,
+            "p50_ms": 4.0789165,
+            "p95_ms": 4.4099805
+          },
+          "schedule-16-paired-qwen": {
+            "n": 50,
+            "p50_ms": 4.1348165,
+            "p95_ms": 4.79345145
+          },
+          "schedule-16-rayon-qwen": {
+            "n": 50,
+            "p50_ms": 4.114987,
+            "p95_ms": 4.4730385
+          },
+          "schedule-16-current-qwen": {
+            "n": 50,
+            "p50_ms": 4.135252,
+            "p95_ms": 4.49933
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -0.7785878929169987,
+            "ci_pct": [
+              -1.4795876673851405,
+              -0.3820420630846477
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": 0.1102733263412703,
+            "ci_pct": [
+              -0.716594049122038,
+              0.49000129644296564
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": 0.26214200381331487,
+            "ci_pct": [
+              -0.18966439554358727,
+              0.6766131508588291
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "schedule-16-atomic-qwen": {
+            "n": 1280,
+            "p50_ms": 0.020475,
+            "p95_ms": 0.0391545
+          },
+          "schedule-16-paired-qwen": {
+            "n": 1280,
+            "p50_ms": 0.02025,
+            "p95_ms": 0.0395305
+          },
+          "schedule-16-rayon-qwen": {
+            "n": 1280,
+            "p50_ms": 0.02057,
+            "p95_ms": 0.0388905
+          },
+          "schedule-16-current-qwen": {
+            "n": 1280,
+            "p50_ms": 0.02064,
+            "p95_ms": 0.0388805
+          }
+        },
+        "comparisons": {
+          "schedule-16-current-qwen -> schedule-16-atomic-qwen": {
+            "paired_pct": -0.41779362147071897,
+            "ci_pct": [
+              -0.9362767724386989,
+              0.21994134897360684
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-paired-qwen": {
+            "paired_pct": -0.2862373949161723,
+            "ci_pct": [
+              -1.4261744966442946,
+              0.6242197253433224
+            ]
+          },
+          "schedule-16-current-qwen -> schedule-16-rayon-qwen": {
+            "paired_pct": -0.23574853720933486,
+            "ci_pct": [
+              -0.8165387246198086,
+              0.35181094598484286
+            ]
+          }
+        }
+      }
+    }
+  }
+}

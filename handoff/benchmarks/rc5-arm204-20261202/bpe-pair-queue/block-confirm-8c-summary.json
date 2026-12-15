@@ -1,0 +1,34 @@
+{
+  "source": "block-confirm-8c.jsonl",
+  "rounds": 6,
+  "comparisons": {
+    "baseline": {
+      "requests": 60,
+      "wall_p50_ms": 10.5003,
+      "cpu_p50_ms": 40.4466,
+      "paired_change_pct": 0.0,
+      "paired_change_by_round_pct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "filter-block": {
+      "requests": 60,
+      "wall_p50_ms": 10.0849,
+      "cpu_p50_ms": 41.9494,
+      "paired_change_pct": -1.772,
+      "paired_change_by_round_pct": [
+        25.365,
+        -5.912,
+        -5.402,
+        -3.216,
+        10.912,
+        -3.275
+      ]
+    }
+  }
+}

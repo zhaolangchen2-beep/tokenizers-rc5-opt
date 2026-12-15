@@ -1,0 +1,299 @@
+diff --git a/bindings/python/src/compiled.rs b/bindings/python/src/compiled.rs
+index 2aa8708..7993e0a 100644
+--- a/bindings/python/src/compiled.rs
++++ b/bindings/python/src/compiled.rs
+@@ -136,10 +136,12 @@ impl CompiledTokenizer {
+             truncation,
+         );
+         // py.detach releases the GIL while the Rust code runs.
++        tk::models::bpe::pair_queue_diag::start();
+         let encoding = py
+             .detach(|| self.encode_one(input, &options))
+             .map(Encoding::from)
+             .map_err(err)?;
++        tk::models::bpe::pair_queue_diag::report();
+         match output {
+             Output::Encoding => Ok(Bound::new(py, encoding)?.into_any()),
+             Output::List => Ok(encoding.get_ids().into_pyobject(py)?.into_any()),
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..1c55740 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -51,8 +51,12 @@ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mu
+         let entry = entries[index];
+         // The entry was rewritten after this key was queued, so the key is stale.
+         if entry.rank as u64 != key >> 32 {
++            super::pair_queue_diag::queue(true, 0);
+             continue;
+         }
++        super::pair_queue_diag::queue(
++            false, u8::from(entry.left_pair_index != NONE) + u8::from(entry.right_pair_index != NONE),
++        );
+         entries[index].rank = DEAD_RANK;
+         if entry.left_pair_index == NONE {
+             leftmost = entry.right_pair_index;
+diff --git a/tokenizers/tk-encode/src/models/bpe/mod.rs b/tokenizers/tk-encode/src/models/bpe/mod.rs
+index aa25b2d..868e5a3 100644
+--- a/tokenizers/tk-encode/src/models/bpe/mod.rs
++++ b/tokenizers/tk-encode/src/models/bpe/mod.rs
+@@ -7,6 +7,8 @@ mod merge_hot_cold_queue;
+ mod merge_multipass;
+ mod model;
+ mod pair_map;
++#[doc(hidden)]
++pub mod pair_queue_diag;
+ mod serialization;
+ mod tables;
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+index 582230b..8d5f4c5 100644
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -183,7 +183,9 @@ impl BPE {
+         // Classify on the first content byte, not on the delimiter the pre-tokenizer prepended.
+         let gate: u16 = self.byte_to_gate[bytes[content_start(bytes)] as usize];
+ 
+-        if sequence.len() > gate as usize {
++        let use_queue = sequence.len() > gate as usize;
++        super::pair_queue_diag::begin(sequence.len(), bytes[content_start(bytes)], use_queue);
++        if use_queue {
+             // conversion writes the entries and cold keys directly: no intermediate symbol array
+             self.convert_queue(sequence, symbols, queue_scratch);
+             merge_with_queue(&self.tables, symbols, queue_scratch);
+@@ -191,6 +193,7 @@ impl BPE {
+             let first_merge = self.convert_multipass(sequence, symbols);
+             merge_multipass(&self.tables, symbols, first_merge);
+         }
++        super::pair_queue_diag::end();
+     }
+ }
+ 
+diff --git a/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+new file mode 100644
+index 0000000..1880ee9
+--- /dev/null
++++ b/tokenizers/tk-encode/src/models/bpe/pair_queue_diag.rs
+@@ -0,0 +1,146 @@
++//! Counters for the single-core diagnostic build.
++
++use std::cell::RefCell;
++use std::collections::HashSet;
++
++const LIMITS: [usize; 7] = [8, 16, 24, 48, 96, 192, usize::MAX];
++const SIZES: [usize; 3] = [256, 1024, 4096];
++const EMPTY: u64 = u64::MAX;
++
++#[derive(Default)]
++struct Row {
++    spans: u64,
++    bytes: u64,
++    dense_hits: u64,
++    dense_misses: u64,
++    cold_hits: u64,
++    cold_misses: u64,
++    repeated: u64,
++    simulated: [u64; 3],
++    popped: u64,
++    stale: u64,
++    rewrites: u64,
++}
++
++struct Stats {
++    current: Option<usize>,
++    rows: Vec<Row>,
++    seen: HashSet<u64>,
++    simulated_keys: [Vec<u64>; 3],
++    filter_rejects: u64,
++    degrees: [[[u64; 2]; 3]; 2],
++}
++
++thread_local! {
++    static STATS: RefCell<Option<Stats>> = const { RefCell::new(None) };
++}
++
++#[inline]
++fn cache_hash(key: u64) -> usize {
++    (((key ^ key.rotate_left(23)).wrapping_mul(0x9e3779b97f4a7c15)) >> 52) as usize
++}
++
++pub fn start() {
++    STATS.with_borrow_mut(|state| {
++        state.get_or_insert_with(|| Stats {
++            current: None,
++            rows: (0..3 * 2 * LIMITS.len()).map(|_| Row::default()).collect(),
++            seen: HashSet::new(),
++            simulated_keys: SIZES.map(|size| vec![EMPTY; size]),
++            filter_rejects: 0,
++            degrees: [[[0; 2]; 3]; 2],
++        });
++    });
++}
++
++pub(super) fn begin(length: usize, lead: u8, queue: bool) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let kind = if lead.is_ascii() { 0 } else if (0xe4..=0xe9).contains(&lead) { 1 } else { 2 };
++        let bucket = LIMITS.iter().position(|&limit| length <= limit).unwrap();
++        let index = (kind * 2 + usize::from(queue)) * LIMITS.len() + bucket;
++        stats.current = Some(index);
++        stats.rows[index].spans += 1;
++        stats.rows[index].bytes += length as u64;
++    });
++}
++
++pub(super) fn end() {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state { stats.current = None; }
++    });
++}
++
++pub(super) fn pair(dense: bool, key: u64, value: u64) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        match (dense, value == EMPTY) {
++            (true, false) => row.dense_hits += 1,
++            (true, true) => row.dense_misses += 1,
++            (false, false) => row.cold_hits += 1,
++            (false, true) => {
++                row.cold_misses += 1;
++                row.repeated += u64::from(!stats.seen.insert(key));
++                let hash = cache_hash(key);
++                for (keys, hits) in stats.simulated_keys.iter_mut().zip(&mut row.simulated) {
++                    let slot = hash & (keys.len() - 1);
++                    let entry = &mut keys[slot];
++                    *hits += u64::from(*entry == key);
++                    *entry = key;
++                }
++            }
++        }
++    });
++}
++
++pub(super) fn queue(stale: bool, rewrites: u8) {
++    STATS.with_borrow_mut(|state| {
++        let Some(stats) = state else { return };
++        let Some(index) = stats.current else { return };
++        let row = &mut stats.rows[index];
++        row.popped += 1;
++        row.stale += u64::from(stale);
++        row.rewrites += u64::from(rewrites);
++    });
++}
++
++pub(super) fn filtered() {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state.as_mut().filter(|stats| stats.current.is_some()) {
++            stats.filter_rejects += 1;
++        }
++    });
++}
++
++pub(super) fn degrees(left: u8, right: u8, hit: bool) {
++    STATS.with_borrow_mut(|state| {
++        if let Some(stats) = state.as_mut().filter(|stats| stats.current.is_some()) {
++            stats.degrees[0][left as usize][usize::from(!hit)] += 1;
++            stats.degrees[1][right as usize][usize::from(!hit)] += 1;
++        }
++    });
++}
++
++pub fn report() {
++    STATS.with_borrow(|state| {
++        let Some(stats) = state else { return };
++        eprintln!("BPE_DIAG_BEGIN {}", stats.seen.len());
++        eprintln!("BPE_DIAG_FILTER_REJECTS {}", stats.filter_rejects);
++        for (i, row) in stats.rows.iter().enumerate() {
++            if row.spans == 0 { continue; }
++            let kind = ["ascii", "e4-e9", "other"][i / (2 * LIMITS.len())];
++            let engine = ["multipass", "queue"][(i / LIMITS.len()) % 2];
++            let limit = LIMITS[i % LIMITS.len()];
++            eprintln!(
++                "BPE_DIAG_ROW {kind} {engine} {limit} {} {} {} {} {} {} {} {} {} {} {} {} {}",
++                row.spans, row.bytes, row.dense_hits, row.dense_misses, row.cold_hits, row.cold_misses,
++                row.repeated, row.simulated[0], row.simulated[1], row.simulated[2],
++                row.popped, row.stale, row.rewrites
++            );
++        }
++        eprintln!("BPE_DIRECT_QUERIES {:?}", stats.degrees);
++        eprintln!("BPE_DIAG_END");
++    });
++}
+diff --git a/tokenizers/tk-encode/src/models/bpe/tables.rs b/tokenizers/tk-encode/src/models/bpe/tables.rs
+index 80e70e9..649de44 100644
+--- a/tokenizers/tk-encode/src/models/bpe/tables.rs
++++ b/tokenizers/tk-encode/src/models/bpe/tables.rs
+@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
+     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
+     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
+     pub any_unsafe: bool,
++    cold_degree: Box<[[u8; 2]]>,
+ }
+ 
+ impl BpeTables {
+@@ -205,6 +206,26 @@ impl BpeTables {
+         drop(top_merges);
+         let top_index = top_index.into_boxed_slice();
+         let top_values = top_values.into_boxed_slice();
++        let mut cold_degree = vec![[0u8; 2]; unmap.len()];
++        for &(a, b) in &keys {
++            let left = &mut cold_degree[a as usize][0];
++            *left = (*left + 1).min(2);
++            let right = &mut cold_degree[b as usize][1];
++            *right = (*right + 1).min(2);
++        }
++        let mut rows = [[0u64; 3]; 2];
++        let mut keys_by_degree = [[0u64; 3]; 2];
++        for degrees in &cold_degree {
++            for (side, &degree) in degrees.iter().enumerate() {
++                rows[side][degree as usize] += 1;
++            }
++        }
++        for &(a, b) in &keys {
++            keys_by_degree[0][cold_degree[a as usize][0] as usize] += 1;
++            keys_by_degree[1][cold_degree[b as usize][1] as usize] += 1;
++        }
++        eprintln!("BPE_DIRECT_ROWS {rows:?}");
++        eprintln!("BPE_DIRECT_KEYS {keys_by_degree:?}");
+         let pair_table = MphfMap::build(keys, values);
+         info!(
+             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
+@@ -220,6 +241,7 @@ impl BpeTables {
+                 fold,
+                 byte_internal,
+                 any_unsafe: unsafe_merges > 0,
++                cold_degree: cold_degree.into_boxed_slice(),
+             },
+             internal_id_map,
+         )
+@@ -261,7 +283,9 @@ impl BpeTables {
+ 
+     #[inline(always)]
+     pub fn get_value(&self, a: &u32, b: &u32) -> u64 {
+-        if (a | b) < 512 {
++        let dense = (a | b) < 512;
++        let key = ((*a as u64) << 32) | *b as u64;
++        let value = if dense {
+             let slot = self.top_index.at((a << 9 | b) as usize);
+             if slot == u16::MAX {
+                 u64::MAX
+@@ -269,8 +293,17 @@ impl BpeTables {
+                 self.top_values.at(slot as usize)
+             }
+         } else {
+-            self.pair_table.get(((*a as u64) << 32) | *b as u64)
++            self.pair_table.get(key)
++        };
++        super::pair_queue_diag::pair(dense, key, value);
++        if !dense {
++            super::pair_queue_diag::degrees(
++                self.cold_degree[*a as usize][0],
++                self.cold_degree[*b as usize][1],
++                value != u64::MAX,
++            );
+         }
++        value
+     }
+ }
+ 

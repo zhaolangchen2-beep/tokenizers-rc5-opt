@@ -1,0 +1,20 @@
+{
+  "arm": {
+    "cycles_per_token": 275.53470639652676,
+    "effective_ghz": 2.5740398116316525,
+    "mean_parallelism": 13.841484845914922,
+    "p50_ms": 4.036235,
+    "mean_ms": 4.054602527777778,
+    "branch_misses_per_token": 3.3162257512410482,
+    "involuntary_switches": 146
+  },
+  "x86": {
+    "cycles_per_token": 339.03613237804836,
+    "effective_ghz": 3.7272845729175663,
+    "mean_parallelism": 13.22610404816148,
+    "p50_ms": 3.442912,
+    "mean_ms": 3.605715161111111,
+    "branch_misses_per_token": 2.9994323200649684,
+    "involuntary_switches": 2273
+  }
+}

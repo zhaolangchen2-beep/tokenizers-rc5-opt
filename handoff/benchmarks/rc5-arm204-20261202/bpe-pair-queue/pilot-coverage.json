@@ -1,0 +1,26 @@
+{
+  "pilot64": {
+    "buckets": 45615,
+    "word_bytes": 8,
+    "filter_rejects": 5778142,
+    "reject_miss_pct": 98.6312,
+    "reject_all_pct": 74.3035,
+    "query_kib": 356.367
+  },
+  "pilot32": {
+    "buckets": 45615,
+    "word_bytes": 4,
+    "filter_rejects": 5458473,
+    "reject_miss_pct": 93.1745,
+    "reject_all_pct": 70.1927,
+    "query_kib": 178.184
+  },
+  "pilot32-more": {
+    "buckets": 68419,
+    "word_bytes": 4,
+    "filter_rejects": 5622987,
+    "reject_miss_pct": 95.9827,
+    "reject_all_pct": 72.3083,
+    "query_kib": 267.262
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "blocks": 24,
+  "validated_requests": 120,
+  "cpu": 80,
+  "python": "3.11.6",
+  "prompt_sha": "093e667ac1c62ae4a2074b77338f80154aafdd89bebb276690fd6b515ce8f940",
+  "refs_sha": "46813975dcbe2cc361f902e9da927e30952cfc20892a6faa57053d128b3a25ca",
+  "binary_sha": "7f73fd34e7aae67f5647bf5aa046a036222baa7115c8712c0f45334b23af537a",
+  "fused_pretoken": "1",
+  "nfc_fast_path": "1",
+  "clock": "CLOCK_MONOTONIC",
+  "phase_windows_file": "windows.jsonl",
+  "raw_samples": 5559,
+  "excluded_samples": 7,
+  "profile_samples": 5552,
+  "profile_task_clock_ns": 5552000000,
+  "python_ids_kernel_leaf_samples": 539,
+  "wall_p50_ms": {
+    "encode": 37.120922500000006,
+    "ids": 8.670463999999999,
+    "total": 45.9637765
+  },
+  "stages": [
+    {
+      "stage": "special",
+      "label": "特殊及追加 token 匹配",
+      "samples": 0,
+      "task_clock_ns": 0,
+      "share_pct": 0.0,
+      "estimated_cpu_ms_per_request": 0.0
+    },
+    {
+      "stage": "nfc",
+      "label": "NFC 归一化",
+      "samples": 22,
+      "task_clock_ns": 22000000,
+      "share_pct": 0.3962536023054755,
+      "estimated_cpu_ms_per_request": 0.18333333333333332
+    },
+    {
+      "stage": "pretoken",
+      "label": "预分词与边界生成",
+      "samples": 149,
+      "task_clock_ns": 149000000,
+      "share_pct": 2.6837175792507204,
+      "estimated_cpu_ms_per_request": 1.2416666666666667
+    },
+    {
+      "stage": "word_cache",
+      "label": "词片哈希及动态缓存读写",
+      "samples": 435,
+      "task_clock_ns": 435000000,
+      "share_pct": 7.835014409221902,
+      "estimated_cpu_ms_per_request": 3.625
+    },
+    {
+      "stage": "static_vocab",
+      "label": "静态词表快捷查找",
+      "samples": 177,
+      "task_clock_ns": 177000000,
+      "share_pct": 3.188040345821326,
+      "estimated_cpu_ms_per_request": 1.475
+    },
+    {
+      "stage": "bpe_merge",
+      "label": "BPE 合并",
+      "samples": 3535,
+      "task_clock_ns": 3535000000,
+      "share_pct": 63.6707492795389,
+      "estimated_cpu_ms_per_request": 29.458333333333332
+    },
+    {
+      "stage": "native_write",
+      "label": "原生 ID 写入、缓冲区与后处理",
+      "samples": 116,
+      "task_clock_ns": 116000000,
+      "share_pct": 2.089337175792507,
+      "estimated_cpu_ms_per_request": 0.9666666666666667
+    },
+    {
+      "stage": "native_other",
+      "label": "其他原生开销及未细分样本",
+      "samples": 62,
+      "task_clock_ns": 62000000,
+      "share_pct": 1.11671469740634,
+      "estimated_cpu_ms_per_request": 0.5166666666666667
+    },
+    {
+      "stage": "python_ids",
+      "label": "Python .ids 列表输出",
+      "samples": 1056,
+      "task_clock_ns": 1056000000,
+      "share_pct": 19.020172910662826,
+      "estimated_cpu_ms_per_request": 8.8
+    }
+  ],
+  "top_leaf_symbols": {
+    "nfc": [
+      [
+        "hf_avx512_nfc_prefix",
+        21
+      ],
+      [
+        "<tk_encode::tokenizer::pipeline::normalizer::PipelineNormalizer as tk_encode::tokenizer::pipeline::normalizer::Normalizer>::normalize",
+        1
+      ]
+    ],
+    "pretoken": [
+      [
+        "<tk_encode::pre_tokenizers::split::Split as tk_encode::tokenizer::pipeline::pre_tokenizer::PreTokenizer>::pre_tokenize",
+        67
+      ],
+      [
+        "hf_avx512_fused_blocks",
+        42
+      ],
+      [
+        "bitcannon::emit",
+        20
+      ],
+      [
+        "bitcannon::models::cl100k::bitcannon_qwen_fused::{closure#1}",
+        13
+      ],
+      [
+        "bitcannon::models::family_gpt::contractions",
+        4
+      ],
+      [
+        "<bitcannon::classify::tables::Tables>::classify_char",
+        2
+      ],
+      [
+        "bitcannon::simd::x86::build64::<0, false>",
+        1
+      ]
+    ],
+    "static_vocab": [
+      [
+        "<tk_encode::tokenizer::pipeline::PipelineTokenizer>::encode_sequence_with",
+        177
+      ]
+    ],
+    "bpe_merge": [
+      [
+        "<tk_encode::models::bpe::model::PipelineBPE>::merge_word",
+        3535
+      ]
+    ],
+    "word_cache": [
+      [
+        "<tk_encode::tokenizer::pipeline::PipelineTokenizer>::encode_sequence_with",
+        397
+      ],
+      [
+        "tk_encode::vocab::bucket_vocab_store::key_and_hash_long",
+        37
+      ],
+      [
+        "__list_del_entry_valid_or_report",
+        1
+      ]
+    ],
+    "native_other": [
+      [
+        "[unknown]",
+        22
+      ],
+      [
+        "<tk_encode::tokenizer::pipeline::PipelineTokenizer>::encode_sequence_with",
+        11
+      ],
+      [
+        "proc_cgroup_show",
+        4
+      ],
+      [
+        "<memchr::arch::x86_64::avx2::memchr::One>::find_raw_avx2",
+        2
+      ],
+      [
+        "seq_read_iter",
+        2
+      ],
+      [
+        "inode_permission",
+        2
+      ],
+      [
+        "avc_lookup",
+        1
+      ],
+      [
+        "do_anonymous_page",
+        1
+      ],
+      [
+        "alloc_anon_folio",
+        1
+      ],
+      [
+        "exc_page_fault",
+        1
+      ],
+      [
+        "__next_zones_zonelist",
+        1
+      ],
+      [
+        "PyType_GetSlot",
+        1
+      ]
+    ],
+    "native_write": [
+      [
+        "<tk_encode::tokenizer::pipeline::PipelineTokenizer>::encode_sequence_with",
+        116
+      ]
+    ],
+    "python_ids": [
+      [
+        "PyObject_Malloc",
+        246
+      ],
+      [
+        "exc_page_fault",
+        131
+      ],
+      [
+        "PyList_SetItem",
+        89
+      ],
+      [
+        "[unknown]",
+        89
+      ],
+      [
+        "clear_page_erms",
+        77
+      ],
+      [
+        "PyLong_FromLong",
+        65
+      ],
+      [
+        "srso_alias_return_thunk",
+        46
+      ],
+      [
+        "__list_del_entry_valid_or_report",
+        41
+      ],
+      [
+        "perf_iterate_ctx",
+        37
+      ],
+      [
+        "<&u32 as pyo3::conversion::IntoPyObject>::borrowed_sequence_into_pyobject::<&[u32]>",
+        28
+      ],
+      [
+        "do_anonymous_page",
+        19
+      ],
+      [
+        "handle_mm_fault",
+        15
+      ]
+    ]
+  }
+}

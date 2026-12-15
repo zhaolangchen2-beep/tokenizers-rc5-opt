@@ -1,0 +1,224 @@
+{
+  "quotient-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-quotient-qwen": {
+            "n": 40,
+            "p50_ms": 7.087535,
+            "p95_ms": 7.6340635
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 40,
+            "p50_ms": 5.38238,
+            "p95_ms": 5.789982
+          },
+          "wave-048-qsve-qwen": {
+            "n": 40,
+            "p50_ms": 7.198095,
+            "p95_ms": 7.785219
+          },
+          "wave-048-qsimd-qwen": {
+            "n": 40,
+            "p50_ms": 6.17125,
+            "p95_ms": 6.7259105
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.978075,
+            "p95_ms": 5.4550315
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 6.918940006154706,
+            "ci_pct": [
+              5.770707405265407,
+              7.314060987452409
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsimd-qwen": {
+            "paired_pct": 24.69978498663328,
+            "ci_pct": [
+              22.500510667386653,
+              25.446530262223476
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsve-qwen": {
+            "paired_pct": 44.03452082119157,
+            "ci_pct": [
+              42.79628835370247,
+              44.572712817248586
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-quotient-qwen": {
+            "paired_pct": 42.50528048776093,
+            "ci_pct": [
+              40.71837951671061,
+              44.311735027656994
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-quotient-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02631,
+            "p95_ms": 0.0560365
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020285,
+            "p95_ms": 0.042128
+          },
+          "wave-048-qsve-qwen": {
+            "n": 1024,
+            "p50_ms": 0.0248,
+            "p95_ms": 0.0523285
+          },
+          "wave-048-qsimd-qwen": {
+            "n": 1024,
+            "p50_ms": 0.023125,
+            "p95_ms": 0.0514105
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019225,
+            "p95_ms": 0.040107
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 4.613884262996482,
+            "ci_pct": [
+              3.6775877684968594,
+              5.709157216935434
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsimd-qwen": {
+            "paired_pct": 25.086660502368154,
+            "ci_pct": [
+              23.58216829332629,
+              26.889088306982657
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsve-qwen": {
+            "paired_pct": 29.03057784843228,
+            "ci_pct": [
+              27.447539567188862,
+              30.564423611953906
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-quotient-qwen": {
+            "paired_pct": 31.67684282666655,
+            "ci_pct": [
+              29.585037863309672,
+              35.780567685589524
+            ]
+          }
+        }
+      }
+    }
+  },
+  "quotient-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-qsimd-qwen": {
+            "n": 40,
+            "p50_ms": 5.2152925,
+            "p95_ms": 5.6691045
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 40,
+            "p50_ms": 4.5776575,
+            "p95_ms": 5.0190125
+          },
+          "wave-048-quotient-qwen": {
+            "n": 40,
+            "p50_ms": 5.460613,
+            "p95_ms": 6.2781155
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.118362,
+            "p95_ms": 4.5195485
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 12.567734684318133,
+            "ci_pct": [
+              11.66912149754381,
+              12.903223805441266
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsimd-qwen": {
+            "paired_pct": 27.815538036813912,
+            "ci_pct": [
+              26.827131464019175,
+              28.516076356843723
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-quotient-qwen": {
+            "paired_pct": 33.46966410050658,
+            "ci_pct": [
+              32.01705816117848,
+              36.14858256166262
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-qsimd-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02485,
+            "p95_ms": 0.0527545
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 1024,
+            "p50_ms": 0.0211655,
+            "p95_ms": 0.042384
+          },
+          "wave-048-quotient-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02504,
+            "p95_ms": 0.0529885
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019785,
+            "p95_ms": 0.038734
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 8.635711487747688,
+            "ci_pct": [
+              7.3736886485436965,
+              9.740691489361698
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qsimd-qwen": {
+            "paired_pct": 32.14544519564696,
+            "ci_pct": [
+              30.42886840202459,
+              33.956804234044725
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-quotient-qwen": {
+            "paired_pct": 33.14302744354558,
+            "ci_pct": [
+              30.715835140997825,
+              35.56231003039514
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+   Compiling tk-encode v0.1.0-rc.5 (/tmp/tok-shard-topology.FD8hRCXL/x86/schedule/source/tokenizers/tk-encode)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.37s
+     Running unittests src/lib.rs (/tmp/tok-rc5-bpe-exp.1nIJs2A3/combined-unit-tests/debug/build/tk-encode/f51313284276f761/out/tk_encode-f51313284276f761)
+
+running 2 tests
+test tokenizer::pipeline::parallel::qwen_cut_preserves_nfc_across_chunks ... ok
+test tokenizer::pipeline::parallel::qwen_cut_preserves_pretokenization ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s
+

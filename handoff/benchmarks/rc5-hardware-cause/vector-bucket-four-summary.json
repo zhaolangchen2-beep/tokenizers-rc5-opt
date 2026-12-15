@@ -1,0 +1,152 @@
+{
+  "vector-bucket-four-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-affinefour-qwen": {
+            "n": 40,
+            "p50_ms": 5.16714,
+            "p95_ms": 5.6897805
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 40,
+            "p50_ms": 5.30081,
+            "p95_ms": 5.715896
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.055655,
+            "p95_ms": 5.540145
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affinefour-qwen": {
+            "paired_pct": 3.574897638414165,
+            "ci_pct": [
+              3.335021022876683,
+              5.175294184433965
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 4.26931557867134,
+            "ci_pct": [
+              3.7944077244537855,
+              5.52354231058001
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-affinefour-qwen": {
+            "n": 1024,
+            "p50_ms": 0.018575,
+            "p95_ms": 0.0402755
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019,
+            "p95_ms": 0.04061
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01889,
+            "p95_ms": 0.0396885
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affinefour-qwen": {
+            "paired_pct": 1.788656468116645,
+            "ci_pct": [
+              1.5365468381802083,
+              2.0590629539584238
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 2.455544711871094,
+            "ci_pct": [
+              2.0520862742330115,
+              2.8436018957346043
+            ]
+          }
+        }
+      }
+    }
+  },
+  "vector-bucket-four-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-affinefour-qwen": {
+            "n": 40,
+            "p50_ms": 4.332127,
+            "p95_ms": 4.746566
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 40,
+            "p50_ms": 4.3181625,
+            "p95_ms": 4.68538645
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.059237,
+            "p95_ms": 4.546949049999999
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affinefour-qwen": {
+            "paired_pct": 6.703806757476349,
+            "ci_pct": [
+              6.074040236792733,
+              7.959630641716853
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 6.647814347436542,
+            "ci_pct": [
+              5.660045779572709,
+              7.560943209175952
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-affinefour-qwen": {
+            "n": 1024,
+            "p50_ms": 0.0208,
+            "p95_ms": 0.041747
+          },
+          "wave-048-affinevec-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020415,
+            "p95_ms": 0.041792
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.020215,
+            "p95_ms": 0.038215
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-affinefour-qwen": {
+            "paired_pct": 6.105555682805253,
+            "ci_pct": [
+              5.322044635417922,
+              7.462530466732142
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-affinevec-qwen": {
+            "paired_pct": 6.523512305837298,
+            "ci_pct": [
+              5.941459152468331,
+              7.0739883840089
+            ]
+          }
+        }
+      }
+    }
+  }
+}

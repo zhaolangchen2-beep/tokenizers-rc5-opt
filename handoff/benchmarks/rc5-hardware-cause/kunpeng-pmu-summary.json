@@ -1,0 +1,667 @@
+{
+  "amd-1": {
+    "files": [
+      "amd-1-1.json",
+      "amd-1-2.json",
+      "amd-1-3.json",
+      "amd-1-4.json"
+    ],
+    "logical_cpus": [
+      80
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 120,
+    "mean_ms": 33.79932611666667,
+    "p50_ms": 33.577051,
+    "round_mean_ms": [
+      34.1349783,
+      33.6392697,
+      33.75163773333333,
+      33.67141873333333
+    ],
+    "cycles_per_token": 236.72596114476522,
+    "instructions_per_token": 566.7907679239909,
+    "ipc": 2.39429070298454,
+    "branch_misses_per_token": 2.8243864218393964,
+    "branch_miss_fraction": 0.03389868627012014,
+    "effective_ghz": 3.69976367981359,
+    "cppc_one_cpu_ghz": [
+      3.7015402447563606,
+      3.7015400286077993,
+      3.701539953187705,
+      3.701540135256092
+    ],
+    "effective_user_cores": 0.9925074605789712,
+    "kernel_time_fraction": 0.0031674694626690255,
+    "per_prompt_p50_ms": {
+      "four-0": 31.58381,
+      "four-1": 33.537411,
+      "four-2": 33.0827805,
+      "four-3": 35.739391999999995,
+      "jin-0": 34.4290865
+    }
+  },
+  "amd-16": {
+    "files": [
+      "amd-16-1.json",
+      "amd-16-2.json",
+      "amd-16-3.json",
+      "amd-16-4.json"
+    ],
+    "logical_cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 120,
+    "mean_ms": 6.836766516666667,
+    "p50_ms": 6.881993,
+    "round_mean_ms": [
+      7.280993466666667,
+      7.256012466666667,
+      6.5455771333333335,
+      6.264483
+    ],
+    "cycles_per_token": 244.70181639989218,
+    "instructions_per_token": 446.0756285349528,
+    "ipc": 1.8229355020641742,
+    "branch_misses_per_token": 2.235982100168864,
+    "branch_miss_fraction": 0.034330022777944925,
+    "effective_ghz": 3.677070800412722,
+    "cppc_one_cpu_ghz": [
+      3.7016644094860665,
+      3.701349569583428,
+      3.7013606263200196,
+      3.7013428869373155
+    ],
+    "effective_user_cores": 5.103338434664646,
+    "kernel_time_fraction": 0.22919826151442044,
+    "per_prompt_p50_ms": {
+      "four-0": 6.428908,
+      "four-1": 6.289348,
+      "four-2": 6.634743,
+      "four-3": 7.449099,
+      "jin-0": 6.907147999999999
+    }
+  },
+  "amd-8": {
+    "files": [
+      "amd-8-1.json",
+      "amd-8-2.json",
+      "amd-8-3.json",
+      "amd-8-4.json"
+    ],
+    "logical_cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 120,
+    "mean_ms": 7.921399441666666,
+    "p50_ms": 7.1722485,
+    "round_mean_ms": [
+      7.365757866666666,
+      8.468150366666666,
+      7.1688634,
+      8.682826133333332
+    ],
+    "cycles_per_token": 219.2646921634674,
+    "instructions_per_token": 479.0357625007629,
+    "ipc": 2.1847373499771208,
+    "branch_misses_per_token": 2.4019135157267253,
+    "branch_miss_fraction": 0.034400329792253895,
+    "effective_ghz": 3.7062323888736795,
+    "cppc_one_cpu_ghz": [
+      3.701616787998297,
+      3.7012233575423643,
+      3.7014310144140845,
+      3.7012153953331346
+    ],
+    "effective_user_cores": 3.9156517601567358,
+    "kernel_time_fraction": 0.12426045093612473,
+    "per_prompt_p50_ms": {
+      "four-0": 6.811438,
+      "four-1": 7.346959,
+      "four-2": 7.0702235,
+      "four-3": 7.2930785,
+      "jin-0": 7.415589000000001
+    }
+  },
+  "amd-simd-0-1": {
+    "files": [
+      "amd-simd-0-1-1.json",
+      "amd-simd-0-1-2.json",
+      "amd-simd-0-1-3.json"
+    ],
+    "logical_cpus": [
+      80
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 90,
+    "mean_ms": 41.94667043333333,
+    "p50_ms": 41.775369999999995,
+    "round_mean_ms": [
+      41.988407333333335,
+      41.624982833333334,
+      42.22662113333333
+    ],
+    "cycles_per_token": 294.03966286977135,
+    "instructions_per_token": 773.1887087715996,
+    "ipc": 2.629538822162373,
+    "branch_misses_per_token": 3.013667827182346,
+    "branch_miss_fraction": 0.0283888250739445,
+    "effective_ghz": 3.7002570689295133,
+    "cppc_one_cpu_ghz": [
+      3.7015404550509934,
+      3.701540258754204,
+      3.701540497421627
+    ],
+    "effective_user_cores": 0.9932222566480332,
+    "kernel_time_fraction": 0.002900243435266337,
+    "per_prompt_p50_ms": {
+      "four-0": 39.798134000000005,
+      "four-1": 41.775369999999995,
+      "four-2": 41.2184095,
+      "four-3": 44.258666000000005,
+      "jin-0": 42.83731
+    }
+  },
+  "amd-simd-0-8": {
+    "files": [
+      "amd-simd-0-8-1.json",
+      "amd-simd-0-8-2.json",
+      "amd-simd-0-8-3.json"
+    ],
+    "logical_cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 90,
+    "mean_ms": 17.78724048888889,
+    "p50_ms": 14.829392,
+    "round_mean_ms": [
+      16.535037566666666,
+      14.509970266666668,
+      22.316713633333332
+    ],
+    "cycles_per_token": 270.20496671464707,
+    "instructions_per_token": 673.3361450195313,
+    "ipc": 2.4919458483922514,
+    "branch_misses_per_token": 2.5309805976019963,
+    "branch_miss_fraction": 0.027865104974313975,
+    "effective_ghz": 3.688875061879702,
+    "cppc_one_cpu_ghz": [
+      3.7015067720581247,
+      3.701078244483222,
+      3.7015107623740175
+    ],
+    "effective_user_cores": 2.159040166497777,
+    "kernel_time_fraction": 0.048591011098090234,
+    "per_prompt_p50_ms": {
+      "four-0": 14.2476015,
+      "four-1": 14.886457499999999,
+      "four-2": 15.405337,
+      "four-3": 14.776232499999999,
+      "jin-0": 15.023277499999999
+    }
+  },
+  "amd-simd-1-1": {
+    "files": [
+      "amd-simd-1-1-1.json",
+      "amd-simd-1-1-2.json",
+      "amd-simd-1-1-3.json"
+    ],
+    "logical_cpus": [
+      80
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 90,
+    "mean_ms": 33.90806405555555,
+    "p50_ms": 33.850346,
+    "round_mean_ms": [
+      33.8079538,
+      33.4825173,
+      34.43372106666667
+    ],
+    "cycles_per_token": 237.59072723388672,
+    "instructions_per_token": 566.755864291721,
+    "ipc": 2.3854292248274516,
+    "branch_misses_per_token": 2.828798548380534,
+    "branch_miss_fraction": 0.033952844152546034,
+    "effective_ghz": 3.691943459038825,
+    "cppc_one_cpu_ghz": [
+      3.7015399442156327,
+      3.7015399364763697,
+      3.701540185573782
+    ],
+    "effective_user_cores": 0.9950418988581695,
+    "kernel_time_fraction": 0.0010253214872339618,
+    "per_prompt_p50_ms": {
+      "four-0": 31.62328,
+      "four-1": 33.598416,
+      "four-2": 33.142871,
+      "four-3": 35.811567,
+      "jin-0": 34.456412
+    }
+  },
+  "amd-simd-1-8": {
+    "files": [
+      "amd-simd-1-8-1.json",
+      "amd-simd-1-8-2.json",
+      "amd-simd-1-8-3.json"
+    ],
+    "logical_cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87
+    ],
+    "elf": "73a6f51fa6ed85f5f00de37fd124a81230c9aab3a93f9826e2c9b9a729daa445",
+    "requests": 90,
+    "mean_ms": 7.957782011111111,
+    "p50_ms": 7.2739085,
+    "round_mean_ms": [
+      7.840958400000001,
+      9.177035033333333,
+      6.8553526
+    ],
+    "cycles_per_token": 210.77786943647595,
+    "instructions_per_token": 457.2853952619765,
+    "ipc": 2.169513319802261,
+    "branch_misses_per_token": 2.3011107338799373,
+    "branch_miss_fraction": 0.03457628064941358,
+    "effective_ghz": 3.6919239194185427,
+    "cppc_one_cpu_ghz": [
+      3.7014506965344474,
+      3.7014868637415765,
+      3.701505472694104
+    ],
+    "effective_user_cores": 3.7614054271216593,
+    "kernel_time_fraction": 0.1146690258462736,
+    "per_prompt_p50_ms": {
+      "four-0": 6.945798,
+      "four-1": 7.5843679999999996,
+      "four-2": 7.508849,
+      "four-3": 7.213728,
+      "jin-0": 7.046668
+    }
+  },
+  "arm-1": {
+    "files": [
+      "arm-1-r1.json",
+      "arm-1-r2.json",
+      "arm-1-r3.json"
+    ],
+    "logical_cpus": [
+      256
+    ],
+    "elf": "18462634255b168018d36fe1c16a2b1632aeb267fc68b97144f1092f1c5a36c6",
+    "requests": 90,
+    "mean_ms": 39.687455444444446,
+    "p50_ms": 39.385325,
+    "round_mean_ms": [
+      39.952795333333334,
+      39.65560133333334,
+      39.453969666666666
+    ],
+    "cycles_per_token": 196.0268281724718,
+    "instructions_per_token": 465.02993710835773,
+    "ipc": 2.37227700638612,
+    "branch_misses_per_token": 3.4437243143717446,
+    "branch_miss_fraction": 0.10413569394635845,
+    "effective_ghz": 2.6041902701546094,
+    "cppc_one_cpu_ghz": [
+      2.5995636618119575,
+      2.599581422199205,
+      2.5995473632559576
+    ],
+    "effective_user_cores": 0.9943962169809498,
+    "kernel_time_fraction": 0.003346985384822087,
+    "per_prompt_p50_ms": {
+      "four-0": 37.464394999999996,
+      "four-1": 39.271675,
+      "four-2": 38.966875,
+      "four-3": 42.11521,
+      "jin-0": 40.224165
+    }
+  },
+  "arm-16": {
+    "files": [
+      "arm-16-r1.json",
+      "arm-16-r2.json",
+      "arm-16-r3.json"
+    ],
+    "logical_cpus": [
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271
+    ],
+    "elf": "18462634255b168018d36fe1c16a2b1632aeb267fc68b97144f1092f1c5a36c6",
+    "requests": 90,
+    "mean_ms": 7.639591,
+    "p50_ms": 7.565555,
+    "round_mean_ms": [
+      7.433956,
+      7.511435333333333,
+      7.973381666666667
+    ],
+    "cycles_per_token": 187.5224889755249,
+    "instructions_per_token": 318.6157454808553,
+    "ipc": 1.6990801861767122,
+    "branch_misses_per_token": 2.3380633884006077,
+    "branch_miss_fraction": 0.10329088795868765,
+    "effective_ghz": 2.501254005688612,
+    "cppc_one_cpu_ghz": [
+      2.418317586196214,
+      2.5460033710778474,
+      2.5775686596344944
+    ],
+    "effective_user_cores": 5.145118370865665,
+    "kernel_time_fraction": 0.09006299479179507,
+    "per_prompt_p50_ms": {
+      "four-0": 7.440685,
+      "four-1": 7.3987,
+      "four-2": 7.57639,
+      "four-3": 7.884365,
+      "jin-0": 7.342755
+    }
+  },
+  "arm-8": {
+    "files": [
+      "arm-8-r1.json",
+      "arm-8-r2.json",
+      "arm-8-r3.json"
+    ],
+    "logical_cpus": [
+      256,
+      258,
+      260,
+      262,
+      264,
+      266,
+      268,
+      270
+    ],
+    "elf": "18462634255b168018d36fe1c16a2b1632aeb267fc68b97144f1092f1c5a36c6",
+    "requests": 90,
+    "mean_ms": 8.91415,
+    "p50_ms": 9.057735000000001,
+    "round_mean_ms": [
+      8.999084,
+      8.701648666666665,
+      9.041717333333334
+    ],
+    "cycles_per_token": 171.62155857086182,
+    "instructions_per_token": 370.54253550635445,
+    "ipc": 2.15906753552386,
+    "branch_misses_per_token": 2.836925824483236,
+    "branch_miss_fraction": 0.10808015950683982,
+    "effective_ghz": 2.554035471168026,
+    "cppc_one_cpu_ghz": [
+      2.531886840345684,
+      2.5747418569389002,
+      2.5432304133566435
+    ],
+    "effective_user_cores": 3.952163445508296,
+    "kernel_time_fraction": 0.09607446837020044,
+    "per_prompt_p50_ms": {
+      "four-0": 8.794305000000001,
+      "four-1": 9.070695,
+      "four-2": 9.167815000000001,
+      "four-3": 9.427814999999999,
+      "jin-0": 8.9907
+    }
+  },
+  "arm-best-16": {
+    "files": [
+      "arm-best-16-r1.json",
+      "arm-best-16-r2.json",
+      "arm-best-16-r3.json"
+    ],
+    "logical_cpus": [
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271
+    ],
+    "elf": "fb065eb5ee548d5bdb93836534b5c5508e1ddf44bc8f65dfe4403f7f52b8abe9",
+    "requests": 90,
+    "mean_ms": 7.321770555555556,
+    "p50_ms": 7.2547,
+    "round_mean_ms": [
+      8.105292333333333,
+      7.029768,
+      6.830251333333333
+    ],
+    "cycles_per_token": 223.8256582260132,
+    "instructions_per_token": 372.37911052703856,
+    "ipc": 1.66370162151392,
+    "branch_misses_per_token": 2.8121343400743273,
+    "branch_miss_fraction": 0.1042339972291083,
+    "effective_ghz": 2.5244063908135432,
+    "cppc_one_cpu_ghz": [
+      2.575462818649662,
+      2.5412753778292707,
+      2.542278708727344
+    ],
+    "effective_user_cores": 6.348986473900097,
+    "kernel_time_fraction": 0.18844561504438778,
+    "per_prompt_p50_ms": {
+      "four-0": 6.5574650000000005,
+      "four-1": 6.818925,
+      "four-2": 7.187514999999999,
+      "four-3": 7.876475,
+      "jin-0": 7.256785
+    }
+  },
+  "arm-simd-off-8": {
+    "files": [
+      "arm-simd-off-8-r1.json",
+      "arm-simd-off-8-r2.json",
+      "arm-simd-off-8-r3.json"
+    ],
+    "logical_cpus": [
+      256,
+      258,
+      260,
+      262,
+      264,
+      266,
+      268,
+      270
+    ],
+    "elf": "18462634255b168018d36fe1c16a2b1632aeb267fc68b97144f1092f1c5a36c6",
+    "requests": 90,
+    "mean_ms": 17.125008777777776,
+    "p50_ms": 17.33078,
+    "round_mean_ms": [
+      16.923446,
+      17.128863666666668,
+      17.32271666666667
+    ],
+    "cycles_per_token": 208.31370273166232,
+    "instructions_per_token": 564.8738645129733,
+    "ipc": 2.7116500600088282,
+    "branch_misses_per_token": 2.9399961047702368,
+    "branch_miss_fraction": 0.07148602474873027,
+    "effective_ghz": 2.4726251432903874,
+    "cppc_one_cpu_ghz": [
+      2.5533711274102218,
+      2.449824483390663,
+      2.42366277465736
+    ],
+    "effective_user_cores": 2.5792810785842324,
+    "kernel_time_fraction": 0.04887264323802877,
+    "per_prompt_p50_ms": {
+      "four-0": 16.596339999999998,
+      "four-1": 16.723495,
+      "four-2": 17.091285,
+      "four-3": 18.032815,
+      "jin-0": 17.61229
+    }
+  },
+  "shared-pmu-arm": {
+    "files": [
+      "shared-pmu-arm-1.json",
+      "shared-pmu-arm-2.json",
+      "shared-pmu-arm-3.json"
+    ],
+    "logical_cpus": [
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271
+    ],
+    "elf": "22bbd52b61d44e06b570de6d89cdcfd6237cc0b6cf4530088469bdb1778219e9",
+    "requests": 90,
+    "mean_ms": 4.416783,
+    "p50_ms": 4.29247,
+    "round_mean_ms": [
+      4.390557666666667,
+      4.401203333333333,
+      4.458588
+    ],
+    "cycles_per_token": 246.92777281867134,
+    "instructions_per_token": 370.1538165622287,
+    "ipc": 1.4990367925686798,
+    "branch_misses_per_token": 2.7910862180921767,
+    "branch_miss_fraction": 0.1010116707613895,
+    "effective_ghz": 2.6283486244244045,
+    "cppc_one_cpu_ghz": [
+      2.5992213069472236,
+      2.5889523182607648,
+      2.591542382729824
+    ],
+    "effective_user_cores": 11.151950286994957,
+    "kernel_time_fraction": 0.45326604856470826,
+    "per_prompt_p50_ms": {
+      "four-0": 4.203585,
+      "four-1": 4.47071,
+      "four-2": 4.246905,
+      "four-3": 4.547185,
+      "jin-0": 4.21326
+    }
+  },
+  "shared-pmu-x86": {
+    "files": [
+      "shared-pmu-x86-1.json",
+      "shared-pmu-x86-2.json",
+      "shared-pmu-x86-3.json"
+    ],
+    "logical_cpus": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279
+    ],
+    "elf": "7a2bea288b3b23801437fad49dceeb9307b9bf4457be9a99a9b9988c9744adac",
+    "requests": 90,
+    "mean_ms": 3.848145177777778,
+    "p50_ms": 3.760727,
+    "round_mean_ms": [
+      3.901449533333333,
+      3.775445133333333,
+      3.867540866666667
+    ],
+    "cycles_per_token": 314.8259147432115,
+    "instructions_per_token": 489.41354531182185,
+    "ipc": 1.5545529208134379,
+    "branch_misses_per_token": 2.519645987616645,
+    "branch_miss_fraction": 0.0350104698686532,
+    "effective_ghz": 3.6640116286153668,
+    "cppc_one_cpu_ghz": [
+      3.701421902800309,
+      3.7015044601446485,
+      3.7015077334485023
+    ],
+    "effective_user_cores": 11.706635600309674,
+    "kernel_time_fraction": 0.3409839013176986,
+    "per_prompt_p50_ms": {
+      "four-0": 3.590072,
+      "four-1": 3.723897,
+      "four-2": 3.6390070000000003,
+      "four-3": 3.926032,
+      "jin-0": 3.799912
+    }
+  }
+}

@@ -1,0 +1,52 @@
+f7dc8f02f2952216d9c3b9a274ae8cbb894e8f7f
+LLVM (http://llvm.org/):
+  LLVM version 20.1.8
+  Optimized build.
+  Default target: 
+  Host CPU: znver4
+
+  Registered Targets:
+    aarch64    - AArch64 (little endian)
+    aarch64_32 - AArch64 (little endian ILP32)
+    aarch64_be - AArch64 (big endian)
+    arm64      - ARM64 (little endian)
+    arm64_32   - ARM64 (little endian ILP32)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+b3a0728c222ee8d48c65cc021a79f6350eba1ceea7ba41ec1939b0e14ee1870f  build/bin/llc
+faaa474256ef4e96ea2ec5e7bb9dd2f89a40e66386b4a3fcf1d06223ce154dc7  g20.so
+1d9f9fbb0d4640aa13bd24f261e7473d8f0c8f8aac5eddd4a5a67d3f6273b2d6  g23.so
+6321d14f2331f47c9cd23eaee7616f95bc352ee522f9b4927f7fde4b244ee66e  h20.so
+bbf8fbffbfa147a2a9ec8b1fa7e9fd45e51ee8639b47abecd8f63c789f7be72f  h23.so
+d20a295b277297f5e4bd1a59ce24efc533ab42de4d3b892525d96daa9b09a2f8  hip.so
+65004823726dbcdedc690f0c1fce49ee3b06321918da1723118e8b5b22fdfc4e  rust.so
+39bd9fa6c7bc540aa7ea1d4cc78a273b96bc11cede26e614e5ecb2ff6d4647ca  orig.ll
+94ccc7ec2de4060e06d60ea09b7d5ac1597263ac2fecfb63a8736d80be7d4b73  hip.ll
+80921aef89eb90ed710f0dc45fac1f818a7d8d1e673f27ac4f49e2e757f61547  generic.ll
+126e366091daec80a8fa0d0b589bd6d04b19006206eed8a3c16020ddbd9ccad9  tuned.ll
+   text	   data	    bss	    dec	    hex	filename
+3723760	 285872	   6392	4016024	 3d4798	g20.so
+3718124	 285872	   3832	4007828	 3d2794	g23.so
+3697028	 291072	   3368	3991468	 3ce7ac	h20.so
+3682624	 291072	   5480	3979176	 3cb7a8	h23.so
+3691192	 291040	   5144	3987376	 3cd7b0	hip.so
+3726944	 285840	   3224	4016008	 3d4788	rust.so
+rust
+hip
+g20
+g23
+h20
+h23
+g20
+0000000001838372 0000000000018276 t _RNvMNtNtNtCs5eckmpAaiph_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word
+g23
+0000000001828588 0000000000018028 t _RNvMNtNtNtCs5eckmpAaiph_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word
+h20
+0000000001606800 0000000000018124 t _RNvMNtNtNtCs5eckmpAaiph_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word
+h23
+0000000001594064 0000000000018032 t _RNvMNtNtNtCs5eckmpAaiph_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word

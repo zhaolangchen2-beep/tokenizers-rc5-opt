@@ -1,0 +1,200 @@
+{
+  "quotient-hash-arm": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-qmix-qwen": {
+            "n": 40,
+            "p50_ms": 5.262615,
+            "p95_ms": 5.635196
+          },
+          "wave-048-qcrc-qwen": {
+            "n": 40,
+            "p50_ms": 5.22928,
+            "p95_ms": 5.6654625
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 40,
+            "p50_ms": 5.337685,
+            "p95_ms": 5.8431175
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 5.01213,
+            "p95_ms": 5.464084
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qcrc-qwen": {
+            "paired_pct": 4.106647340123947,
+            "ci_pct": [
+              3.4903350642683684,
+              4.995287551196059
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 6.840920527879845,
+            "ci_pct": [
+              6.064878614358548,
+              8.5723672150817
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qmix-qwen": {
+            "paired_pct": 4.786427526568826,
+            "ci_pct": [
+              4.443291389506509,
+              5.476365874535327
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-qmix-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01987,
+            "p95_ms": 0.0409785
+          },
+          "wave-048-qcrc-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01919,
+            "p95_ms": 0.042408
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01995,
+            "p95_ms": 0.04218
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.01876,
+            "p95_ms": 0.0399585
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qcrc-qwen": {
+            "paired_pct": 4.518798986615491,
+            "ci_pct": [
+              4.029966416946529,
+              5.287363639072574
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 5.478361426696122,
+            "ci_pct": [
+              5.246325904865956,
+              5.862739212285617
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qmix-qwen": {
+            "paired_pct": 3.0404222925059843,
+            "ci_pct": [
+              2.6111685625646253,
+              3.474667983789659
+            ]
+          }
+        }
+      }
+    }
+  },
+  "quotient-hash-x86": {
+    "rounds": 8,
+    "workloads": {
+      "512k": {
+        "stages": {
+          "wave-048-qmix-qwen": {
+            "n": 40,
+            "p50_ms": 4.520847,
+            "p95_ms": 4.92975195
+          },
+          "wave-048-qcrc-qwen": {
+            "n": 40,
+            "p50_ms": 4.483682,
+            "p95_ms": 4.958264
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 40,
+            "p50_ms": 4.5846375,
+            "p95_ms": 4.967007049999999
+          },
+          "wave-048-serial-qwen": {
+            "n": 40,
+            "p50_ms": 4.104272,
+            "p95_ms": 4.513645
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qcrc-qwen": {
+            "paired_pct": 9.307500210890751,
+            "ci_pct": [
+              7.849307202865297,
+              9.792319945515672
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 11.880583961239822,
+            "ci_pct": [
+              11.218349374208547,
+              12.307718312012117
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qmix-qwen": {
+            "paired_pct": 9.674598076218476,
+            "ci_pct": [
+              8.924234746043624,
+              10.451230580022152
+            ]
+          }
+        }
+      },
+      "ascii": {
+        "stages": {
+          "wave-048-qmix-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02081,
+            "p95_ms": 0.041871
+          },
+          "wave-048-qcrc-qwen": {
+            "n": 1024,
+            "p50_ms": 0.02102,
+            "p95_ms": 0.0422695
+          },
+          "wave-048-qfilter-qwen": {
+            "n": 1024,
+            "p50_ms": 0.021535,
+            "p95_ms": 0.0459465
+          },
+          "wave-048-serial-qwen": {
+            "n": 1024,
+            "p50_ms": 0.019695,
+            "p95_ms": 0.03856
+          }
+        },
+        "comparisons": {
+          "wave-048-serial-qwen -> wave-048-qcrc-qwen": {
+            "paired_pct": 6.920517622915345,
+            "ci_pct": [
+              5.672268907563027,
+              8.05843733034478
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qfilter-qwen": {
+            "paired_pct": 8.943257101641244,
+            "ci_pct": [
+              7.5263882514915,
+              11.290677298522589
+            ]
+          },
+          "wave-048-serial-qwen -> wave-048-qmix-qwen": {
+            "paired_pct": 6.409110844903543,
+            "ci_pct": [
+              5.586017127248077,
+              7.059896392115994
+            ]
+          }
+        }
+      }
+    }
+  }
+}

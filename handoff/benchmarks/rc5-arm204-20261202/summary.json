@@ -1,0 +1,132 @@
+{
+  "host": "950-204",
+  "architecture": "aarch64",
+  "source_base": "1915b16c31697df364a757bfddb6841012e8f4eb",
+  "candidate_commit": "9839d0fa6c67c5253513a108d19395e7576ad762",
+  "rust": "1.100.1",
+  "python": "3.11.6",
+  "numa_node": 2,
+  "worker_cpu_ids": [
+    256,
+    258,
+    260,
+    262,
+    264,
+    266,
+    268,
+    270
+  ],
+  "cpu_policy": "SCHED_IDLE",
+  "worker_address_space_limit_mib": 1536,
+  "per_case_timeout_seconds": 24,
+  "cinderx_tms_wkf_containers_monitored": 29,
+  "protected_container_state_changes": 0,
+  "protected_docker_oom_die_restart_events": 0,
+  "notes": [
+    "CinderX SOAK containers were largely idle during validation.",
+    "Timing p50 is the median of the three per-block medians."
+  ],
+  "sve_vector_bits_tested": [
+    128,
+    256
+  ],
+  "bitcannon_parity_passed": 11,
+  "additional_rust_checks_passed": 7,
+  "sample_tokens": 524288,
+  "proof_full_id_checks": 35,
+  "timing_full_id_checks": 90,
+  "proof_routes": {
+    "stock/1/0/0/0": {
+      "full_id_checks": 5,
+      "elf_sha256": "d0677e2bb44dafc5f4d73ed1498547a8cabc7f6ac74699f79e74b5977f27a88e"
+    },
+    "candidate/1/0/0/0": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57"
+    },
+    "candidate/1/1/0/0": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57",
+      "qwen_fused_blocks": 129439
+    },
+    "candidate/1/0/1/0": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57",
+      "nfc_vector_prefix_bytes": 8381769
+    },
+    "candidate/1/1/1/0": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57",
+      "qwen_fused_blocks": 129439,
+      "nfc_vector_prefix_bytes": 8381769
+    },
+    "candidate/4/1/1/1": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57",
+      "qwen_fused_blocks": 129439,
+      "nfc_vector_prefix_bytes": 8381769
+    },
+    "candidate/8/1/1/1": {
+      "full_id_checks": 5,
+      "elf_sha256": "5c595d84f78fbeb5467408fd381ead439ef2069df9ef9577cb2d747d16f5eb57",
+      "qwen_fused_blocks": 129439,
+      "nfc_vector_prefix_bytes": 8381769
+    }
+  },
+  "measurements": [
+    {
+      "cores": 1,
+      "stock_p50": {
+        "encode_ms": 52.309,
+        "ids_ms": 7.15,
+        "total_ms": 60.072,
+        "cpu_ms": 59.964
+      },
+      "candidate_p50": {
+        "encode_ms": 46.143,
+        "ids_ms": 7.175,
+        "total_ms": 53.791,
+        "cpu_ms": 53.7
+      },
+      "total_p50_reduction_pct": 10.46,
+      "paired_request_median_total_reduction_pct": 10.2,
+      "requests_per_variant": 15
+    },
+    {
+      "cores": 4,
+      "stock_p50": {
+        "encode_ms": 52.964,
+        "ids_ms": 7.297,
+        "total_ms": 60.639,
+        "cpu_ms": 60.984
+      },
+      "candidate_p50": {
+        "encode_ms": 21.124,
+        "ids_ms": 7.258,
+        "total_ms": 28.045,
+        "cpu_ms": 58.607
+      },
+      "total_p50_reduction_pct": 53.75,
+      "paired_request_median_total_reduction_pct": 53.54,
+      "requests_per_variant": 15
+    },
+    {
+      "cores": 8,
+      "stock_p50": {
+        "encode_ms": 52.348,
+        "ids_ms": 7.162,
+        "total_ms": 60.075,
+        "cpu_ms": 60.325
+      },
+      "candidate_p50": {
+        "encode_ms": 13.119,
+        "ids_ms": 7.313,
+        "total_ms": 20.594,
+        "cpu_ms": 61.249
+      },
+      "total_p50_reduction_pct": 65.72,
+      "paired_request_median_total_reduction_pct": 62.55,
+      "requests_per_variant": 15
+    }
+  ]
+}
