@@ -332,3 +332,93 @@ mod test {
         assert!(matches!(f.fold("æľĿ", 4), Fold::Folds('朝', 4)));
     }
 }
+
+// Bits 24..29 select the next UTF-8 lead E4..E9, bit 30 the end of a span.
+// The left context must be absent or end in a continuation byte.
+pub(crate) fn han_masks(vocab:&AHashMap<String,u32>, merges:&MergeMap, map:&[u32])->Box<[u32]> {
+    let mut first=AHashMap::new();
+    let mut last=AHashMap::new();
+    for (token,&id) in vocab {
+        let mut bytes=token.chars().map(char_to_byte);
+        let Some(Some(f))=bytes.next() else{return Box::default();};
+        let Some(l)=bytes.last().unwrap_or(Some(f)) else{return Box::default();};
+        first.insert(id,f);
+        last.insert(id,l);
+    }
+    let mut from_left=AHashMap::<u32,u32>::new();
+    let mut to_right=AHashMap::<u32,[u32;6]>::new();
+    for (&(a,b),&(r,_)) in merges {
+        let (Some(&f),Some(&l))=(first.get(&b),last.get(&a)) else{return Box::default();};
+        if (128..192).contains(&l){
+            let v=from_left.entry(b).or_insert(u32::MAX);
+            *v=(*v).min(r);
+        }
+        if (228..234).contains(&f){
+            let v=&mut to_right.entry(a).or_insert([u32::MAX;6])[(f-228) as usize];
+            *v=(*v).min(r);
+        }
+    }
+    let mut out=vec![0u32;0xa000-0x4e00];
+    let mut buf=[0;4];
+    for cp in 0x4e00..0xa000 {
+        let mut ids=[0u32;3];
+        for (slot,&v) in ids.iter_mut().zip(char::from_u32(cp).unwrap().encode_utf8(&mut buf).as_bytes()){
+            let Some(&id)=vocab.get(&*BYTES_CHAR_LOOKUP[v as usize].encode_utf8(&mut [0;4])) else{return Box::default();};
+            *slot=id;
+        }
+        let mut allow=0x7fu32;
+        for len in [3,2] {
+            let Some((rank,i,product))=(0..len-1).filter_map(|i|merges.get(&(ids[i],ids[i+1])).map(|&(r,p)|(r,i,p))).min() else{allow=0;break;};
+            // Consider all neighbours that may form, not just the current byte.
+            if rank>=*from_left.get(&ids[0]).unwrap_or(&u32::MAX){allow=0;break;}
+            if let Some(ranks)=to_right.get(&ids[len-1]){
+                for (bit,&r) in ranks.iter().enumerate(){
+                    if r<=rank {allow&=!(1<<bit);}
+                }
+            }
+            ids[i]=product;
+            if i==0 && len==3 {ids[1]=ids[2];}
+        }
+        if allow!=0 && let Some(&id)=map.get(ids[0] as usize) && id<1<<24 {
+            out[cp as usize-0x4e00]=(allow<<24)|id;
+        }
+    }
+    out.into_boxed_slice()
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+
+    fn mask(blocker: Option<(u32, u32)>) -> u32 {
+        let mut vocab = AHashMap::new();
+        for (i, c) in BYTES_CHAR_LOOKUP.iter().enumerate() {
+            vocab.insert(c.to_string(), i as u32);
+        }
+        // U+4E00 is E4 B8 80.
+        let mut merges = MergeMap::from_iter([((0xe4,0xb8),(2,256)),((256,0x80),(3,257))]);
+        let mut seq = vec![vec![0xe4,0xb8],vec![0xe4,0xb8,0x80]];
+        if let Some((a,b)) = blocker {
+            merges.insert((a,b),(1,258));
+            seq.push(vec![a as usize,b as usize]);
+        }
+        for (index,bytes) in seq.into_iter().enumerate() {
+            vocab.insert(bytes.into_iter().map(|j|BYTES_CHAR_LOOKUP[j]).collect(),256+index as u32);
+        }
+        han_masks(&vocab,&merges,&(0..259).collect::<Vec<u32>>())[0]
+    }
+    #[test]
+    fn blocked_by_right_lead_only() {
+        let word=mask(Some((0x80,0xe5)));
+        assert_eq!(word>>24,0x7d);
+        assert_eq!(word&0xffffff,257);
+    }
+    #[test]
+    fn left_continuation_can_preempt() {
+        assert_eq!(mask(Some((0x81,0xe4))),0);
+    }
+    #[test]
+    fn end_of_word_needs_no_right_guard() {
+        assert_eq!(mask(None)>>24,0x7f);
+    }
+}

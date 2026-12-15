@@ -5,6 +5,7 @@
 //! it. For a byte-level model, a character reaches the merge loop as bytes, so folding it means
 //! proving the merges are predetermined: see `byte_level`.
 mod byte_level;
+pub(super) use byte_level::han_masks;
 
 use ahash::AHashMap;
 use byte_level::{ByteLevelFold, Fold};

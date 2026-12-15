@@ -82,16 +82,25 @@ impl SinkMode for QueueSink<'_> {
     #[inline(always)]
     fn record_pair(&mut self, merge: u64, previous: u32, symbol: u32) {
         let index = self.entries.len() as u32;
-        self.entries.push(Entry {
+        let entry = Entry {
             rank: (merge >> 32) as u32,
             merged_symbol: (merge & ID_MASK) as u32,
             left_symbol: previous,
             right_symbol: symbol,
             left_pair_index: index.wrapping_sub(1), // u32::MAX at index 0, which is NONE
             right_pair_index: index + 1,            // the final entry is patched in `convert_queue`
-        });
-        if merge != u64::MAX {
-            self.queue.push_cold((merge & RANK_MASK) | index as u64);
+        };
+        // SAFETY: conversion reserves for each input byte before creating QueueSink.
+        // Each emission consumes at least one source byte and creates at most one pair
+        // and one cold key, including byte fallback and affixes.
+        unsafe {
+            let len = self.entries.len();
+            debug_assert!(len < self.entries.capacity());
+            self.entries.as_mut_ptr().add(len).write(entry);
+            self.entries.set_len(len + 1);
+            if merge != u64::MAX {
+                self.queue.push_cold_reserved((merge & RANK_MASK) | index as u64);
+            }
         }
     }
     #[inline(always)]
@@ -215,6 +224,21 @@ fn convert_bytes<M: SinkMode>(tables: &BpeTables, bytes: &[u8], sink: &mut Symbo
         }
         let lead = bytes.at(pos);
         let char_len = UTF8_LEN[lead as usize] as usize;
+        if (0xe4..=0xe9).contains(&lead) && (pos==0 || bytes[pos-1]>=128) {
+            let cp=((lead as usize & 15)<<12)|((bytes[pos+1] as usize & 63)<<6)|(bytes[pos+2] as usize & 63);
+            if let Some(&entry)=tables.han.get(cp.wrapping_sub(0x4e00)) {
+                let bit=match bytes.get(pos+3) {
+                    None=>6,
+                    Some(&v @ 0xe4..=0xe9)=>v-0xe4,
+                    _=>7,
+                };
+                if entry & (1u32<<(24+bit))!=0 {
+                    sink.push(tables,entry&0x00ff_ffff);
+                    pos+=3;
+                    continue;
+                }
+            }
+        }
         let folded = tables.fold.get_bytes(bytes, pos, lead, char_len);
         if folded != NO_SYMBOL {
             sink.push(tables, folded);

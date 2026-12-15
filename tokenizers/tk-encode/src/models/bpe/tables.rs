@@ -71,6 +71,7 @@ pub(crate) struct BpeTables {
     pub byte_internal: [u32; 256], // byte -> internal id, for characters that do not fold
     /// False when every merge is safe, which lets multipass skip the per-pass SAFE test entirely.
     pub any_unsafe: bool,
+    pub han: Box<[u32]>,
 }
 
 impl BpeTables {
@@ -205,6 +206,9 @@ impl BpeTables {
         drop(top_merges);
         let top_index = top_index.into_boxed_slice();
         let top_values = top_values.into_boxed_slice();
+        let han=if byte_level && unsafe_merges==0 {
+            fold::han_masks(vocab,&merges,&internal_id_map)
+        }else{Box::default()};
         let pair_table = MphfMap::build(keys, values);
         info!(
             "bpe tables: {base} alphabet + {} products (unique merges), {} merge in the dense grid, {dropped} merges dropped, {unsafe_merges} merges unsafe to batch",
@@ -220,6 +224,7 @@ impl BpeTables {
                 fold,
                 byte_internal,
                 any_unsafe: unsafe_merges > 0,
+                han,
             },
             internal_id_map,
         )
