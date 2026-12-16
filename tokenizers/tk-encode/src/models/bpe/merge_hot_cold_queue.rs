@@ -7,7 +7,7 @@
 //! - **cold**: the pairs the word starts with. They are all known before the first merge, so a
 //!   plain vector sorted once and consumed front to back beats a heap.
 //! - **hot**: the pairs each merge creates with its new neighbours. Only these need a live
-//!   priority queue. Keep up to eight keys inline and spill larger queues to a min-heap.
+//!   priority queue. Small queues keep only the minimum ordered, larger ones use a heap.
 //!
 //! Each step takes the lower of the next cold key and the top hot key. A key packs
 //! `rank << 32 | entry index`, so comparing keys compares ranks first; entries are created in
@@ -85,17 +85,17 @@ pub struct QueueScratch {
     pub(crate) queue: MergeQueue,
 }
 
+const SMALL_HOT: usize = 8;
+
 /// The two-tier priority queue over pair keys: a sorted vector for the pairs the word starts with,
-/// an inline queue with heap fallback for the pairs merges create.
+/// a minimum-first vector for the pairs merges create. The module docs say why.
 #[derive(Default)]
 pub(crate) struct MergeQueue {
     /// Keys of the pairs the word starts with, in the order [`MergeQueue::sort_cold`] put them.
     cold: Vec<u64>,
-    /// While nonempty, the heap owns all hot keys.
+    /// The first key is minimal. Above SMALL_HOT the entire vector is a min-heap.
+    /// Shrinking a heap back to the small representation needs no conversion.
     hot: Vec<u64>,
-    /// Only the first key must be minimal. The rest of the live prefix is unordered.
-    inline: [u64; 8],
-    used: usize,
     /// How far into `cold` [`MergeQueue::pop`] has walked.
     cold_cursor: usize,
 }
@@ -106,7 +106,6 @@ impl MergeQueue {
         self.cold.clear();
         self.cold.reserve(pairs);
         self.hot.clear();
-        self.used = 0;
         self.cold_cursor = 0;
     }
 
@@ -120,23 +119,18 @@ impl MergeQueue {
     /// Queues a pair a merge created.
     #[inline(always)]
     fn push(&mut self, key: u64) {
-        if !self.hot.is_empty() {
-            heappush(&mut self.hot, key);
-        } else if self.used == self.inline.len() {
-            for item in self.inline {
-                heappush(&mut self.hot, item);
+        let n = self.hot.len();
+        if n < SMALL_HOT {
+            self.hot.push(key);
+            if key < self.hot[0] {
+                self.hot.swap(0, n);
             }
-            self.used = 0;
-            heappush(&mut self.hot, key);
         } else {
-            if self.used == 0 {
-                self.inline[0] = key;
-            } else {
-                let first = self.inline[0];
-                self.inline[0] = first.min(key);
-                self.inline[self.used] = first.max(key);
+            // Sorting establishes heap order on the first push past the limit.
+            if n == SMALL_HOT {
+                self.hot.sort_unstable();
             }
-            self.used += 1;
+            heappush(&mut self.hot, key);
         }
     }
 
@@ -154,30 +148,26 @@ impl MergeQueue {
             .get(self.cold_cursor)
             .copied()
             .unwrap_or(EMPTY_KEY);
-        let hot_key = if self.used != 0 {
-            self.inline[0]
-        } else {
-            self.hot.first().copied().unwrap_or(EMPTY_KEY)
-        };
+        let hot_key = self.hot.first().copied().unwrap_or(EMPTY_KEY);
         if cold_key <= hot_key {
             if cold_key == EMPTY_KEY {
                 return None;
             }
             self.cold_cursor += 1;
             Some(cold_key)
-        } else if self.used == 0 {
-            Some(heappop(&mut self.hot))
         } else {
-            self.used -= 1;
-            if self.used != 0 {
-                self.inline[0] = self.inline[self.used];
+            if self.hot.len() > SMALL_HOT {
+                return Some(heappop(&mut self.hot));
+            }
+            self.hot.swap_remove(0);
+            if self.hot.len() > 1 {
                 let mut min = 0;
-                for i in 1..self.used {
-                    if self.inline[i] < self.inline[min] {
+                for i in 1..self.hot.len() {
+                    if self.hot[i] < self.hot[min] {
                         min = i;
                     }
                 }
-                self.inline.swap(0, min);
+                self.hot.swap(0, min);
             }
             Some(hot_key)
         }
@@ -185,7 +175,7 @@ impl MergeQueue {
 }
 
 #[test]
-fn hot_keys_match_a_heap_across_spills_and_resets() {
+fn hot_keys_match_a_heap_across_thresholds_and_resets() {
     use std::cmp::Reverse;
     use std::collections::BinaryHeap;
 
@@ -215,6 +205,24 @@ fn hot_keys_match_a_heap_across_spills_and_resets() {
             queue.push(i);
         }
     }
+}
+
+#[test]
+fn repeated_small_to_heap_transitions() {
+    let mut queue = MergeQueue::default();
+    for key in (10..18).rev() {
+        queue.push(key);
+    }
+    for i in 0..32 {
+        queue.push(i % 10);
+        assert_eq!(queue.pop(), Some(i % 10));
+        assert_eq!(queue.pop(), Some(10));
+        queue.push(10);
+    }
+    for key in 10..18 {
+        assert_eq!(queue.pop(), Some(key));
+    }
+    assert_eq!(queue.pop(), None);
 }
 
 // Binary heap vendored from `std::collections::BinaryHeap`, in min-order over a raw u64 key (rank
