@@ -1,0 +1,126 @@
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/mod.rs
+@@ -2158,3 +2158,5 @@
+         hello_pipeline_with(PostProcessor::default(), None, Some(truncation))
+     }
+ }
++
++pub use parallel::{tick,times};
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/parallel.rs
+@@ -153,6 +153,7 @@
+             return false;
+         };
+ 
++        let started = tick();
+         let mut finished = Vec::new();
+         for i in task.clone() {
+             let chunk = &self.chunks[i];
+@@ -189,6 +190,10 @@
+             }
+         }
+ 
++        if t < 4 {
++            START[t].store(started, Ordering::Relaxed);
++            FIN[t].store(tick(), Ordering::Relaxed);
++        }
+         if !finished.is_empty() {
+             let base = self
+                 .next_completed
+@@ -505,3 +510,14 @@
+         tok.resolve_padding(&options.padding).cloned(),
+     )
+ }
++
++use std::sync::atomic::AtomicU64;
++static START: [AtomicU64;4] = [const {AtomicU64::new(0)};4];
++static FIN: [AtomicU64;4] = [const {AtomicU64::new(0)};4];
++pub fn tick()->u64 {
++    static ZERO: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
++    ZERO.get_or_init(std::time::Instant::now).elapsed().as_nanos() as u64
++}
++pub fn times()->[(u64,u64);4] {
++    std::array::from_fn(|i|(START[i].swap(0,Ordering::Relaxed), FIN[i].swap(0,Ordering::Relaxed)))
++}
+--- /dev/null
++++ b/tokenizers/tk-serialize/examples/trace.rs
+@@ -0,0 +1,79 @@
++//! Untimed per-document checks alongside a fixed-budget native batch probe.
++use tk_encode::pipeline::{tick,times};
++use tk_encode::pipeline::EncodeOptions;
++
++fn main() -> tk_encode::Result<()> {
++    let args: Vec<_> = std::env::args().collect();
++    let [_, model, directory] = args.as_slice() else {
++        return Err("batch MODEL FIXTURES".into());
++    };
++    tk_encode::parallelism::set_max_threads(4);
++    let canonical = tk_convert::canonicalize_file(model)?;
++    let reference = tk_serialize::from_json(&canonical)?;
++    let opts = EncodeOptions::no_specials().without_padding().without_truncation();
++    for language in ["english"] {
++        let text = std::fs::read_to_string(format!("{directory}/{language}.txt"))?;
++        for mode in [0,1,1,0] { for (width, batches) in [(512, 250), (16384, 62), (262144, 3)] {
++            let mut refs=Vec::new();
++            let mut p=0;
++            if mode==1 {
++                for _ in 0..4*(batches+1) {
++                    let mut end=p+width;
++                    while !text.is_char_boundary(end) { end-=1; }
++                    let mut ids=vec![];
++                    reference.encode_into(&text[p..end],&opts,&mut ids)?;
++                    refs.push(ids);
++                    p=end;
++                }
++            }
++            let mut stats=[0u64;6];
++            let tokenizer = tk_serialize::from_json(&canonical)?;
++            let mut start = 0;
++            let mut elapsed = 0;
++            let mut tokens = 0;
++            for batch in 0..=batches {
++                let mut docs = Vec::new();
++                for _ in 0..4 {
++                    let mut end = start + width;
++                    if end > text.len() {
++                        return Err("insufficient input".into());
++                    }
++                    while !text.is_char_boundary(end) {
++                        end -= 1;
++                    }
++                    docs.push(text[start..end].to_owned());
++                    start = end;
++                }
++                let inputs = docs.clone();
++                let now=tick();
++                let handle=tokenizer.encode(inputs,&opts);
++                let sent=tick();
++                let encoded=handle.wait()?;
++                let done=tick();
++                let ns=done-now;
++                let ts=times();
++                let (a,b)=*ts.iter().max_by_key(|p|p.1).unwrap();
++                if width==512 {assert_eq!(b,0);} else {assert!(ts.iter().all(|&(x,y)|x>=now && x<=y && y<=done));}
++                if batch!=0 {
++                    let (pre,work,post)=if b==0 {(0,sent-now,done-sent)} else {(a-now,b-a,done-b)};
++                    for (sum,v) in stats.iter_mut().zip([pre,work,post,sent-now,done-sent,ts.iter().map(|&(x,y)|y-x).sum::<u64>()/4]) {*sum+=v;}
++                }
++                assert_eq!(encoded.len(), docs.len());
++                for (j,(doc, result)) in docs.iter().zip(&encoded).enumerate() {
++                    let mut expected = Vec::new();
++                    if mode==0 {reference.encode_into(doc, &opts, &mut expected)?;}
++                    let expected=if mode==0 {&expected} else {&refs[batch*4+j]};
++                    assert!(expected.iter().map(|t| t.id()).eq(result.ids().iter().copied()));
++                    if batch != 0 {
++                        tokens += result.ids().len();
++                    }
++                }
++                if batch != 0 {
++                    elapsed += ns;
++                }
++            }
++            println!("{mode} {width} {batches} {tokens} {elapsed} {:?}",stats); }
++        }
++    }
++    Ok(())
++}

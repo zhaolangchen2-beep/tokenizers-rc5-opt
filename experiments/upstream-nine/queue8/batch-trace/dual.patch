@@ -1,0 +1,154 @@
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -34,6 +34,17 @@
+ /// Merges the word whose pair entries and queue keys `scratch` holds (filled by `convert_queue`),
+ /// writing the merged word into `symbols` as internal ids.
+ pub fn merge_with_queue(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mut QueueScratch) {
++    static SMALL: std::sync::LazyLock<bool> =
++        std::sync::LazyLock::new(|| std::env::var("QUEUE_MODE").unwrap() == "eight");
++    if *SMALL {
++        run::<true>(tables, symbols, scratch);
++    } else {
++        run::<false>(tables, symbols, scratch);
++    }
++}
++
++#[inline(never)]
++fn run<const SMALL: bool>(tables: &BpeTables, symbols: &mut Vec<u32>, scratch: &mut QueueScratch) {
+     let QueueScratch { entries, queue } = scratch;
+     if entries.is_empty() {
+         return;
+@@ -46,7 +57,7 @@
+     // leftmost pair to have been merged.
+     let mut collapsed_symbol = 0u32;
+ 
+-    while let Some(key) = queue.pop() {
++    while let Some(key) = queue.pop::<SMALL>() {
+         let index = key as u32 as usize;
+         let entry = entries[index];
+         // The entry was rewritten after this key was queued, so the key is stale.
+@@ -58,7 +69,7 @@
+             leftmost = entry.right_pair_index;
+             collapsed_symbol = entry.merged_symbol;
+         }
+-        entry.rewrite_neighbours(tables, entries, queue);
++        entry.rewrite_neighbours::<SMALL>(tables, entries, queue);
+     }
+ 
+     symbols.clear();
+@@ -118,16 +129,16 @@
+ 
+     /// Queues a pair a merge created.
+     #[inline(always)]
+-    fn push(&mut self, key: u64) {
++    fn push<const SMALL: bool>(&mut self, key: u64) {
+         let n = self.hot.len();
+-        if n < SMALL_HOT {
++        if SMALL && n < SMALL_HOT {
+             self.hot.push(key);
+             if key < self.hot[0] {
+                 self.hot.swap(0, n);
+             }
+         } else {
+             // Sorting establishes heap order on the first push past the limit.
+-            if n == SMALL_HOT {
++            if SMALL && n == SMALL_HOT {
+                 self.hot.sort_unstable();
+             }
+             heappush(&mut self.hot, key);
+@@ -142,7 +153,7 @@
+ 
+     /// The lowest key of the two tiers, `None` once both are drained.
+     #[inline(always)]
+-    fn pop(&mut self) -> Option<u64> {
++    fn pop<const SMALL: bool>(&mut self) -> Option<u64> {
+         let cold_key = self
+             .cold
+             .get(self.cold_cursor)
+@@ -156,7 +167,7 @@
+             self.cold_cursor += 1;
+             Some(cold_key)
+         } else {
+-            if self.hot.len() > SMALL_HOT {
++            if !SMALL || self.hot.len() > SMALL_HOT {
+                 return Some(heappop(&mut self.hot));
+             }
+             self.hot.swap_remove(0);
+@@ -190,19 +201,19 @@
+         queue.sort_cold();
+         for i in 0..count {
+             let key = (i * 7) % 13;
+-            queue.push(key);
++            queue.push::<true>(key);
+             expected.push(Reverse(key));
+         }
+         while let Some(Reverse(key)) = expected.pop() {
+-            assert_eq!(queue.pop(), Some(key));
++            assert_eq!(queue.pop::<true>(), Some(key));
+             if key < 3 {
+-                queue.push(key + 3);
++                queue.push::<true>(key + 3);
+                 expected.push(Reverse(key + 3));
+             }
+         }
+-        assert_eq!(queue.pop(), None);
++        assert_eq!(queue.pop::<true>(), None);
+         for i in 0..count {
+-            queue.push(i);
++            queue.push::<true>(i);
+         }
+     }
+ }
+@@ -211,18 +222,18 @@
+ fn repeated_small_to_heap_transitions() {
+     let mut queue = MergeQueue::default();
+     for key in (10..18).rev() {
+-        queue.push(key);
++        queue.push::<true>(key);
+     }
+     for i in 0..32 {
+-        queue.push(i % 10);
+-        assert_eq!(queue.pop(), Some(i % 10));
+-        assert_eq!(queue.pop(), Some(10));
+-        queue.push(10);
++        queue.push::<true>(i % 10);
++        assert_eq!(queue.pop::<true>(), Some(i % 10));
++        assert_eq!(queue.pop::<true>(), Some(10));
++        queue.push::<true>(10);
+     }
+     for key in 10..18 {
+-        assert_eq!(queue.pop(), Some(key));
++        assert_eq!(queue.pop::<true>(), Some(key));
+     }
+-    assert_eq!(queue.pop(), None);
++    assert_eq!(queue.pop::<true>(), None);
+ }
+ 
+ // Binary heap vendored from `std::collections::BinaryHeap`, in min-order over a raw u64 key (rank
+@@ -299,7 +310,7 @@
+     /// Applies this entry's merge to the pairs on either side of it: each takes `merged_symbol` for
+     /// the symbol it shared with this pair, links past this entry, and queues the key of the pair
+     /// it has become.
+-    fn rewrite_neighbours(self, tables: &BpeTables, entries: &mut [Entry], queue: &mut MergeQueue) {
++    fn rewrite_neighbours<const SMALL: bool>(self, tables: &BpeTables, entries: &mut [Entry], queue: &mut MergeQueue) {
+         if self.left_pair_index != NONE {
+             // the pair to the left becomes (its own left symbol, merged_symbol)
+             let left_pair = &mut entries[self.left_pair_index as usize];
+@@ -309,7 +320,7 @@
+             left_pair.merged_symbol = (merge & ID_MASK) as u32;
+             left_pair.right_pair_index = self.right_pair_index;
+             if merge != NO_MERGE {
+-                queue.push((merge & RANK_MASK) | self.left_pair_index as u64)
++                queue.push::<SMALL>((merge & RANK_MASK) | self.left_pair_index as u64)
+             }
+         }
+ 
+@@ -322,7 +333,7 @@
+             right_pair.merged_symbol = (merge & ID_MASK) as u32;
+             right_pair.left_pair_index = self.left_pair_index;
+             if merge != NO_MERGE {
+-                queue.push((merge & RANK_MASK) | self.right_pair_index as u64)
++                queue.push::<SMALL>((merge & RANK_MASK) | self.right_pair_index as u64)
+             }
+         }
+     }

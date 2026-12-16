@@ -1,5 +1,8 @@
 # Eight inline BPE hot keys on upstream main
 
+Latest [English batch breakdown and isolation retest](batch-trace/README.md)
+holds the isolated candidate for EPYC English 16 KiB batch throughput.
+
 Follow-up: [reuse the existing hot vector](reuse/README.md). The short
 English batch loss on Kunpeng is within noise in that version. Long
 English batch throughput on EPYC still blocks a PR.

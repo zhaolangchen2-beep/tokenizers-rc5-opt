@@ -1,0 +1,32 @@
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -174,8 +174,7 @@
+     fn fold_id_keyed(&self, key: u64, hash: u64) -> Option<u32> {
+         // One probe; the foldable bit is part of the id that probe already returned. Which entries
+         // carry it was settled at load -- see `from_merge_map`.
+-        let (id, foldable) = self.vocab.get_keyed_foldable(key, hash)?;
+-        foldable.then_some(id)
++        self.vocab.get_keyed_foldable(key, hash)
+     }
+ 
+     /// Converts a word to symbols and merges it. The gate, indexed by the word's first *content*
+--- a/tokenizers/tk-encode/src/vocab/bucket_vocab_store.rs
++++ b/tokenizers/tk-encode/src/vocab/bucket_vocab_store.rs
+@@ -370,14 +370,14 @@
+     }
+ 
+     #[inline]
+-    pub(crate) fn get_keyed_foldable(&self, key: u64, hash: u64) -> Option<(u32, bool)> {
++    pub(crate) fn get_keyed_foldable(&self, key: u64, hash: u64) -> Option<u32> {
+         if self.entries.is_empty() {
+             return None;
+         }
+         let slot = self.mphf.index(&hash);
+         let e = self.entries[slot];
+-        // Same check as `get_bytes`, on the key the caller already has.
+-        (e.key == key).then_some((e.id & VOCAB_ID_MASK, e.id & FOLD_BIT != 0))
++        // Both fields are in the same entry. Combine the checks before branching.
++        ((e.key == key) & (e.id & FOLD_BIT != 0)).then_some(e.id & VOCAB_ID_MASK)
+     }
+ 
+     /// Records that this token folds to itself. Called once per entry at load, after the proof.

@@ -8,8 +8,8 @@ sys.path.insert(0, str(ROOT.parents[1]))
 from calibration import calibrated, load_repeat, load_run
 
 
-def audit(arch):
-    folder = ROOT / arch
+def audit(arch, root=ROOT):
+    folder = root / arch
     meta, rows = load_run(folder)
     old, _ = load_run(ROOT.parent / "calibrated" / arch)
     if meta["arch"] != arch or any(meta[k] != old[k] for k in
