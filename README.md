@@ -1,3 +1,5 @@
+**[Tokenizers 优化项目 · 目标、测试矩阵与当前进展](AGENTS.md)** · [Project handoff](AGENTS.md)
+
 <p align="center">
     <br>
     <img src="https://huggingface.co/landing/assets/tokenizers/tokenizers-logo.png" width="600"/>
