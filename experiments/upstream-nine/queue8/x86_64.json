@@ -1,0 +1,2229 @@
+{
+ "manifest": [
+  "d3af82048b359867dd51fd8289bf7da50999dbc54aeb7dd244bd22cbd61d634b  base-x86_64",
+  "b88f272007e52c65c647098b707e4f72954c06a62a6ee6c7bb0caaf21e38e83b  base-x86_64-ids",
+  "089f658704ff6bfa03f9455b7d346fb5b837bd0c7946cb3505776db88a717dca  base-x86_64-batch",
+  "fea621ea8a05be1f0e0958d9af2112387a5a2a545abcdbae4056e73149cc0d55  cand-x86_64",
+  "67a5dee1756e528ccb34dfc15fff9c658debb0c0770f93266f27cee3453bcd63  cand-x86_64-ids",
+  "6575dcc1c63acc5edd59b30bc00d123a12a42c567d849465ebf4633e0651a6fe  cand-x86_64-batch"
+ ],
+ "checks": {
+  "mixed-512": "ec23623c2ff71aeb3b3206254a0dcd6af52d774fa19e5cbca01a96fefb0d4750",
+  "mixed-16384": "162cab8d89f975fdee789a2b687170e50f59d72adcfb1e23c7f832f18916ad88",
+  "english-16384": "3774556388b8b962fadb143f9921b50cd60d10338c17f773ea199fcc56e5e3b4",
+  "english-262144": "1570ff33c9ea7c9dac633a3ed60ebacfbcddc24757dc7099d4b32386726ae409",
+  "chinese-512": "ce081353866565556027ec5c858a391992a58accd8240f1aea8067a43a2ba627",
+  "mixed-262144": "f0090e6acc73f4f51c5beaa5ac9127d7f18e3f22d7af4757bdbead696534b401",
+  "chinese-16384": "c062938293cd87170dfe0505d436d54665275e47a13036b9d08da7e70b3f0a2b",
+  "chinese-262144": "48b97b12ae8ef53dd207dc85ef9c36ed3f52cfc6c19423be7314b71df4d5b510",
+  "english-512": "541f4f1bc413b32f47bef296a2e83a63271357d049e39a648dd6a4d3d76cdea6"
+ },
+ "latency": [
+  {
+   "block": 0,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    333.809,
+    439.578
+   ],
+   "candidate": [
+    330.58799999999997,
+    431.358
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    3.77,
+    9.6
+   ],
+   "candidate": [
+    3.8299999999999996,
+    9.28
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    8528.417,
+    8762.276
+   ],
+   "candidate": [
+    8202.609,
+    8685.396
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    5244.4529999999995,
+    5453.323
+   ],
+   "candidate": [
+    5107.384,
+    5340.542
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    17.779999999999998,
+    26.59
+   ],
+   "candidate": [
+    17.06,
+    24.66
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    11.19,
+    17.99
+   ],
+   "candidate": [
+    10.950000000000001,
+    17.92
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    103.48,
+    182.949
+   ],
+   "candidate": [
+    101.559,
+    183.579
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    1666.972,
+    2051.069
+   ],
+   "candidate": [
+    1734.581,
+    2117.8999999999996
+   ]
+  },
+  {
+   "block": 0,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    543.898,
+    612.377
+   ],
+   "candidate": [
+    519.837,
+    592.0269999999999
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    517.717,
+    598.3670000000001
+   ],
+   "baseline": [
+    542.1080000000001,
+    633.776
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    10.96,
+    17.36
+   ],
+   "baseline": [
+    11.35,
+    18.5
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    17.01,
+    24.740000000000002
+   ],
+   "baseline": [
+    17.520000000000003,
+    25.37
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    5103.044,
+    5325.4130000000005
+   ],
+   "baseline": [
+    5291.423,
+    5486.7919999999995
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    8256.178,
+    8594.736
+   ],
+   "baseline": [
+    8603.117,
+    8832.905
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    102.39999999999999,
+    188.50900000000001
+   ],
+   "baseline": [
+    101.16,
+    175.479
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    322.398,
+    421.407
+   ],
+   "baseline": [
+    335.178,
+    424.39799999999997
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    1694.262,
+    2063.4199999999996
+   ],
+   "baseline": [
+    1699.452,
+    2031.98
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    3.8600000000000003,
+    10.21
+   ],
+   "baseline": [
+    4.1899999999999995,
+    11.2
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    5267.9839999999995,
+    5438.613
+   ],
+   "candidate": [
+    5120.1140000000005,
+    5368.783
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    333.968,
+    470.548
+   ],
+   "candidate": [
+    330.419,
+    445.228
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    11.7,
+    20.24
+   ],
+   "candidate": [
+    11.48,
+    20.01
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    8609.488,
+    8857.215999999999
+   ],
+   "candidate": [
+    8213.869,
+    8440.618
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    1688.112,
+    2415.408
+   ],
+   "candidate": [
+    1678.3919999999998,
+    2073.7400000000002
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    538.567,
+    675.8069999999999
+   ],
+   "candidate": [
+    516.8879999999999,
+    580.3069999999999
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    3.8800000000000003,
+    10.12
+   ],
+   "candidate": [
+    3.77,
+    9.959999999999999
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    17.560000000000002,
+    26.29
+   ],
+   "candidate": [
+    17.03,
+    26.16
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.13,
+    177.959
+   ],
+   "candidate": [
+    101.559,
+    178.839
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    1679.502,
+    2061.589
+   ],
+   "baseline": [
+    1687.292,
+    2048.449
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    5106.514,
+    5336.674
+   ],
+   "baseline": [
+    5271.644,
+    7428.733
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    11.52,
+    20.380000000000003
+   ],
+   "baseline": [
+    11.35,
+    18.29
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    8238.489,
+    8497.238000000001
+   ],
+   "baseline": [
+    8611.647,
+    8994.105000000001
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    3.8,
+    10.040000000000001
+   ],
+   "baseline": [
+    3.9,
+    9.47
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    514.668,
+    584.4580000000001
+   ],
+   "baseline": [
+    541.637,
+    816.456
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    320.649,
+    417.878
+   ],
+   "baseline": [
+    336.049,
+    503.918
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.239,
+    180.049
+   ],
+   "baseline": [
+    102.10000000000001,
+    180.189
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    17.05,
+    24.669999999999998
+   ],
+   "baseline": [
+    17.839,
+    26.86
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    541.597,
+    821.026
+   ],
+   "candidate": [
+    514.857,
+    584.407
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    5264.6230000000005,
+    7502.373
+   ],
+   "candidate": [
+    5084.595,
+    5326.043
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    105.289,
+    193.019
+   ],
+   "candidate": [
+    99.729,
+    176.31900000000002
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    8450.368,
+    8993.255000000001
+   ],
+   "candidate": [
+    8155.598999999999,
+    8534.938
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    1748.821,
+    2142.91
+   ],
+   "candidate": [
+    1656.811,
+    2068.97
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    17.580000000000002,
+    25.54
+   ],
+   "candidate": [
+    17.200000000000003,
+    27.47
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    11.348999999999998,
+    18.580000000000002
+   ],
+   "candidate": [
+    11.0,
+    18.02
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    333.659,
+    424.078
+   ],
+   "candidate": [
+    322.16900000000004,
+    416.20799999999997
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    4.25,
+    11.689
+   ],
+   "candidate": [
+    3.9,
+    10.59
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    5081.104,
+    5331.544
+   ],
+   "baseline": [
+    5208.714,
+    6212.189
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    521.768,
+    587.017
+   ],
+   "baseline": [
+    538.4670000000001,
+    605.317
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    322.368,
+    410.15799999999996
+   ],
+   "baseline": [
+    333.469,
+    428.568
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    1688.462,
+    2061.9
+   ],
+   "baseline": [
+    1683.472,
+    2044.58
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    8246.079,
+    8497.568000000001
+   ],
+   "baseline": [
+    8603.657000000001,
+    10884.545
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    11.120000000000001,
+    18.59
+   ],
+   "baseline": [
+    11.37,
+    18.41
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    3.8500000000000005,
+    9.72
+   ],
+   "baseline": [
+    3.8500000000000005,
+    9.27
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    17.39,
+    31.49
+   ],
+   "baseline": [
+    17.5,
+    25.299999999999997
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.959,
+    179.94899999999998
+   ],
+   "baseline": [
+    101.199,
+    176.779
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    11.290000000000001,
+    17.749
+   ],
+   "candidate": [
+    11.17,
+    20.040000000000003
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    4.0,
+    9.67
+   ],
+   "candidate": [
+    3.8500000000000005,
+    9.72
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    334.81899999999996,
+    424.41700000000003
+   ],
+   "candidate": [
+    326.75800000000004,
+    425.488
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    8531.037999999999,
+    10343.349
+   ],
+   "candidate": [
+    8215.109,
+    8414.588
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    540.538,
+    616.2570000000001
+   ],
+   "candidate": [
+    513.268,
+    582.2270000000001
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    1697.971,
+    2028.939
+   ],
+   "candidate": [
+    1684.732,
+    3165.995
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    104.9,
+    188.399
+   ],
+   "candidate": [
+    111.93900000000001,
+    206.619
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    17.93,
+    28.57
+   ],
+   "candidate": [
+    17.35,
+    28.74
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    5382.273,
+    5562.652
+   ],
+   "candidate": [
+    5171.294,
+    5425.2429999999995
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    5176.754000000001,
+    5413.873
+   ],
+   "baseline": [
+    5452.033,
+    7840.091
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    17.31,
+    27.64
+   ],
+   "baseline": [
+    18.419999999999998,
+    27.7
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    1767.072,
+    2147.779
+   ],
+   "baseline": [
+    1703.981,
+    2043.7889999999998
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    4.21,
+    11.32
+   ],
+   "baseline": [
+    4.149,
+    10.639
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    535.038,
+    647.676
+   ],
+   "baseline": [
+    540.917,
+    632.527
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    8490.148,
+    10285.089
+   ],
+   "baseline": [
+    8593.227,
+    8878.386
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    11.430000000000001,
+    19.110000000000003
+   ],
+   "baseline": [
+    11.389999999999999,
+    18.22
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    321.218,
+    415.27799999999996
+   ],
+   "baseline": [
+    331.628,
+    429.818
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    103.28999999999999,
+    188.399
+   ],
+   "baseline": [
+    101.50899999999999,
+    176.87900000000002
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.60900000000001,
+    184.729
+   ],
+   "candidate": [
+    101.649,
+    185.639
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    3.84,
+    9.4
+   ],
+   "candidate": [
+    3.8299999999999996,
+    9.37
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    11.8,
+    21.889999999999997
+   ],
+   "candidate": [
+    11.09,
+    17.64
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    5272.623,
+    5488.903
+   ],
+   "candidate": [
+    5085.664,
+    5328.294
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    331.318,
+    430.708
+   ],
+   "candidate": [
+    320.089,
+    416.798
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    538.807,
+    597.197
+   ],
+   "candidate": [
+    517.347,
+    579.937
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    1668.0620000000001,
+    2069.98
+   ],
+   "candidate": [
+    1711.221,
+    2065.489
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "baseline": [
+    8523.387,
+    8789.566
+   ],
+   "candidate": [
+    8199.799,
+    8685.627
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "baseline": [
+    17.759999999999998,
+    26.1
+   ],
+   "candidate": [
+    17.25,
+    29.31
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "english",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    3.87,
+    10.07
+   ],
+   "baseline": [
+    3.89,
+    9.799999999999999
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "chinese",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    518.408,
+    600.987
+   ],
+   "baseline": [
+    539.487,
+    708.707
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "chinese",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    17.240000000000002,
+    25.779
+   ],
+   "baseline": [
+    17.560000000000002,
+    24.93
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "chinese",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    8290.518,
+    8597.947999999999
+   ],
+   "baseline": [
+    8568.928,
+    8802.337
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "mixed",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    5138.134,
+    5430.903
+   ],
+   "baseline": [
+    5293.853999999999,
+    5501.652
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "english",
+   "bytes": 262144,
+   "samples": 18,
+   "candidate": [
+    1677.632,
+    2053.7200000000003
+   ],
+   "baseline": [
+    1700.821,
+    2021.2099999999998
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.5,
+    183.599
+   ],
+   "baseline": [
+    102.21900000000001,
+    178.60999999999999
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "mixed",
+   "bytes": 512,
+   "samples": 1000,
+   "candidate": [
+    10.979,
+    16.84
+   ],
+   "baseline": [
+    11.33,
+    17.91
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "mixed",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    324.788,
+    424.038
+   ],
+   "baseline": [
+    333.44800000000004,
+    427.008
+   ]
+  }
+ ],
+ "batch": {
+  "base-1": [
+   "chinese 512 250 131057 18840346",
+   "chinese 16384 62 1032777 37154649",
+   "chinese 262144 3 801840 27986363",
+   "english 512 250 118404 5029946",
+   "english 16384 62 908162 9523189",
+   "english 262144 3 697878 6262200",
+   "mixed 512 250 130203 12525542",
+   "mixed 16384 62 1005121 24430990",
+   "mixed 262144 3 778361 17362826"
+  ],
+  "base-8": [
+   "chinese 512 250 131057 19090443",
+   "chinese 16384 62 1032777 37879867",
+   "chinese 262144 3 801840 28763340",
+   "english 512 250 118404 4581058",
+   "english 16384 62 908162 10116538",
+   "english 262144 3 697878 6266500",
+   "mixed 512 250 130203 12475130",
+   "mixed 16384 62 1005121 24309785",
+   "mixed 262144 3 778361 17822812"
+  ],
+  "cand-5": [
+   "chinese 512 250 131057 19090182",
+   "chinese 16384 62 1032777 37109278",
+   "chinese 262144 3 801840 28572500",
+   "english 512 250 118404 4478568",
+   "english 16384 62 908162 9596412",
+   "english 262144 3 697878 6325800",
+   "mixed 512 250 130203 12873174",
+   "mixed 16384 62 1005121 24401278",
+   "mixed 262144 3 778361 16958496"
+  ],
+  "base-6": [
+   "chinese 512 250 131057 19157351",
+   "chinese 16384 62 1032777 37106676",
+   "chinese 262144 3 801840 28590470",
+   "english 512 250 118404 4475351",
+   "english 16384 62 908162 9486505",
+   "english 262144 3 697878 6256509",
+   "mixed 512 250 130203 13678507",
+   "mixed 16384 62 1005121 23839580",
+   "mixed 262144 3 778361 17229977"
+  ],
+  "base-3": [
+   "chinese 512 250 131057 19079433",
+   "chinese 16384 62 1032777 37102390",
+   "chinese 262144 3 801840 28566241",
+   "english 512 250 118404 4621653",
+   "english 16384 62 908162 9417463",
+   "english 262144 3 697878 6513308",
+   "mixed 512 250 130203 13034480",
+   "mixed 16384 62 1005121 23775064",
+   "mixed 262144 3 778361 17415445"
+  ],
+  "cand-7": [
+   "chinese 512 250 131057 19271611",
+   "chinese 16384 62 1032777 36695832",
+   "chinese 262144 3 801840 27794424",
+   "english 512 250 118404 4692115",
+   "english 16384 62 908162 9493131",
+   "english 262144 3 697878 6410628",
+   "mixed 512 250 130203 12336289",
+   "mixed 16384 62 1005121 23586096",
+   "mixed 262144 3 778361 17623203"
+  ],
+  "cand-1": [
+   "chinese 512 250 131057 18895571",
+   "chinese 16384 62 1032777 37705806",
+   "chinese 262144 3 801840 28592310",
+   "english 512 250 118404 4459076",
+   "english 16384 62 908162 9703556",
+   "english 262144 3 697878 6292380",
+   "mixed 512 250 130203 12360164",
+   "mixed 16384 62 1005121 23867882",
+   "mixed 262144 3 778361 17097686"
+  ],
+  "base-5": [
+   "chinese 512 250 131057 19305546",
+   "chinese 16384 62 1032777 37434826",
+   "chinese 262144 3 801840 28542609",
+   "english 512 250 118404 4508441",
+   "english 16384 62 908162 9924451",
+   "english 262144 3 697878 6309609",
+   "mixed 512 250 130203 12971780",
+   "mixed 16384 62 1005121 24110441",
+   "mixed 262144 3 778361 17191896"
+  ],
+  "cand-2": [
+   "chinese 512 250 131057 19728422",
+   "chinese 16384 62 1032777 36807918",
+   "chinese 262144 3 801840 27341786",
+   "english 512 250 118404 4500592",
+   "english 16384 62 908162 9474631",
+   "english 262144 3 697878 6208769",
+   "mixed 512 250 130203 12771939",
+   "mixed 16384 62 1005121 24063083",
+   "mixed 262144 3 778361 17068995"
+  ],
+  "cand-6": [
+   "chinese 512 250 131057 18540266",
+   "chinese 16384 62 1032777 36874393",
+   "chinese 262144 3 801840 27928005",
+   "english 512 250 118404 4525417",
+   "english 16384 62 908162 9459178",
+   "english 262144 3 697878 6319920",
+   "mixed 512 250 130203 12523355",
+   "mixed 16384 62 1005121 24430690",
+   "mixed 262144 3 778361 16878697"
+  ],
+  "cand-0": [
+   "chinese 512 250 131057 18659474",
+   "chinese 16384 62 1032777 38326290",
+   "chinese 262144 3 801840 27749925",
+   "english 512 250 118404 4421607",
+   "english 16384 62 908162 9618326",
+   "english 262144 3 697878 6328388",
+   "mixed 512 250 130203 12436258",
+   "mixed 16384 62 1005121 24470685",
+   "mixed 262144 3 778361 17224945"
+  ],
+  "base-2": [
+   "chinese 512 250 131057 19415482",
+   "chinese 16384 62 1032777 37233708",
+   "chinese 262144 3 801840 28657150",
+   "english 512 250 118404 4691422",
+   "english 16384 62 908162 9795626",
+   "english 262144 3 697878 6268210",
+   "mixed 512 250 130203 12517879",
+   "mixed 16384 62 1005121 24656450",
+   "mixed 262144 3 778361 17107267"
+  ],
+  "cand-4": [
+   "chinese 512 250 131057 19030070",
+   "chinese 16384 62 1032777 38590444",
+   "chinese 262144 3 801840 28457060",
+   "english 512 250 118404 4586062",
+   "english 16384 62 908162 10716138",
+   "english 262144 3 697878 6343688",
+   "mixed 512 250 130203 12500231",
+   "mixed 16384 62 1005121 24242571",
+   "mixed 262144 3 778361 17104765"
+  ],
+  "cand-8": [
+   "chinese 512 250 131057 19122941",
+   "chinese 16384 62 1032777 36905313",
+   "chinese 262144 3 801840 27472445",
+   "english 512 250 118404 4345103",
+   "english 16384 62 908162 9542506",
+   "english 262144 3 697878 6299929",
+   "mixed 512 250 130203 12437882",
+   "mixed 16384 62 1005121 25013229",
+   "mixed 262144 3 778361 21514915"
+  ],
+  "base-9": [
+   "chinese 512 250 131057 18975775",
+   "chinese 16384 62 1032777 37403450",
+   "chinese 262144 3 801840 29555296",
+   "english 512 250 118404 4893268",
+   "english 16384 62 908162 12403201",
+   "english 262144 3 697878 6475889",
+   "mixed 512 250 130203 13532720",
+   "mixed 16384 62 1005121 24654290",
+   "mixed 262144 3 778361 18557949"
+  ],
+  "base-4": [
+   "chinese 512 250 131057 18880805",
+   "chinese 16384 62 1032777 37015178",
+   "chinese 262144 3 801840 28234812",
+   "english 512 250 118404 4545774",
+   "english 16384 62 908162 9446792",
+   "english 262144 3 697878 6196029",
+   "mixed 512 250 130203 12489091",
+   "mixed 16384 62 1005121 23972170",
+   "mixed 262144 3 778361 17617464"
+  ],
+  "base-7": [
+   "chinese 512 250 131057 18893427",
+   "chinese 16384 62 1032777 39306529",
+   "chinese 262144 3 801840 27975593",
+   "english 512 250 118404 4533721",
+   "english 16384 62 908162 9657834",
+   "english 262144 3 697878 6219810",
+   "mixed 512 250 130203 12704969",
+   "mixed 16384 62 1005121 24441776",
+   "mixed 262144 3 778361 17308945"
+  ],
+  "cand-3": [
+   "chinese 512 250 131057 18649633",
+   "chinese 16384 62 1032777 36997717",
+   "chinese 262144 3 801840 28847899",
+   "english 512 250 118404 4540900",
+   "english 16384 62 908162 9500167",
+   "english 262144 3 697878 6319289",
+   "mixed 512 250 130203 12907516",
+   "mixed 16384 62 1005121 23900453",
+   "mixed 262144 3 778361 16997877"
+  ],
+  "base-0": [
+   "chinese 512 250 131057 18738869",
+   "chinese 16384 62 1032777 37075162",
+   "chinese 262144 3 801840 28079143",
+   "english 512 250 118404 4323008",
+   "english 16384 62 908162 9585394",
+   "english 262144 3 697878 6516078",
+   "mixed 512 250 130203 12339951",
+   "mixed 16384 62 1005121 23919232",
+   "mixed 262144 3 778361 16963426"
+  ],
+  "cand-9": [
+   "chinese 512 250 131057 19320560",
+   "chinese 16384 62 1032777 37059896",
+   "chinese 262144 3 801840 28419902",
+   "english 512 250 118404 4567907",
+   "english 16384 62 908162 9506029",
+   "english 262144 3 697878 6311799",
+   "mixed 512 250 130203 12483046",
+   "mixed 16384 62 1005121 23900837",
+   "mixed 262144 3 778361 17082208"
+  ]
+ },
+ "encode": {
+  "base": [
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024101,
+     "total_characters": 379900,
+     "corpus": "chinese",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "53e89a761a80ee4b",
+      "total_tokens_produced": 257805,
+      "mbps": 4.3844208788479175
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "53e89a761a80ee4b",
+      "total_tokens_produced": 257805,
+      "mbps": 28.620950558617913
+     }
+    ]
+   },
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024000,
+     "total_characters": 1019948,
+     "corpus": "english",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "bc6ae8b9da1df10d",
+      "total_tokens_produced": 232647,
+      "mbps": 3.7320468245404874
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "bc6ae8b9da1df10d",
+      "total_tokens_produced": 232647,
+      "mbps": 127.18928370251464
+     }
+    ]
+   },
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024048,
+     "total_characters": 701705,
+     "corpus": "mixed",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "57bfab40d6b51648",
+      "total_tokens_produced": 253588,
+      "mbps": 3.643564540749874
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "57bfab40d6b51648",
+      "total_tokens_produced": 253588,
+      "mbps": 45.1269993508414
+     }
+    ]
+   }
+  ],
+  "cand": [
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024101,
+     "total_characters": 379900,
+     "corpus": "chinese",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "53e89a761a80ee4b",
+      "total_tokens_produced": 257805,
+      "mbps": 4.458029501230868
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "53e89a761a80ee4b",
+      "total_tokens_produced": 257805,
+      "mbps": 29.983512690656923
+     }
+    ]
+   },
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024000,
+     "total_characters": 1019948,
+     "corpus": "english",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "bc6ae8b9da1df10d",
+      "total_tokens_produced": 232647,
+      "mbps": 3.8343594979146114
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "bc6ae8b9da1df10d",
+      "total_tokens_produced": 232647,
+      "mbps": 129.1414100506317
+     }
+    ]
+   },
+   {
+    "dataset_metadata": {
+     "file_size_bytes": 1024048,
+     "total_characters": 701705,
+     "corpus": "mixed",
+     "model": "qwen25",
+     "reps": 5,
+     "warmup": true
+    },
+    "results": [
+     {
+      "tokenizer_name": "hf-tokenizers",
+      "verified": true,
+      "ids_hash": "57bfab40d6b51648",
+      "total_tokens_produced": 253588,
+      "mbps": 3.6834936466747275
+     },
+     {
+      "tokenizer_name": "pipeline",
+      "verified": true,
+      "ids_hash": "57bfab40d6b51648",
+      "total_tokens_produced": 253588,
+      "mbps": 47.40099017655574
+     }
+    ]
+   }
+  ]
+ },
+ "repeat": [
+  {
+   "block": 0,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.119,
+    189.359
+   ],
+   "baseline": [
+    100.72,
+    183.779
+   ]
+  },
+  {
+   "block": 1,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    100.52000000000001,
+    179.47899999999998
+   ],
+   "candidate": [
+    100.19,
+    175.129
+   ]
+  },
+  {
+   "block": 2,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.35900000000001,
+    186.759
+   ],
+   "baseline": [
+    102.78,
+    178.56900000000002
+   ]
+  },
+  {
+   "block": 3,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    100.77,
+    175.889
+   ],
+   "candidate": [
+    102.529,
+    184.91899999999998
+   ]
+  },
+  {
+   "block": 4,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    99.96,
+    174.809
+   ],
+   "baseline": [
+    101.85,
+    189.009
+   ]
+  },
+  {
+   "block": 5,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.359,
+    187.47899999999998
+   ],
+   "candidate": [
+    101.39,
+    186.97
+   ]
+  },
+  {
+   "block": 6,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    103.68900000000001,
+    211.03
+   ],
+   "baseline": [
+    102.08999999999999,
+    183.32999999999998
+   ]
+  },
+  {
+   "block": 7,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.21000000000001,
+    174.41
+   ],
+   "candidate": [
+    100.789,
+    178.56900000000002
+   ]
+  },
+  {
+   "block": 8,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.27,
+    177.419
+   ],
+   "baseline": [
+    101.629,
+    177.189
+   ]
+  },
+  {
+   "block": 9,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.37,
+    181.45999999999998
+   ],
+   "candidate": [
+    101.69,
+    179.319
+   ]
+  },
+  {
+   "block": 10,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.00999999999999,
+    179.159
+   ],
+   "baseline": [
+    101.419,
+    178.099
+   ]
+  },
+  {
+   "block": 11,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.799,
+    178.059
+   ],
+   "candidate": [
+    100.77900000000001,
+    176.779
+   ]
+  },
+  {
+   "block": 12,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.62,
+    179.02
+   ],
+   "baseline": [
+    101.809,
+    176.949
+   ]
+  },
+  {
+   "block": 13,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.66,
+    179.399
+   ],
+   "candidate": [
+    103.04,
+    186.44899999999998
+   ]
+  },
+  {
+   "block": 14,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.289,
+    177.179
+   ],
+   "baseline": [
+    99.97000000000001,
+    179.089
+   ]
+  },
+  {
+   "block": 15,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    103.01899999999999,
+    182.41899999999998
+   ],
+   "candidate": [
+    101.66999999999999,
+    177.91899999999998
+   ]
+  },
+  {
+   "block": 16,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    99.17,
+    178.92
+   ],
+   "baseline": [
+    102.08,
+    178.099
+   ]
+  },
+  {
+   "block": 17,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    100.92999999999999,
+    177.659
+   ],
+   "candidate": [
+    103.06,
+    183.31900000000002
+   ]
+  },
+  {
+   "block": 18,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    102.0,
+    184.179
+   ],
+   "baseline": [
+    101.619,
+    181.189
+   ]
+  },
+  {
+   "block": 19,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    103.04,
+    278.549
+   ],
+   "candidate": [
+    102.54899999999999,
+    182.949
+   ]
+  },
+  {
+   "block": 20,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    100.71000000000001,
+    176.889
+   ],
+   "baseline": [
+    101.61,
+    183.43
+   ]
+  },
+  {
+   "block": 21,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.96000000000001,
+    180.189
+   ],
+   "candidate": [
+    102.67,
+    180.149
+   ]
+  },
+  {
+   "block": 22,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.33,
+    177.639
+   ],
+   "baseline": [
+    104.229,
+    186.969
+   ]
+  },
+  {
+   "block": 23,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.75,
+    182.20000000000002
+   ],
+   "candidate": [
+    100.95899999999999,
+    177.059
+   ]
+  },
+  {
+   "block": 24,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    104.25999999999999,
+    185.75
+   ],
+   "baseline": [
+    100.83,
+    177.059
+   ]
+  },
+  {
+   "block": 25,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.809,
+    178.93
+   ],
+   "candidate": [
+    101.709,
+    185.60899999999998
+   ]
+  },
+  {
+   "block": 26,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    100.219,
+    182.179
+   ],
+   "baseline": [
+    100.79899999999999,
+    178.50900000000001
+   ]
+  },
+  {
+   "block": 27,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.989,
+    181.799
+   ],
+   "candidate": [
+    101.92999999999999,
+    180.309
+   ]
+  },
+  {
+   "block": 28,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    102.99,
+    181.74900000000002
+   ],
+   "baseline": [
+    101.069,
+    183.649
+   ]
+  },
+  {
+   "block": 29,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.75,
+    182.999
+   ],
+   "candidate": [
+    99.379,
+    178.249
+   ]
+  },
+  {
+   "block": 30,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.5,
+    179.379
+   ],
+   "baseline": [
+    102.67,
+    181.679
+   ]
+  },
+  {
+   "block": 31,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.139,
+    179.80900000000003
+   ],
+   "candidate": [
+    101.529,
+    178.069
+   ]
+  },
+  {
+   "block": 32,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    102.47,
+    177.529
+   ],
+   "baseline": [
+    101.36,
+    176.70000000000002
+   ]
+  },
+  {
+   "block": 33,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.229,
+    178.279
+   ],
+   "candidate": [
+    101.489,
+    184.649
+   ]
+  },
+  {
+   "block": 34,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    103.20899999999999,
+    192.479
+   ],
+   "baseline": [
+    102.169,
+    185.66899999999998
+   ]
+  },
+  {
+   "block": 35,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.82900000000001,
+    179.16899999999998
+   ],
+   "candidate": [
+    102.24,
+    179.319
+   ]
+  },
+  {
+   "block": 36,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    101.63,
+    177.909
+   ],
+   "baseline": [
+    101.189,
+    178.129
+   ]
+  },
+  {
+   "block": 37,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    102.169,
+    179.549
+   ],
+   "candidate": [
+    102.469,
+    180.94899999999998
+   ]
+  },
+  {
+   "block": 38,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "candidate": [
+    105.759,
+    180.63899999999998
+   ],
+   "baseline": [
+    101.65,
+    184.119
+   ]
+  },
+  {
+   "block": 39,
+   "corpus": "english",
+   "bytes": 16384,
+   "samples": 250,
+   "baseline": [
+    101.889,
+    178.749
+   ],
+   "candidate": [
+    101.71900000000001,
+    178.18900000000002
+   ]
+  }
+ ]
+}
