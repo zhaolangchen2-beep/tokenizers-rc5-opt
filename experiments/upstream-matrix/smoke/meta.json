@@ -1,0 +1,23 @@
+{
+  "arch": "x86_64",
+  "cpu": 80,
+  "host": "AMD EPYC 9654",
+  "os": "openEuler 24.03 (LTS-SP3)",
+  "base": "c5665e3c13f381d2cf619152d984951c3b2fa86e",
+  "candidate": "88ce0c2100ba7bf97a12c372a161035026f9473a",
+  "build": "Rust 1.100.1 release x86_64-unknown-linux-gnu tokbench 76d9f254",
+  "smoke": true,
+  "inputs": {
+    "fixtures/chinese.txt": "bb23e89d06cd374d3c2d912a6bcd251ee0ab3aaf25817cc67b8c90691b152318",
+    "fixtures/english.txt": "dc2e95bb6adaaa6a8b1008b0175bdcd40435ff8af871f22412aaa6d68378d196",
+    "models/gpt2/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6"
+  },
+  "binaries": {
+    "A/tokbench": "d3af82048b359867dd51fd8289bf7da50999dbc54aeb7dd244bd22cbd61d634b",
+    "A/long_run": "f7f223d0a442d5ed19f7def946e61e9b2627b715f4fc17542765aa55cba2a00b",
+    "B/tokbench": "0e8bfe441d6f46bb67f6d8315868e9d9828dc3ce7b68640e6f0d080ceb4d8427",
+    "B/long_run": "6a3e923b3ec87b4ee5ec7e8fb2261da820db9f31378bb2e27337b0f3dc94c73c",
+    "C/tokbench": "48ccc57a96cf4d81b9d32b95781d16b9219244badf9b9bbfc0e0a056ba564fde",
+    "C/long_run": "f7f223d0a442d5ed19f7def946e61e9b2627b715f4fc17542765aa55cba2a00b"
+  }
+}

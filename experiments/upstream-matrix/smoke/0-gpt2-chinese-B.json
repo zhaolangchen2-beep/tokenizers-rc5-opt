@@ -1,0 +1,86 @@
+{
+  "dataset_metadata": {
+    "file_size_bytes": 1024101,
+    "total_characters": 379900,
+    "corpus": "chinese",
+    "model": "gpt2",
+    "reps": 5,
+    "warmup": true
+  },
+  "results": [
+    {
+      "tokenizer_name": "hf-tokenizers",
+      "total_tokens_produced": 737407,
+      "mean_execution_time_seconds": 0.034111332,
+      "engine_version": "0.23.1",
+      "engine_lang": "rust",
+      "engine_class": "native",
+      "also_computes": "byte offsets, word ids, attention mask",
+      "internally_parallel": false,
+      "load_ms": 51.358038,
+      "mbps": 4.581148384540601,
+      "ns_per_byte": 208.17363603075796,
+      "ids_hash": "4f4eab89e79b8f07",
+      "verified": true
+    },
+    {
+      "tokenizer_name": "pipeline",
+      "total_tokens_produced": 737407,
+      "mean_execution_time_seconds": 0.002547536,
+      "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+      "engine_lang": "rust",
+      "engine_class": "native",
+      "also_computes": "",
+      "internally_parallel": false,
+      "load_ms": 96.804188,
+      "mbps": 61.34126210044848,
+      "ns_per_byte": 15.547027950689612,
+      "ids_hash": "4f4eab89e79b8f07",
+      "verified": true
+    }
+  ],
+  "runs": [
+    {
+      "dataset_metadata": {
+        "file_size_bytes": 1024101,
+        "total_characters": 379900,
+        "corpus": "chinese",
+        "model": "gpt2",
+        "reps": 5,
+        "warmup": true
+      },
+      "results": [
+        {
+          "tokenizer_name": "hf-tokenizers",
+          "total_tokens_produced": 737407,
+          "mean_execution_time_seconds": 0.034111332,
+          "engine_version": "0.23.1",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "byte offsets, word ids, attention mask",
+          "internally_parallel": false,
+          "load_ms": 51.358038,
+          "mbps": 4.581148384540601,
+          "ns_per_byte": 208.17363603075796,
+          "ids_hash": "4f4eab89e79b8f07",
+          "verified": true
+        },
+        {
+          "tokenizer_name": "pipeline",
+          "total_tokens_produced": 737407,
+          "mean_execution_time_seconds": 0.002547536,
+          "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "",
+          "internally_parallel": false,
+          "load_ms": 96.804188,
+          "mbps": 61.34126210044848,
+          "ns_per_byte": 15.547027950689612,
+          "ids_hash": "4f4eab89e79b8f07",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}

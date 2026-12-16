@@ -1,4 +1,8 @@
-# Nine-cell screen for upstream tokenizer changes
+# Qwen regression gate for upstream tokenizer changes
+
+Start with the [cross-model performance matrix](../upstream-matrix/README.md).
+This directory supplies its nine-case Qwen regression gate. For current
+queue results see the [isolated queue retest](queue8/batch-trace/README.md).
 
 See the [eight-key hot queue experiment](queue8/README.md) for the dual-host
 run against upstream c5665e3c, including native batch results and ID checks.
