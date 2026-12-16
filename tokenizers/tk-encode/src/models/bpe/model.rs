@@ -195,13 +195,23 @@ impl BPE {
         let gate: u16 = self.byte_to_gate[bytes[content_start(bytes)] as usize];
 
         if sequence.len() > gate as usize {
-            // conversion writes the entries and cold keys directly: no intermediate symbol array
-            self.convert_queue(sequence, symbols, queue_scratch);
-            merge_with_queue(&self.tables, symbols, queue_scratch);
+            self.merge_long_word(sequence, symbols, queue_scratch);
         } else {
             let first_merge = self.convert_multipass(sequence, symbols);
             merge_multipass(&self.tables, symbols, first_merge);
         }
+    }
+
+    // Keep queue construction and merging out of the short-word path.
+    #[inline(never)]
+    fn merge_long_word(
+        &self,
+        sequence: &str,
+        symbols: &mut Vec<u32>,
+        scratch: &mut QueueScratch,
+    ) {
+        self.convert_queue(sequence, symbols, scratch);
+        merge_with_queue(&self.tables, symbols, scratch);
     }
 }
 
