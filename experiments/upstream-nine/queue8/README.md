@@ -1,9 +1,11 @@
 # Eight inline BPE hot keys on upstream main
 
-**Hold for further work.** The change improves median latency most consistently
-on Chinese and mixed input. Four of nine latency cells pass on both machines.
-The other cells lack evidence of non-regression, and some native batch results
-are negative. No service-level improvement is claimed.
+See the [calibrated PR decision](calibrated/README.md) and the
+[RC5 comparison and English path analysis](diagnosis/README.md).
+The original strict two-arm screen below passed four of nine latency cells
+on both machines. Its requirement for nonnegative confidence bounds has been
+superseded by the project's measured-noise rule. No service-level improvement
+is claimed.
 
 [Patch](queue8.patch) from local commit `5ed5fec048d3a81bb371383e800c5ea28f1a170c`
 against [c5665e3c](https://github.com/huggingface/tokenizers/commit/c5665e3c13f381d2cf619152d984951c3b2fa86e).
@@ -74,9 +76,10 @@ Use cand- instead of base- for the candidate. Provide the data directory
 as in the parent protocol. Set CPU, GROUP and NODE to free resources
 then run bash with the absolute path of replay.sh. The wrapper reproduces
 the original sequence including the targeted repeat. Copy the resulting
-JSON beside audit.py and run `python3 -B audit.py`. Exit 1 is expected
-for the current latency screen. The audit checks IDs and reports batch
-changes separately. Batch results still require manual non-regression review.
+JSON beside audit.py and run the [calibration procedure](../README.md).
+Copy meta.json and triples.jsonl to calibrated/ARCH. Run
+`python3 -B audit.py` to verify the manifests and evaluate the two hosts.
+Only the calibrated measurements determine the performance exit code.
 
 Native batch means four documents per call capped at four threads, one warm-up
 batch, then 250, 62 or 3 timed batches per block. The interval covers

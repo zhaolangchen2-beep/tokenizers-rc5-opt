@@ -4,12 +4,48 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from itertools import permutations
 
 from matrix import chunks, SIZES
 from report import report
+from calibration import CELLS, metric, calibrated
 
 
 class GateTests(unittest.TestCase):
+    def test_noise(self):
+        rows = [{"A": [100, 200, 100, 4], "C": [102, 202, 102, 4],
+                 "B": [101, 210, 105, 4]} for _ in range(12)]
+        self.assertEqual(metric(rows, 0)[-1], "pass")
+        self.assertEqual(metric(rows, 1)[-1], "regression")
+        self.assertEqual(metric(rows, 2)[-1], "regression")
+        for r in rows[:5]:
+            r["B"][1] = 190
+        self.assertEqual(metric(rows, 1)[-1], "repeat")
+
+    def test_balanced_matrix(self):
+        rows = [dict(block=i, order="".join(order),
+                     rows={k: {a: [100, 200, 100, 4] for a in order} for k in CELLS})
+                for i, order in enumerate(list(permutations("ABC")) * 2)]
+        self.assertTrue(calibrated(rows, lambda _: None))
+        extra = [dict(block=r["block"], order=r["order"],
+                      rows={k: {arm: [100, 4] for arm in "ABC"} for k in CELLS})
+                 for r in rows]
+        self.assertTrue(calibrated(rows, lambda _: None, extra))
+        extra[1]["rows"]["mixed-512"]["A"][1] = 3
+        with self.assertRaises(ValueError):
+            calibrated(rows, repeat=extra)
+        for row in rows:
+            row["rows"]["english-512"]["B"][2] += 1
+        self.assertFalse(calibrated(rows, lambda _: None))
+        rows[0]["rows"]["english-512"]["B"][3] += 1
+        with self.assertRaises(ValueError):
+            calibrated(rows)
+        del rows[0]["rows"]["english-512"]
+        with self.assertRaises(ValueError):
+            calibrated(rows)
+        with self.assertRaises(ValueError):
+            calibrated(rows[1:])
+
     def test_utf8_chunks(self):
         text = "中文ABC🙂" * 100
         parts = list(chunks(text))

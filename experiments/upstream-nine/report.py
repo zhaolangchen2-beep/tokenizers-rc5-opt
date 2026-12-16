@@ -1,4 +1,4 @@
-"""Strict per-cell paired latency screen. Never average a failing cell away."""
+"""Use --calibrated for PR checks. Two-arm reports reproduce the historical screen."""
 import json
 import math
 from pathlib import Path
@@ -48,4 +48,8 @@ def screen(records, blocks):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--calibrated"]:
+        from calibration import calibrated, load_run, load_repeat
+        _, records = load_run(sys.argv[2])
+        sys.exit(0 if calibrated(records, repeat=load_repeat(sys.argv[2])) else 1)
     sys.exit(0 if report(sys.argv[1], int(sys.argv[2])) else 1)

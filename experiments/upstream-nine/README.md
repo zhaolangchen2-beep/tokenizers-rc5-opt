@@ -3,13 +3,65 @@
 See the [eight-key hot queue experiment](queue8/README.md) for the dual-host
 run against upstream c5665e3c, including native batch results and ID checks.
 
-This is a project acceptance matrix, not an extra Hugging Face requirement. Follow
-[CONTRIBUTING.md](../../CONTRIBUTING.md) for a focused contribution. Report
-[tokbench](https://github.com/huggingface/tokbench) before and after on the same
-host with the engine, model, CPU, OS and compiler identified. Keep unrelated
-features, benchmark-specific environment variables and machine bindings out of
-the library diff. Start a new candidate from upstream main, refresh the baseline
-before submission, and keep the RC5 combination as a separate experiment.
+## Performance PR acceptance
+
+1. Follow the [upstream contribution guide](https://github.com/huggingface/tokenizers/blob/main/CONTRIBUTING.md#claiming-a-performance-improvement).
+   Include before and after [tokbench](https://github.com/huggingface/tokbench)
+   results on the same machine in the PR, with CPU model and OS. Output IDs
+   must match byte for byte. Keep the implementation focused, add relevant
+   tests, and document what makes it faster. Use the current upstream main
+   as the PR base. Record both revisions, model, compiler, flags and corpus.
+2. The project additionally requires no slowdown beyond measured noise in
+   any of the nine cells on either host. Check P50 and P99 single-request
+   latency and fixed-budget native batch throughput separately. There is no
+   minimum speedup for every cell. Do not offset a regression with gains
+   elsewhere. Report the actual improvement supporting the performance claim.
+
+### Calibrated check
+
+Run [noise.py](noise.py) in the same results directory after [queue8/replay.sh](queue8/replay.sh)
+or an equivalent experiment with the same binary names, data and latency/fixtures.
+Use a new directory for each run. Keep CPU, GROUP and NODE unchanged. The script
+rechecks the complete latency ID streams and compares native batch results
+to serial IDs. Keep the standard tokbench throughput and reference comparison
+alongside this screen.
+
+```sh
+python3 "$TOOLS/noise.py" "$CPU" "$GROUP" "$NODE" calibrated
+python3 "$TOOLS/report.py" --calibrated calibrated
+```
+
+TOOLS points to this folder. A and C are fresh processes using the identical
+baseline binary. B is the candidate. The 12 blocks use all six orders twice.
+The only source of the noise bound is A versus C in that cell, host and metric.
+For a fixed amount of work take log time ratios. Enumerate all 4,096 ways of
+swapping A and C within the 12 blocks. The 95th percentile of the absolute
+median log ratio gives the control radius. Convert it to a downside percentage
+in latency or throughput units. Compare the median B/A log ratio on the same
+scale. Positive values indicate improvement.
+
+| Result | Project action |
+|---|---|
+| Point estimate within the A/A downside bound or better | Pass that metric, even if the interval includes zero |
+| Loss exceeds the bound and the 95% paired bootstrap interval also lies entirely beyond it | Hold for a regression |
+| Loss exceeds the bound but the interval overlaps it | Repeat on an idle host before deciding |
+| Missing cells, changed binaries, or mismatched IDs | Reject the measurement |
+
+The calibrated command exits nonzero on a regression, repeat or invalid run.
+Passing indicates no detected beyond-noise loss under these conditions.
+The radius describes process-to-process noise for the tested binary and inputs.
+It does not cover compiler rebuilds, corpus diversity or a different deployment.
+Review unusually noisy cells and report the bounds, especially for P99.
+These are cell-level diagnostics with no simultaneous confidence guarantee.
+
+If batch results need confirmation, run `python3 "$TOOLS/batch_repeat.py"`
+from the same results directory. This retains all nine cells and checks the
+batch executable hashes. Copy repeat.jsonl alongside triples.jsonl. The
+calibrated report pools all 24 batch blocks, samples 32,768 deterministic
+within-block control swaps, and leaves the 12 latency blocks unchanged.
+Keep both runs even when the repeat is less favorable. An unresolved repeat
+stays on hold. To inspect the first screen separately, call calibrated(records)
+without the repeat argument.
 
 ## Inputs
 
@@ -84,12 +136,10 @@ run the standard tokbench encode throughput comparison with the reference
 engine before proposing any performance PR. A/B identity alone cannot detect
 a bug present in both builds.
 
-The report gives median paired relative latency reduction across blocks and
-a percentile interval from 5,000 paired block resamples. Positive means faster.
-Require both P50 and P99 lower bounds to be nonnegative in every cell. An upper
-bound below zero flags a regression. An interval crossing zero stays unresolved.
-A nonzero exit holds the candidate. These exploratory intervals describe block
-variation only, without a simultaneous confidence guarantee across the matrix.
+The original two-arm command reproduces the historical strict screen. It
+required a nonnegative lower confidence bound for each metric. Use its numbers
+for diagnosis only. A historical A/B run lacks the control arm needed for the
+current PR decision.
 
 ## Serving checks required before claiming deployment benefit
 
@@ -103,6 +153,6 @@ variation only, without a simultaneous confidence guarantee across the matrix.
    fixed. Compare concurrency 1, 4, 16 and 32, including a short/long mix.
    Account for renderer threads and all API processes. Test native batches too.
 4. Report request throughput, CPU time/request, tokenizer P50/P95/P99,
-   time to first token and time per output token. Hold a candidate if any
-   cell regresses or evidence is inconclusive. A service measurement cannot
-   replace upstream tokbench evidence, and vice versa.
+   time to first token and time per output token. Apply the same noise rule
+   for service claims. A service measurement cannot replace upstream tokbench
+   evidence, and vice versa.

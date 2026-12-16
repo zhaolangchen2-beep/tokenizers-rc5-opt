@@ -1,5 +1,7 @@
 # Tokenizers RC5 长文本性能优化交接手册
 
+向上游提交性能优化前，按[性能 PR 验收标准](experiments/upstream-nine/README.md#performance-pr-acceptance)核对上游要求与双平台九场景噪声测试。参见[八槽队列验收结果](experiments/upstream-nine/queue8/calibrated/README.md)。
+
 最新的 [48 核中文 512K 验收与优化表](experiments/rc5-48/README.md) 包含独立构建补丁、复测脚本和双平台数据。实验版需 CPython 3.11，默认包未切换 ABI。
 
 ## 1. 项目概览

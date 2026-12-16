@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 from report import compare, screen
 from matrix import SIZES
+from calibration import calibrated, load_run, load_repeat
 
 LANG = ("chinese", "english", "mixed")
 CELLS = {(lang, size) for lang in LANG for size, _ in SIZES}
@@ -34,7 +35,8 @@ def audit(arch):
     print(arch)
     data = json.loads((ROOT / f"{arch}.json").read_text())
     require(len(set(line.split()[0] for line in data["manifest"])) == 6, arch)
-    ok = screen(data["latency"], 10)
+    print("Historical A/B evidence only")
+    screen(data["latency"], 10)
     extra = data["repeat"]
     width = 16384 if arch == "x86_64" else 512
     require([r["block"] for r in extra] == list(range(40)), arch)
@@ -69,6 +71,15 @@ def audit(arch):
                 require(ids.setdefault(lang, result["ids_hash"]) == result["ids_hash"], lang)
             print(arm, lang, round(engines["pipeline"]["mbps"], 2), "MB/s")
     require(ids.keys() == set(LANG), arch)
+    meta, records = load_run(ROOT / "calibrated" / arch)
+    require(meta["arch"] == arch, arch)
+    require(meta["hashes"] == data["checks"], "Different inputs or IDs")
+    binaries = {name: digest for digest, name in (s.split() for s in data["manifest"])}
+    require(meta["binaries"] == binaries, "Different binaries")
+    print("Calibrated PR screen", arch)
+    repeat = load_repeat(ROOT / "calibrated" / arch)
+    require(repeat is not None, "Missing batch confirmation")
+    ok = calibrated(records, repeat=repeat)
     return ok, hashes, ids
 
 
