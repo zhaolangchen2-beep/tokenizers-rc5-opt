@@ -7,7 +7,7 @@
 //! - **cold**: the pairs the word starts with. They are all known before the first merge, so a
 //!   plain vector sorted once and consumed front to back beats a heap.
 //! - **hot**: the pairs each merge creates with its new neighbours. Only these need a live
-//!   priority queue, a small binary min-heap.
+//!   priority queue. Keep up to eight keys inline and spill larger queues to a min-heap.
 //!
 //! Each step takes the lower of the next cold key and the top hot key. A key packs
 //! `rank << 32 | entry index`, so comparing keys compares ranks first; entries are created in
@@ -86,13 +86,16 @@ pub struct QueueScratch {
 }
 
 /// The two-tier priority queue over pair keys: a sorted vector for the pairs the word starts with,
-/// a binary min-heap for the pairs merges create. The module docs say why.
+/// an inline queue with heap fallback for the pairs merges create.
 #[derive(Default)]
 pub(crate) struct MergeQueue {
     /// Keys of the pairs the word starts with, in the order [`MergeQueue::sort_cold`] put them.
     cold: Vec<u64>,
-    /// Keys of the pairs merges create, as a binary min-heap.
+    /// While nonempty, the heap owns all hot keys.
     hot: Vec<u64>,
+    /// Only the first key must be minimal. The rest of the live prefix is unordered.
+    inline: [u64; 8],
+    used: usize,
     /// How far into `cold` [`MergeQueue::pop`] has walked.
     cold_cursor: usize,
 }
@@ -103,6 +106,7 @@ impl MergeQueue {
         self.cold.clear();
         self.cold.reserve(pairs);
         self.hot.clear();
+        self.used = 0;
         self.cold_cursor = 0;
     }
 
@@ -116,7 +120,24 @@ impl MergeQueue {
     /// Queues a pair a merge created.
     #[inline(always)]
     fn push(&mut self, key: u64) {
-        heappush(&mut self.hot, key);
+        if !self.hot.is_empty() {
+            heappush(&mut self.hot, key);
+        } else if self.used == self.inline.len() {
+            for item in self.inline {
+                heappush(&mut self.hot, item);
+            }
+            self.used = 0;
+            heappush(&mut self.hot, key);
+        } else {
+            if self.used == 0 {
+                self.inline[0] = key;
+            } else {
+                let first = self.inline[0];
+                self.inline[0] = first.min(key);
+                self.inline[self.used] = first.max(key);
+            }
+            self.used += 1;
+        }
     }
 
     /// Sorts the cold tier, so that [`MergeQueue::pop`] can read it front to back. Called once,
@@ -133,15 +154,65 @@ impl MergeQueue {
             .get(self.cold_cursor)
             .copied()
             .unwrap_or(EMPTY_KEY);
-        let hot_key = self.hot.first().copied().unwrap_or(EMPTY_KEY);
+        let hot_key = if self.used != 0 {
+            self.inline[0]
+        } else {
+            self.hot.first().copied().unwrap_or(EMPTY_KEY)
+        };
         if cold_key <= hot_key {
             if cold_key == EMPTY_KEY {
                 return None;
             }
             self.cold_cursor += 1;
             Some(cold_key)
-        } else {
+        } else if self.used == 0 {
             Some(heappop(&mut self.hot))
+        } else {
+            self.used -= 1;
+            if self.used != 0 {
+                self.inline[0] = self.inline[self.used];
+                let mut min = 0;
+                for i in 1..self.used {
+                    if self.inline[i] < self.inline[min] {
+                        min = i;
+                    }
+                }
+                self.inline.swap(0, min);
+            }
+            Some(hot_key)
+        }
+    }
+}
+
+#[test]
+fn hot_keys_match_a_heap_across_spills_and_resets() {
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+
+    let mut queue = MergeQueue::default();
+    for count in [0, 1, 7, 8, 9, 32, 8] {
+        queue.clear(3);
+        let mut expected = BinaryHeap::new();
+        for key in [17, 2, 9] {
+            queue.push_cold(key);
+            expected.push(Reverse(key));
+        }
+        queue.sort_cold();
+        for i in 0..count {
+            let key = (i * 7) % 13;
+            queue.push(key);
+            expected.push(Reverse(key));
+        }
+        while let Some(Reverse(key)) = expected.pop() {
+            assert_eq!(queue.pop(), Some(key));
+            if key < 3 {
+                queue.push(key + 3);
+                expected.push(Reverse(key + 3));
+            }
+        }
+        assert_eq!(queue.pop(), None);
+        for i in 0..count {
+            queue.push(i);
         }
     }
 }
