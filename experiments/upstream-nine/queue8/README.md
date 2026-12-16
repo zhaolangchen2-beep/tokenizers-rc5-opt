@@ -1,5 +1,9 @@
 # Eight inline BPE hot keys on upstream main
 
+Follow-up: [reuse the existing hot vector](reuse/README.md). The short
+English batch loss on Kunpeng is within noise in that version. Long
+English batch throughput on EPYC still blocks a PR.
+
 See the [calibrated PR decision](calibrated/README.md) and the
 [RC5 comparison and English path analysis](diagnosis/README.md).
 The original strict two-arm screen below passed four of nine latency cells

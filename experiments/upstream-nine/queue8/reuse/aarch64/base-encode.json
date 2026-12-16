@@ -1,0 +1,170 @@
+{
+  "dataset_metadata": {
+    "file_size_bytes": 1024101,
+    "total_characters": 379900,
+    "corpus": "chinese",
+    "model": "qwen25",
+    "reps": 5,
+    "warmup": true
+  },
+  "results": [
+    {
+      "tokenizer_name": "hf-tokenizers",
+      "total_tokens_produced": 257805,
+      "mean_execution_time_seconds": 0.04417437,
+      "engine_version": "0.23.1",
+      "engine_lang": "rust",
+      "engine_class": "native",
+      "also_computes": "byte offsets, word ids, attention mask",
+      "internally_parallel": false,
+      "load_ms": 179.65073,
+      "mbps": 3.5375506993382846,
+      "ns_per_byte": 269.5860490662761,
+      "ids_hash": "53e89a761a80ee4b",
+      "verified": true
+    },
+    {
+      "tokenizer_name": "pipeline",
+      "total_tokens_produced": 257805,
+      "mean_execution_time_seconds": 0.006309025507607243,
+      "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+      "engine_lang": "rust",
+      "engine_class": "native",
+      "also_computes": "",
+      "internally_parallel": false,
+      "load_ms": 383.51032000000004,
+      "mbps": 24.76913008164309,
+      "ns_per_byte": 38.50253574763361,
+      "ids_hash": "53e89a761a80ee4b",
+      "verified": true
+    }
+  ],
+  "runs": [
+    {
+      "dataset_metadata": {
+        "file_size_bytes": 1024101,
+        "total_characters": 379900,
+        "corpus": "chinese",
+        "model": "qwen25",
+        "reps": 5,
+        "warmup": true
+      },
+      "results": [
+        {
+          "tokenizer_name": "hf-tokenizers",
+          "total_tokens_produced": 257805,
+          "mean_execution_time_seconds": 0.04417437,
+          "engine_version": "0.23.1",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "byte offsets, word ids, attention mask",
+          "internally_parallel": false,
+          "load_ms": 179.65073,
+          "mbps": 3.5375506993382846,
+          "ns_per_byte": 269.5860490662761,
+          "ids_hash": "53e89a761a80ee4b",
+          "verified": true
+        },
+        {
+          "tokenizer_name": "pipeline",
+          "total_tokens_produced": 257805,
+          "mean_execution_time_seconds": 0.006309025507607243,
+          "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "",
+          "internally_parallel": false,
+          "load_ms": 383.51032000000004,
+          "mbps": 24.76913008164309,
+          "ns_per_byte": 38.50253574763361,
+          "ids_hash": "53e89a761a80ee4b",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dataset_metadata": {
+        "file_size_bytes": 1024000,
+        "total_characters": 1019948,
+        "corpus": "english",
+        "model": "qwen25",
+        "reps": 5,
+        "warmup": true
+      },
+      "results": [
+        {
+          "tokenizer_name": "hf-tokenizers",
+          "total_tokens_produced": 232647,
+          "mean_execution_time_seconds": 0.05805352,
+          "engine_version": "0.23.1",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "byte offsets, word ids, attention mask",
+          "internally_parallel": false,
+          "load_ms": 168.14179000000001,
+          "mbps": 2.6914819290888823,
+          "ns_per_byte": 354.33056640625,
+          "ids_hash": "bc6ae8b9da1df10d",
+          "verified": true
+        },
+        {
+          "tokenizer_name": "pipeline",
+          "total_tokens_produced": 232647,
+          "mean_execution_time_seconds": 0.00133048,
+          "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "",
+          "internally_parallel": false,
+          "load_ms": 385.19451,
+          "mbps": 117.43881907281583,
+          "ns_per_byte": 8.12060546875,
+          "ids_hash": "bc6ae8b9da1df10d",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dataset_metadata": {
+        "file_size_bytes": 1024048,
+        "total_characters": 701705,
+        "corpus": "mixed",
+        "model": "qwen25",
+        "reps": 5,
+        "warmup": true
+      },
+      "results": [
+        {
+          "tokenizer_name": "hf-tokenizers",
+          "total_tokens_produced": 253588,
+          "mean_execution_time_seconds": 0.05695256,
+          "engine_version": "0.23.1",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "byte offsets, word ids, attention mask",
+          "internally_parallel": false,
+          "load_ms": 175.07991,
+          "mbps": 2.7437291276478755,
+          "ns_per_byte": 347.58326060554276,
+          "ids_hash": "57bfab40d6b51648",
+          "verified": true
+        },
+        {
+          "tokenizer_name": "pipeline",
+          "total_tokens_produced": 253588,
+          "mean_execution_time_seconds": 0.003951311149759221,
+          "engine_version": "tk-encode 0.1.0-rc.7.dev.0 (tokenizers main @ 5bd5a429)",
+          "engine_lang": "rust",
+          "engine_class": "native",
+          "also_computes": "",
+          "internally_parallel": false,
+          "load_ms": 387.80969999999996,
+          "mbps": 39.546973610426846,
+          "ns_per_byte": 24.114975922071743,
+          "ids_hash": "57bfab40d6b51648",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}
