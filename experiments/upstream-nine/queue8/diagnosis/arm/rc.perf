@@ -1,0 +1,25 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 15K of event 'cycles:u'
+# Event count (approx.): 10826946401
+#
+# Overhead  Symbol                                                                                                                                IPC   [IPC Coverage]
+# ........  ....................................................................................................................................  ....................
+#
+    76.74%  [.] _RNvMNtNtNtCscvVj1HZvjZD_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word                                                         -      -
+     8.97%  [.] _RNvMsp_NtNtCscvVj1HZvjZD_9tk_encode9tokenizer8pipelineNtB5_9Tokenizer20encode_sequence_into                                      -      -
+     7.18%  [.] _RNvXs_NtNtNtCscvVj1HZvjZD_9tk_encode9tokenizer8pipeline10normalizerNtB4_10NormalizerNtB4_9Normalize9normalize                    -      -
+     4.36%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon8classify4neon13classify_neon                                                                     -      -
+     1.07%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon6models6cl100k6cl100k                                                                             -      -
+     0.55%  [.] _RNvCs8GigZzjmUVl_9bitcannon4emit                                                                                                 -      -
+     0.39%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon6models10family_gpt3cls                                                                           -      -
+     0.27%  [.] _RINvNtNtNtNtCs25zxrg8kZAJ_4core5slice4sort8unstable9quicksort9quicksortjNvYjNtNtBa_3cmp10PartialOrd2ltECscvVj1HZvjZD_9tk_encode  -      -
+     0.27%  [.] _RNvNtNtCscvVj1HZvjZD_9tk_encode5vocab18bucket_vocab_store17key_and_hash_long                                                     -      -
+
+
+#
+# (Tip: Show individual samples with: perf script)
+#

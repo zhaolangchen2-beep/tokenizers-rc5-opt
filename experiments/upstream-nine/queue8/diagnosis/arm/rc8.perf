@@ -1,0 +1,27 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 14K of event 'cycles:u'
+# Event count (approx.): 10348844352
+#
+# Overhead  Symbol                                                                                                                                                                                                                IPC   [IPC Coverage]
+# ........  ....................................................................................................................................................................................................................  ....................
+#
+    74.58%  [.] _RNvMNtNtNtCscvVj1HZvjZD_9tk_encode6models3bpe5modelNtB2_3BPE10merge_word                                                                                                                                         -      -
+    10.06%  [.] _RNvMsp_NtNtCscvVj1HZvjZD_9tk_encode9tokenizer8pipelineNtB5_9Tokenizer20encode_sequence_into                                                                                                                      -      -
+     7.33%  [.] _RNvXs_NtNtNtCscvVj1HZvjZD_9tk_encode9tokenizer8pipeline10normalizerNtB4_10NormalizerNtB4_9Normalize9normalize                                                                                                    -      -
+     4.76%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon8classify4neon13classify_neon                                                                                                                                                     -      -
+     1.11%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon6models6cl100k6cl100k                                                                                                                                                             -      -
+     0.56%  [.] _RNvCs8GigZzjmUVl_9bitcannon4emit                                                                                                                                                                                 -      -
+     0.47%  [.] _RNvNtNtCscvVj1HZvjZD_9tk_encode5vocab18bucket_vocab_store17key_and_hash_long                                                                                                                                     -      -
+     0.33%  [.] _RNvNtNtCs8GigZzjmUVl_9bitcannon6models10family_gpt3cls                                                                                                                                                           -      -
+     0.32%  [.] _RINvNtNtNtNtCs25zxrg8kZAJ_4core5slice4sort8unstable9quicksort9quicksortjNvYjNtNtBa_3cmp10PartialOrd2ltECscvVj1HZvjZD_9tk_encode                                                                                  -      -
+     0.22%  [.] _RNvMs5_NtNtCscvVj1HZvjZD_9tk_encode5utils10word_cacheNtB5_6Window28find_matches_and_first_empty                                                                                                                  -      -
+     0.10%  [.] _RNvNtNtCsj8YYzWkAOwQ_6memchr6memmem8searcher22searcher_kind_one_byte                                                                                                                                             -      -
+
+
+#
+# (Tip: To see list of saved events and attributes: perf evlist -v)
+#
